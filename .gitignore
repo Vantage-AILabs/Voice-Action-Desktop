@@ -218,3 +218,45 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# Project local environment
+.venv/
+venv/
+.env
+.env.*
+
+# Local datasets
+data/local/
+data/raw/
+data/processed/
+
+# Local model artifacts and checkpoints
+artifacts/local/
+checkpoints/
+*.ckpt
+*.pt
+*.pth
+*.safetensors
+
+# Large/audio files
+*.wav
+*.flac
+*.mp3
+
+# Local databases
+*.db
+*.sqlite
+*.sqlite3
+
+# IDE / OS
+.vscode/
+.DS_Store
+Thumbs.db
+
+# Python cache
+__pycache__/
+*.py[cod]
+
+# Jupyter
+.ipynb_checkpoints/
+
