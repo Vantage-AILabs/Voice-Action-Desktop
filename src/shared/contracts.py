@@ -82,3 +82,47 @@ class ActionProposal:
 
     missing_fields: list[str] = field(default_factory=list)
     ambiguities: list[Ambiguity] = field(default_factory=list)
+
+    
+# Mansoureh Verifier + Policy Contracts Classes
+    
+# Stores the verifier scores and metadata for one ActionProposal.
+@dataclass
+class VerifierResult:
+    request_id: str
+    proposal_fingerprint: str
+
+    feature_schema_version: str
+    producer_config_ids: dict[str, str]
+
+    semantic_logit: Optional[float] = None
+    task_logit: Optional[float] = None
+
+    q_sem: Optional[float] = None
+    q_task: Optional[float] = None
+
+    task_head_validated: bool = False
+
+    missing_mask: list[bool] = field(default_factory=list)
+
+    model_id: str = ""
+    calibration_id: str = ""
+    status: str = "ok"
+
+
+# Stores the final routing decision after hard checks and verifier policy.
+@dataclass
+class DecisionResult:
+    request_id: str
+    proposal_fingerprint: str
+
+    route: str
+    reason_code: str
+
+    clarification_field: Optional[str] = None
+    candidate_options: list[str] = field(default_factory=list)
+
+    requires_confirmation: bool = False
+
+    policy_version: str = ""
+    
