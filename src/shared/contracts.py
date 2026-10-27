@@ -125,4 +125,26 @@ class DecisionResult:
     requires_confirmation: bool = False
 
     policy_version: str = ""
-    
+
+#Execution Result Contract Classes
+
+# Stores the final result of the actual desktop action after execution and verification.
+@dataclass
+class ExecutionResult:
+    request_id: str
+    execution_id: str
+    proposal_fingerprint: str
+
+    status: str
+    operation: str
+
+    affected_ids: list[str] = field(default_factory=list)
+
+    verified_postconditions: dict[str, bool] = field(default_factory=dict)
+
+    error_code: Optional[str] = None
+
+    start_time: Optional[str] = None
+    end_time: Optional[str] = None
+
+    index_version: str = ""
