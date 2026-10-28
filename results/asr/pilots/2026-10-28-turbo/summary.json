@@ -1,0 +1,61 @@
+{
+  "run_id": "turbo-pilot-20261028T121126Z-32679626",
+  "stage": "single_sample_technical_pilot",
+  "owner_role": "ASR",
+  "base_model": "openai/whisper-large-v3-turbo",
+  "base_revision": "41f01f3fe87f28c78e2fbf8b568835947dd65ed9",
+  "environment": {
+    "python": "3.13.16",
+    "torch": "2.11.0+cu130",
+    "transformers": "5.20.2",
+    "peft": "0.21.2",
+    "accelerate": "1.15.0",
+    "gpu": "Tesla T4",
+    "base_dtype": "float16",
+    "adapter_dtype": "float32"
+  },
+  "resolved_issue": "Removed optional torchao 0.10.0, incompatible with PEFT 0.21.2; no PyTorch/CUDA upgrade performed.",
+  "adapter": {
+    "rank": 8,
+    "alpha": 16,
+    "dropout": 0.05,
+    "target_projections": 80,
+    "trainable_parameters": 1638400
+  },
+  "data": {
+    "source": "Narsil/asr_dummy",
+    "revision": "8d141c84e3f84c54cd7bbaa851d24edd0f559734",
+    "filename": "1.flac",
+    "sha256": "30885601173f96b0d8ddd020dc959b055c6c1582b85a33e3fcab8c4b08ed94c2",
+    "duration_s": 10.435,
+    "reference_provenance": "model suggestion reviewed by Barbod for pilot only",
+    "excluded_from_project_training_and_benchmark": true
+  },
+  "verified_from_drive_reports": {
+    "optimizer_updates": 1,
+    "loss_before_update": 0.3489432632923126,
+    "changed_adapter_tensors": 80,
+    "adapter_tensors_verified": 160,
+    "teacher_forced_reload_max_logit_difference": 0,
+    "optimizer_states_verified": 160,
+    "scaler_verified": true,
+    "torch_rng_verified": true,
+    "cuda_rng_verified": true
+  },
+  "reported_in_conversation": {
+    "missing_gradients": 0,
+    "nonfinite_gradients": 0,
+    "nonzero_gradient_tensors_first_backward": 80,
+    "toy_weighted_loss_checks": "passed",
+    "real_tokenizer_offsets_and_padding_EOS_checks": "passed"
+  },
+  "limitations": [
+    "Not a benchmark or full training run",
+    "No second update after restoration yet",
+    "No fresh-runtime resume or uninterrupted-versus-resumed training trajectory comparison yet",
+    "No adapter merge/CTranslate2 export validation yet",
+    "No real command-weighted training or data split audit yet",
+    "Original Colab notebook not yet located in connected account; notebook source archival pending"
+  ],
+  "next_action": "Save and identify original Colab notebook; archive source, then verify continued update/export before full training."
+}
