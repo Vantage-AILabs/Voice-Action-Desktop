@@ -1,0 +1,18 @@
+{
+  "notebook": "notebooks/asr/Barbod_ASR_Turbo_Recovery_02.ipynb",
+  "mode": "saved-export-recovery-diagnostic",
+  "cells": 14,
+  "code_cells": 6,
+  "json_and_basic_notebook_structure": "passed",
+  "all_python_cells_and_child_script_compile": "passed",
+  "integrity_function_valid_fixture": "passed",
+  "same_size_corruption_rejected": "passed",
+  "manifest_path_traversal_rejected": "passed",
+  "formal_nbformat_validation": "not_run_nbformat_not_installed",
+  "fresh_colab_gpu_top_to_bottom": "not_run_authoring_environment_has_no_Colab_mount_or_GPU_dependencies",
+  "visual_notebook_inspection": "not_run_no_notebook_viewer",
+  "validation_to_complete": "Open Recovery_02 in a Colab GPU runtime, execute cells 1-6 in order, inspect saved outputs, review both recovery reports, then save notebook.",
+  "saved_session_cells": 37,
+  "saved_session_sha256": "6d1e253c2c3c2bba0e604f328245ed4c77c400c3bbfcc4c2091630492c3a0cff",
+  "session_log_status": "source_only_historical_not_Run_All_ready"
+}

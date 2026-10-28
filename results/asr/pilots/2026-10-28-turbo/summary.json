@@ -54,16 +54,22 @@
     "No uninterrupted-versus-resumed training trajectory comparison",
     "Merge transcript matched on one fixture, but FP16 logits were not numerically identical",
     "No real command-weighted training or data split audit yet",
-    "Repository notebook source predates the later continuation/export/recovery cells and has not been rerun top-to-bottom in a fresh GPU runtime",
+    "Original Pilot_01 remains the earlier walkthrough; Session_Log is historical; new Recovery_02 has not been executed top-to-bottom in fresh Colab",
     "No Windows CTranslate2 execution validation yet"
   ],
-  "next_action": "Refresh and validate the runnable notebook source, then audit ASR pilot data/contracts before project training.",
+  "next_action": "Execute Recovery_02 one cell at a time in Colab GPU, inspect outputs and both recovery reports; then audit project ASR data/contracts.",
   "notebook_archive": {
     "status": "executed_original_archived_and_output_free_source_prepared",
     "original_cells": 22,
     "source_path": "notebooks/asr/Barbod_ASR_Turbo_Pilot_01.ipynb",
     "source_status": "not_rerun_in_fresh_gpu_runtime",
-    "missing_Path_and_PROJECT_ROOT_fixed_in_source": true
+    "missing_Path_and_PROJECT_ROOT_fixed_in_source": true,
+    "saved_session_cells": 37,
+    "saved_session_sha256": "6d1e253c2c3c2bba0e604f328245ed4c77c400c3bbfcc4c2091630492c3a0cff",
+    "session_log_path": "notebooks/asr/Barbod_ASR_Turbo_Pilot_01_Session_Log.ipynb",
+    "session_log_status": "historical_source_only_not_Run_All_ready",
+    "recovery_source_path": "notebooks/asr/Barbod_ASR_Turbo_Recovery_02.ipynb",
+    "recovery_source_status": "syntax_and_integrity_helper_checks_passed_fresh_Colab_execution_pending"
   },
   "verified_continuation_from_drive": {
     "optimizer_updates": 2,

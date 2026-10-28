@@ -7,8 +7,8 @@ Date: 2026-10-28. This is a current evidence supplement to Master Handoff 2.0.0 
 - Repository: shared private GitHub repository. Source remains in Git; raw data/models/run outputs remain in Drive. Personal account/storage identifiers stay out of this shared record.
 - Implemented in this task: bounded AudioRecord inspection, existing-ASRResult adapter, evidence sidecar, critical-offset mask reference, no-model smoke, optional local-model baseline entrypoint, tests and starting config.
 - Verified in authoring environment: eight unittest cases and model-free smoke. Existing three contract fixture functions pass by direct invocation. Real weights/GPU/LoRA/export checks have NOT run. Windows offline tests/smoke are recorded below.
-- Current next action: verify a continued update/export and fresh-runtime replay of the archived notebook source; see the Colab checkpoints below.
-- Next dependency: actual Colab/processor/data pilot and shared evidence-contract review. No full training run or benchmark result exists from this step.
+- Current next action: execute the dedicated saved-export recovery notebook in Colab, then audit project ASR data and the shared evidence contract.
+- Current verified technical gate: two fixed-fixture optimizer updates, adapter reload/merge, CT2 conversion and single-fixture GPU inference. No full project training run or benchmark result exists from this step.
 
 Storage rule: one run ID per output directory, preserve failures, never overwrite raw data or another run. Commit only small source/config/tests. A Git backup does not capture ignored data; copy selected completed run folders to versioned Drive locations.
 
@@ -54,3 +54,17 @@ The active user should add the missing path definitions to the top of the live n
 The resumed-step report was read from shared storage. A second AdamW update completed using the restored model/optimizer/scaler: counter 2, 80 LoRA A tensors with nonzero gradients and 160 changed adapter tensors. Loss before that update was 0.3304056227207184 on the same reviewed public fixture (lambda zero), not a benchmark or evidence of generalization. The step-2 adapter/config/optimizer state/report were independently copied to personal backup storage. This supersedes the older 'continuation pending' status for this same-runtime single-sample check only.
 
 A new runtime replay, uninterrupted-versus-resumed trajectory comparison, merge/export validation, dataset-family audit and command-weighted real training remain pending. Structured evidence: results/asr/pilots/2026-10-28-turbo/resumed_step2.json. Next: compare adapter and merged-base outputs before saving an export candidate.
+
+## Export and recovery checkpoint — 28 October 2026
+
+This current section supersedes the older pending statuses above where explicitly stated. Adapter and merged-base transcripts matched on the same fixture; FP16 logits differed (maximum 0.0625, mean 0.0097053461), so numerical equivalence is not claimed. After a real Runtime loss, Barbod reloaded the pinned base and step-2 adapter, verified all 160 adapter tensors against saved weights, and merged without repeating optimizer updates.
+
+The saved Drive reports confirm CTranslate2 4.8.4 FP16 conversion and GPU generation matching the reviewed public-fixture reference. First generation took 1.521837895 seconds; this is not an app latency or performance benchmark. CUDA 12 cuBLAS 12.9.2.10 and cuDNN 9.27.0.42 were installed in an isolated folder and selected before starting a child Python process, leaving Colab PyTorch unchanged. Transformers 5's nested feature-extractor config was exported as a standalone compatibility file.
+
+Barbod's Colab output confirms both project and personal copies of export ct2-fp16-199108d9 passed size/SHA-256 checks. Small evidence reports are stored alongside the model; large weights stay outside Git.
+
+The newly saved 37-cell notebook was fetched; its executed bytes were copied privately to personal backup. A source-only historical Session_Log preserves all later cells without outputs or runtime metadata. It is explicitly not a Run-All recipe because it spans multiple runtime states. The original Pilot_01 source remains the earlier training walkthrough.
+
+Use notebooks/asr/Barbod_ASR_Turbo_Recovery_02.ipynb after Runtime loss. It defines its own paths, copies and verifies the existing export, prepares isolated CUDA libraries, recreates the pinned audio features and runs inference in a child process. It performs no optimizer step, PEFT load, merge or conversion. New recovery reports are written to both run and personal backup folders with unique names. It is export recovery, not training-state recovery.
+
+Validation completed locally: notebook JSON/basic structure, compilation of all six Python cells and the child script, valid-manifest acceptance, same-size corruption rejection and traversal rejection. Fresh Colab GPU execution, formal nbformat validation and notebook-viewer inspection remain pending; see recovery_notebook_audit.json. Do not call this new notebook fully replay-validated until those Colab outputs are reviewed.
