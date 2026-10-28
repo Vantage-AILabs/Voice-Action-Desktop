@@ -11,8 +11,17 @@
   "formal_nbformat_validation": "not_run_nbformat_not_installed",
   "fresh_colab_gpu_top_to_bottom": "not_run_authoring_environment_has_no_Colab_mount_or_GPU_dependencies",
   "visual_notebook_inspection": "not_run_no_notebook_viewer",
-  "validation_to_complete": "Open Recovery_02 in a Colab GPU runtime, execute cells 1-6 in order, inspect saved outputs, review both recovery reports, then save notebook.",
+  "validation_to_complete": "Archive saved executed Recovery_02 notebook when its URL is available; inspect presentation and explicitly verify restart-and-replay before claiming an independent fresh-kernel test.",
   "saved_session_cells": 37,
   "saved_session_sha256": "6d1e253c2c3c2bba0e604f328245ed4c77c400c3bbfcc4c2091630492c3a0cff",
-  "session_log_status": "source_only_historical_not_Run_All_ready"
+  "session_log_status": "source_only_historical_not_Run_All_ready",
+  "user_colab_execution": {
+    "sections": "1-6",
+    "status": "completed_from_stepwise_user_outputs_and_uploaded_report",
+    "recovery_id": "recovery-20261028T165445Z-33304b29",
+    "verified_files": 10,
+    "reference_match": true,
+    "optimizer_updates_executed": 0,
+    "two_uploaded_reports_byte_identical": true
+  }
 }

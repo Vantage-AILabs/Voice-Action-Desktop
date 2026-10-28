@@ -54,10 +54,10 @@
     "No uninterrupted-versus-resumed training trajectory comparison",
     "Merge transcript matched on one fixture, but FP16 logits were not numerically identical",
     "No real command-weighted training or data split audit yet",
-    "Original Pilot_01 remains the earlier walkthrough; Session_Log is historical; new Recovery_02 has not been executed top-to-bottom in fresh Colab",
+    "Original Pilot_01 and Session_Log remain historical; Recovery_02 sections 1-6 completed in user Colab, but independent fresh-kernel replay and visual notebook inspection remain unverified",
     "No Windows CTranslate2 execution validation yet"
   ],
-  "next_action": "Execute Recovery_02 one cell at a time in Colab GPU, inspect outputs and both recovery reports; then audit project ASR data/contracts.",
+  "next_action": "Audit current ASR data inventory, reference labels, critical spans and family split before project training.",
   "notebook_archive": {
     "status": "executed_original_archived_and_output_free_source_prepared",
     "original_cells": 22,
@@ -69,7 +69,7 @@
     "session_log_path": "notebooks/asr/Barbod_ASR_Turbo_Pilot_01_Session_Log.ipynb",
     "session_log_status": "historical_source_only_not_Run_All_ready",
     "recovery_source_path": "notebooks/asr/Barbod_ASR_Turbo_Recovery_02.ipynb",
-    "recovery_source_status": "syntax_and_integrity_helper_checks_passed_fresh_Colab_execution_pending"
+    "recovery_source_status": "sections_1_to_6_completed_in_user_Colab_with_matching_export_report"
   },
   "verified_continuation_from_drive": {
     "optimizer_updates": 2,
@@ -117,5 +117,31 @@
       "project_and_personal_copies_sha256_verified": "reported_by_user_colab_output",
       "notebook_executed_snapshot_copied": true
     }
+  },
+  "verified_export_recovery": {
+    "stage": "saved_export_fresh_process_gpu_recovery_not_benchmark",
+    "run_id": "turbo-pilot-20261028T121126Z-32679626",
+    "recovery_id": "recovery-20261028T165445Z-33304b29",
+    "export_name": "ct2-fp16-199108d9",
+    "base_revision": "41f01f3fe87f28c78e2fbf8b568835947dd65ed9",
+    "source_checkpoint": "resumed-update-a26e705a",
+    "manifest_sha256": "a8a3103d2204ac07f6240dad85b6ab5666b9df9521de7aab5ba75d51f8852f45",
+    "verified_files": 10,
+    "ctranslate2_version": "4.8.4",
+    "cuda_libraries": {
+      "nvidia-cublas-cu12": "12.9.2.10",
+      "nvidia-cudnn-cu12": "9.27.0.42"
+    },
+    "transformers_version": "5.20.2",
+    "tokenizers_version": "0.23.3",
+    "device": "cuda",
+    "compute_type": "float16",
+    "audio_sha256": "30885601173f96b0d8ddd020dc959b055c6c1582b85a33e3fcab8c4b08ed94c2",
+    "transcript": "He hoped there would be stew for dinner, turnips and carrots and bruised potatoes, and fat mutton pieces to be ladled out in thick, peppered, flour-fattened sauce.",
+    "reviewed_reference": "He hoped there would be stew for dinner, turnips and carrots and bruised potatoes, and fat mutton pieces to be ladled out in thick, peppered, flour-fattened sauce.",
+    "identical_to_reviewed_reference": true,
+    "first_generation_seconds": 1.4151926360000289,
+    "optimizer_updates_executed_in_recovery": 0,
+    "evidence": "Two user-uploaded report files are byte-identical; SHA256 af5114b52805c6b4a03c705905e5efc82033f804cbe6e237264a6ce0ec6524b4. Notebook sections 1-6 were reported step-by-step in Colab; a newly restarted kernel was not independently established for this replay."
   }
 }
