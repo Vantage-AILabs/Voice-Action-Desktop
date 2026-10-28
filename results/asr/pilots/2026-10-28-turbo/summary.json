@@ -51,18 +51,24 @@
   },
   "limitations": [
     "Not a benchmark or full training run",
-    "No second update after restoration yet",
     "No fresh-runtime resume or uninterrupted-versus-resumed training trajectory comparison yet",
     "No adapter merge/CTranslate2 export validation yet",
     "No real command-weighted training or data split audit yet",
     "Cleaned notebook source has not been rerun top-to-bottom in a fresh GPU runtime"
   ],
-  "next_action": "Insert missing Path/PROJECT_ROOT definitions in the live notebook, then verify continued update/export; validate archived source in a fresh runtime before relying on Run all.",
+  "next_action": "Validate adapter merge/export and fresh-runtime replay; do not infer accuracy gains from the fixed-fixture pilot.",
   "notebook_archive": {
     "status": "executed_original_archived_and_output_free_source_prepared",
     "original_cells": 22,
     "source_path": "notebooks/asr/Barbod_ASR_Turbo_Pilot_01.ipynb",
     "source_status": "not_rerun_in_fresh_gpu_runtime",
     "missing_Path_and_PROJECT_ROOT_fixed_in_source": true
+  },
+  "verified_continuation_from_drive": {
+    "optimizer_updates": 2,
+    "nonzero_lora_A_gradient_tensors": 80,
+    "changed_adapter_tensors": 160,
+    "loss_before_resumed_update": 0.3304056227207184,
+    "scope": "same reviewed fixed public fixture, lambda zero; not project training or benchmark"
   }
 }
