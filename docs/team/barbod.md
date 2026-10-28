@@ -7,7 +7,7 @@ Date: 2026-10-28. This is a current evidence supplement to Master Handoff 2.0.0 
 - Repository: shared private GitHub repository. Source remains in Git; raw data/models/run outputs remain in Drive. Personal account/storage identifiers stay out of this shared record.
 - Implemented in this task: bounded AudioRecord inspection, existing-ASRResult adapter, evidence sidecar, critical-offset mask reference, no-model smoke, optional local-model baseline entrypoint, tests and starting config.
 - Verified in authoring environment: eight unittest cases and model-free smoke. Existing three contract fixture functions pass by direct invocation. Real weights/GPU/LoRA/export checks have NOT run. Windows offline tests/smoke are recorded below.
-- Current next action: execute the dedicated saved-export recovery notebook in Colab, then audit project ASR data and the shared evidence contract.
+- Current next action: run the new SLURP control notebook through the real-batch GPU preflight; short training is planned for the following session, not started yet.
 - Current verified technical gate: two fixed-fixture optimizer updates, adapter reload/merge, CT2 conversion and single-fixture GPU inference. No full project training run or benchmark result exists from this step.
 
 Storage rule: one run ID per output directory, preserve failures, never overwrite raw data or another run. Commit only small source/config/tests. A Git backup does not capture ignored data; copy selected completed run folders to versioned Drive locations.
@@ -68,3 +68,17 @@ The newly saved 37-cell notebook was fetched; its executed bytes were copied pri
 Use notebooks/asr/Barbod_ASR_Turbo_Recovery_02.ipynb after Runtime loss. It defines its own paths, copies and verifies the existing export, prepares isolated CUDA libraries, recreates the pinned audio features and runs inference in a child process. It performs no optimizer step, PEFT load, merge or conversion. New recovery reports are written to both run and personal backup folders with unique names. It is export recovery, not training-state recovery.
 
 Validation completed locally: notebook JSON/basic structure, compilation of all six Python cells and the child script, valid-manifest acceptance, same-size corruption rejection and traversal rejection. Fresh Colab GPU execution, formal nbformat validation and notebook-viewer inspection remain pending; see recovery_notebook_audit.json. Do not call this new notebook fully replay-validated until those Colab outputs are reviewed.
+
+## SLURP preparation and next-session control — 28 October 2026
+
+The recovery notebook's sections 1–6 completed in user Colab and two uploaded recovery reports were byte-identical. Dataset preparation then continued in that same saved notebook; its executed copy is backed up privately and all 40 cells are preserved in a source-only historical session log. The new Control_04 notebook restores inputs independently of that historical kernel.
+
+Source SLURP revision: 8eb16545762be97ace75334109d73824217311f1. Original annotations and their checksums are copied to project and personal storage. The candidate audit found one filename with two conflicting references, 85 metadata groups spanning original splits, and 77 train rows connected transitively to devel/test. The retained candidate list has 50,310 references; 316 holdout-linked references plus 2 conflicting references were excluded without changing originals. Original devel/test independence is still unresolved for 11 connected groups; no speaker-disjoint claim is made.
+
+Barbod's complete decoder output reports 72,395 valid mono 16-kHz FLACs, no failed/empty/over-30-second files and zero missing candidate files. Decoded PCM audit found zero exact duplicate groups and zero candidate matches to held-out PCM. The source archive (Zenodo 4274930) passed its published MD5 and SHA-256 checks, and both Drive copies passed SHA-256. Near-duplicate audio is not claimed absent.
+
+All retained source statuses are correct; positive source WER is not used as an automatic label-rejection rule because SLURP's WER fields score prior ASR hypotheses against references. Labels for 11,435 distinct references were encoded without truncation; maximum length 44, decoder limit 448. A real two-example CPU feature/target batch passed finite values, EOS retention and padding masking; optimizer updates remain zero for this data-preparation stage.
+
+The saved preparation metadata and manifest were read directly from Drive. Preparation ID: slurp-lambda0-prep-20261028T180632Z-8e75c662. Manifest SHA-256: a656144aa71a1b667539a1edb5802169baf492501256603a91cef7e1b316a2bf. The new runner pins that identity and restores candidate audio from the backed-up archive after runtime loss.
+
+Next: run Control_04 sections 1–4 and inspect the GPU preflight report. A separate gated cell starts a bounded 20-update SLURP-only lambda-zero control; it is not full mixed-source training. The source is compiled and offline integrity/archive tests pass, but its new GPU preflight, training and checkpoint-resume paths remain unexecuted. See docs/ASR_CONTROL_START.md for exact scope, parameters, storage and shutdown steps.
