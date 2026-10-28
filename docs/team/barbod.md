@@ -7,7 +7,7 @@ Date: 2026-10-28. This is a current evidence supplement to Master Handoff 2.0.0 
 - Repository: shared private GitHub repository. Source remains in Git; raw data/models/run outputs remain in Drive. Personal account/storage identifiers stay out of this shared record.
 - Implemented in this task: bounded AudioRecord inspection, existing-ASRResult adapter, evidence sidecar, critical-offset mask reference, no-model smoke, optional local-model baseline entrypoint, tests and starting config.
 - Verified in authoring environment: eight unittest cases and model-free smoke. Existing three contract fixture functions pass by direct invocation. Real weights/GPU/LoRA/export checks have NOT run. Windows offline tests/smoke are recorded below.
-- Current next action: archive the actual Colab notebook, then verify a continued update/export; see the Colab checkpoint below.
+- Current next action: verify a continued update/export and fresh-runtime replay of the archived notebook source; see the Colab checkpoints below.
 - Next dependency: actual Colab/processor/data pilot and shared evidence-contract review. No full training run or benchmark result exists from this step.
 
 Storage rule: one run ID per output directory, preserve failures, never overwrite raw data or another run. Commit only small source/config/tests. A Git backup does not capture ignored data; copy selected completed run folders to versioned Drive locations.
@@ -38,3 +38,13 @@ Drive reports confirm 160 saved/reloaded adapter tensors, zero maximum logit dif
 A separate personal copy of the adapter, optimizer state and small run records has been created. Original notebook source was not found under the expected name in the connected account, so source archival is pending its actual URL. Do not run full training or claim export/quantization/weighted-command gains from these checks.
 
 Structured summary: results/asr/pilots/2026-10-28-turbo/summary.json. This supplement supersedes the older pending Colab checks only where evidence is explicitly stated.
+
+## Notebook archive checkpoint — 28 October 2026
+
+The original 22-cell Colab notebook was fetched and inspected after its direct URL was supplied; its executed bytes are preserved unchanged in the personal backup. A source-only notebook is now stored at notebooks/asr/Barbod_ASR_Turbo_Pilot_01.ipynb. It strips runtime outputs, widget/audio data and Colab-specific metadata.
+
+The original saved session lacks the Path import and PROJECT_ROOT definition, although its old kernel held those values. The derived source adds them, pins the observed model/audio revisions, checks the approved audio SHA256, retains the reviewed pilot text, guards the optional torchao repair, and labels the processed EOS flag correctly. This resolves a reproducibility defect without editing the live notebook remotely.
+
+Validation: JSON structure and syntax compilation of all Python cells passed after substituting IPython shell commands for syntax checking. Original outputs were inspected as an experiment log, not treated as a fresh-kernel execution. Fresh-GPU top-to-bottom execution, nbformat validation and notebook visual-render inspection were not performed in the authoring environment. These gaps are recorded in results/asr/pilots/2026-10-28-turbo/notebook_audit.json.
+
+The active user should add the missing path definitions to the top of the live notebook and save it; do not Run all or reset the current runtime as part of that small fix. Existing pilot weights and optimizer state remain the one-update checkpoint. Actual resumed training/export is still pending.

@@ -55,7 +55,14 @@
     "No fresh-runtime resume or uninterrupted-versus-resumed training trajectory comparison yet",
     "No adapter merge/CTranslate2 export validation yet",
     "No real command-weighted training or data split audit yet",
-    "Original Colab notebook not yet located in connected account; notebook source archival pending"
+    "Cleaned notebook source has not been rerun top-to-bottom in a fresh GPU runtime"
   ],
-  "next_action": "Save and identify original Colab notebook; archive source, then verify continued update/export before full training."
+  "next_action": "Insert missing Path/PROJECT_ROOT definitions in the live notebook, then verify continued update/export; validate archived source in a fresh runtime before relying on Run all.",
+  "notebook_archive": {
+    "status": "executed_original_archived_and_output_free_source_prepared",
+    "original_cells": 22,
+    "source_path": "notebooks/asr/Barbod_ASR_Turbo_Pilot_01.ipynb",
+    "source_status": "not_rerun_in_fresh_gpu_runtime",
+    "missing_Path_and_PROJECT_ROOT_fixed_in_source": true
+  }
 }
