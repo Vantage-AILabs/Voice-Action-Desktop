@@ -1,6 +1,6 @@
 {
   "run_id": "turbo-pilot-20261028T121126Z-32679626",
-  "stage": "single_sample_technical_pilot",
+  "stage": "single_sample_technical_pilot_with_ct2_export",
   "owner_role": "ASR",
   "base_model": "openai/whisper-large-v3-turbo",
   "base_revision": "41f01f3fe87f28c78e2fbf8b568835947dd65ed9",
@@ -50,13 +50,14 @@
     "real_tokenizer_offsets_and_padding_EOS_checks": "passed"
   },
   "limitations": [
-    "Not a benchmark or full training run",
-    "No fresh-runtime resume or uninterrupted-versus-resumed training trajectory comparison yet",
-    "No adapter merge/CTranslate2 export validation yet",
+    "Single reviewed public fixture only; not project training, benchmark, or evidence of accuracy/latency gains",
+    "No uninterrupted-versus-resumed training trajectory comparison",
+    "Merge transcript matched on one fixture, but FP16 logits were not numerically identical",
     "No real command-weighted training or data split audit yet",
-    "Cleaned notebook source has not been rerun top-to-bottom in a fresh GPU runtime"
+    "Repository notebook source predates the later continuation/export/recovery cells and has not been rerun top-to-bottom in a fresh GPU runtime",
+    "No Windows CTranslate2 execution validation yet"
   ],
-  "next_action": "Validate adapter merge/export and fresh-runtime replay; do not infer accuracy gains from the fixed-fixture pilot.",
+  "next_action": "Refresh and validate the runnable notebook source, then audit ASR pilot data/contracts before project training.",
   "notebook_archive": {
     "status": "executed_original_archived_and_output_free_source_prepared",
     "original_cells": 22,
@@ -70,5 +71,45 @@
     "changed_adapter_tensors": 160,
     "loss_before_resumed_update": 0.3304056227207184,
     "scope": "same reviewed fixed public fixture, lambda zero; not project training or benchmark"
+  },
+  "verified_ct2_export": {
+    "conversion": {
+      "stage": "ctranslate2_conversion_completed",
+      "base_revision": "41f01f3fe87f28c78e2fbf8b568835947dd65ed9",
+      "source_checkpoint": "resumed-update-a26e705a",
+      "ctranslate2_version": "4.8.4",
+      "quantization": "float16",
+      "conversion_seconds": 8.782265680000023,
+      "model_recognized": true,
+      "inference_checked": false
+    },
+    "inference": {
+      "stage": "single_fixture_ct2_gpu_check_not_benchmark",
+      "source_checkpoint": "resumed-update-a26e705a",
+      "base_revision": "41f01f3fe87f28c78e2fbf8b568835947dd65ed9",
+      "ctranslate2_version": "4.8.4",
+      "compute_type": "float16",
+      "device": "cuda",
+      "cuda_libraries": {
+        "nvidia-cublas-cu12": "12.9.2.10",
+        "nvidia-cudnn-cu12": "9.27.0.42"
+      },
+      "audio_sha256": "30885601173f96b0d8ddd020dc959b055c6c1582b85a33e3fcab8c4b08ed94c2",
+      "transcript": "He hoped there would be stew for dinner, turnips and carrots and bruised potatoes, and fat mutton pieces to be ladled out in thick, peppered, flour-fattened sauce.",
+      "reviewed_reference": "He hoped there would be stew for dinner, turnips and carrots and bruised potatoes, and fat mutton pieces to be ladled out in thick, peppered, flour-fattened sauce.",
+      "identical_to_reviewed_reference": true,
+      "first_generation_seconds": 1.5218378950000897
+    },
+    "runtime_recovery": {
+      "fresh_runtime_base_and_adapter_reload_reported": true,
+      "adapter_tensors_exact_match_reported": 160,
+      "optimizer_updates_not_repeated": true
+    },
+    "compatibility_resolution": "Transformers 5 stores nested feature_extractor settings in processor_config.json; derived standalone preprocessor_config.json. CUDA 12 cuBLAS/cuDNN installed in isolated target; CT2 inference ran in child process with LD_LIBRARY_PATH set before startup.",
+    "backup": {
+      "export_name": "ct2-fp16-199108d9",
+      "project_and_personal_copies_sha256_verified": "reported_by_user_colab_output",
+      "notebook_executed_snapshot_copied": true
+    }
   }
 }
