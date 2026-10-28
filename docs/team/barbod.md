@@ -7,7 +7,7 @@ Date: 2026-10-28. This is a current evidence supplement to Master Handoff 2.0.0 
 - Repository: shared private GitHub repository. Source remains in Git; raw data/models/run outputs remain in Drive. Personal account/storage identifiers stay out of this shared record.
 - Implemented in this task: bounded AudioRecord inspection, existing-ASRResult adapter, evidence sidecar, critical-offset mask reference, no-model smoke, optional local-model baseline entrypoint, tests and starting config.
 - Verified in authoring environment: eight unittest cases and model-free smoke. Existing three contract fixture functions pass by direct invocation. Real weights/GPU/LoRA/export checks have NOT run. Windows offline tests/smoke are recorded below.
-- Next member action: inspect the actual Colab GPU/runtime before choosing installation/precision for the real pilot.
+- Current next action: archive the actual Colab notebook, then verify a continued update/export; see the Colab checkpoint below.
 - Next dependency: actual Colab/processor/data pilot and shared evidence-contract review. No full training run or benchmark result exists from this step.
 
 Storage rule: one run ID per output directory, preserve failures, never overwrite raw data or another run. Commit only small source/config/tests. A Git backup does not capture ignored data; copy selected completed run folders to versioned Drive locations.
@@ -26,3 +26,15 @@ Evidence source: Barbod's terminal output pasted into the project conversation; 
 - contracts_sha256: 42e3c000ccc17cda865fce214754385fc70d22e07c988f31bc12bc478954a8bc.
 - CLI reported kind: mock_fixture_not_model_output. The actual result.json bytes have not been fetched from Windows or independently archived.
 - This completes the Windows offline interface gate only. Next: inspect actual Colab accelerator/Python, then prepare the tiny real Turbo pilot. No real ASR or training metrics are inferred.
+
+## Colab pilot checkpoint — 28 October 2026
+
+The small run reports were read directly from shared storage. Base revision: 41f01f3fe87f28c78e2fbf8b568835947dd65ed9. Python 3.13.16, torch 2.11.0+cu130, transformers 5.20.2, peft 0.21.2, accelerate 1.15.0; Tesla T4. Removed incompatible optional torchao 0.10.0 without changing PyTorch/CUDA.
+
+Turbo loaded in float16. Rank-8, alpha-16, dropout-0.05 LoRA targeted 80 q/v projections with 1,638,400 trainable float32 parameters. The reviewed public audio fixture was used only for a technical single-sample pilot, not project training/benchmarking. One AdamW update at LR 1e-4, weight decay 0, lambda 0 completed; 80 adapter tensors changed.
+
+Drive reports confirm 160 saved/reloaded adapter tensors, zero maximum logit difference in a teacher-forced eval comparison, 160 optimizer states restored, and matching Scaler/Torch/CUDA RNG states. Actual continuation after restoration and fresh-runtime recovery are not yet tested. The single initial inference time is not local app p95 or a benchmark result. Whisper's returned sequences remove EOS in the inspected Transformers version, so a missing last EOS in that returned tensor is not a validated truncation detector.
+
+A separate personal copy of the adapter, optimizer state and small run records has been created. Original notebook source was not found under the expected name in the connected account, so source archival is pending its actual URL. Do not run full training or claim export/quantization/weighted-command gains from these checks.
+
+Structured summary: results/asr/pilots/2026-10-28-turbo/summary.json. This supplement supersedes the older pending Colab checks only where evidence is explicitly stated.
