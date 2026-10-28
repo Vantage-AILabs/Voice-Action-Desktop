@@ -48,3 +48,9 @@ The original saved session lacks the Path import and PROJECT_ROOT definition, al
 Validation: JSON structure and syntax compilation of all Python cells passed after substituting IPython shell commands for syntax checking. Original outputs were inspected as an experiment log, not treated as a fresh-kernel execution. Fresh-GPU top-to-bottom execution, nbformat validation and notebook visual-render inspection were not performed in the authoring environment. These gaps are recorded in results/asr/pilots/2026-10-28-turbo/notebook_audit.json.
 
 The active user should add the missing path definitions to the top of the live notebook and save it; do not Run all or reset the current runtime as part of that small fix. Existing pilot weights and optimizer state remain the one-update checkpoint. Actual resumed training/export is still pending.
+
+## Continued-update checkpoint — 28 October 2026
+
+The resumed-step report was read from shared storage. A second AdamW update completed using the restored model/optimizer/scaler: counter 2, 80 LoRA A tensors with nonzero gradients and 160 changed adapter tensors. Loss before that update was 0.3304056227207184 on the same reviewed public fixture (lambda zero), not a benchmark or evidence of generalization. The step-2 adapter/config/optimizer state/report were independently copied to personal backup storage. This supersedes the older 'continuation pending' status for this same-runtime single-sample check only.
+
+A new runtime replay, uninterrupted-versus-resumed trajectory comparison, merge/export validation, dataset-family audit and command-weighted real training remain pending. Structured evidence: results/asr/pilots/2026-10-28-turbo/resumed_step2.json. Next: compare adapter and merged-base outputs before saving an export candidate.
