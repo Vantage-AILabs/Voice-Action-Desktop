@@ -1,0 +1,52 @@
+{
+  "asr_unit_tests_passed": 34,
+  "assets_sha256": {
+    "bert/config.json": "7160e1553ad2ca51d8c1cb066be533db31826e12d173824c1bb0cb1a4f187d20",
+    "bert/model.safetensors": "68d45e234eb4a928074dfd868cead0219ab85354cc53d20e772753c6bb9169d3",
+    "bert/tokenizer.json": "ce64fce797c24f68df90b40a3f74f579b336a493db14bd583fd520ea0d8c9a98",
+    "bert/tokenizer_config.json": "a025160ef0431f1a392f6f050c1310f4c5d9fb6f275932dbccba73c4d214bf10",
+    "bert/vocab.txt": "07eced375cec144d27c900241f3e339478dec958f92fddbc551f295c992038a3",
+    "melo/checkpoint.pth": "acd278040eaf9536908e2b965273df5a731c44d8f0da66cc5fed7972772ed23c",
+    "melo/config.json": "039116c927c70eaa4458d315ea83aaaa99e1fca1c621b50c8ca56b4a5700eb77",
+    "nltk/corpora/cmudict.zip": "d07cca47fd72ad32ea9d8ad1219f85301eeaf4568f8b6b73747506a71fb5afd6",
+    "nltk/taggers/averaged_perceptron_tagger.zip": "e1f13cf2532daadfd6f3bc481a49859f0b8ea6432ccdcd83e6a49a5f19008de9",
+    "nltk/taggers/averaged_perceptron_tagger_eng.zip": "6025f530624335c67d6547d44757b357b4e79bae030a0383e9887a92c1718f0b"
+  },
+  "authoring_probe_passed": true,
+  "bert_revision": "86b5e0934494bd15c9632b12f734a8a67f723594",
+  "colab_full_setup_executed": false,
+  "dataset_audio_generated": false,
+  "dependency_check": "54 packages compatible",
+  "device": "cpu",
+  "english_algorithms_preserved_except_local_loading_flags": true,
+  "english_text_features": "PASS",
+  "guarded_source_patch_test": "PASS",
+  "helper_sha256": "c88fc589cad0e1ffed947909973a5f34438db787185e815e631603307cceea5a",
+  "human_review_complete": false,
+  "model_load": "PASS",
+  "nltk_revision": "550b6625bcef1f2abff2ff770a5a0d272c9c6b2a",
+  "python": "3.11.11 (main, Mar 17 2025, 21:02:09) [Clang 20.1.0 ]",
+  "sample_rate": 44100,
+  "source_revision": "209145371cff8fc3bd60d7be902ea69cbdb7965a",
+  "speakers": {
+    "EN-AU": 3,
+    "EN-BR": 1,
+    "EN-Default": 4,
+    "EN-US": 0,
+    "EN_INDIA": 2
+  },
+  "stage": "isolated_english_melo_environment_probe",
+  "synthesis_inference_verified": true,
+  "technical_probe_duration_seconds": 2.8712244897959183,
+  "technical_probe_is_dataset_sample": false,
+  "training_ready": false,
+  "versions": {
+    "librosa": "0.9.1",
+    "nltk": "3.9.1",
+    "numba": "0.59.1",
+    "numpy": "1.26.4",
+    "torch": "2.6.0+cpu",
+    "torchaudio": "2.6.0+cpu",
+    "transformers": "4.27.4"
+  }
+}
