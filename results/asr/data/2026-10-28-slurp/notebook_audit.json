@@ -19,8 +19,8 @@
   "offline_tests": "12 ASR tests passed, including 4 new integrity/archive tests",
   "formal_nbformat_validation": "not_run_nbformat_not_installed",
   "visual_notebook_inspection": "not_run_no_notebook_viewer",
-  "new_runner_gpu_preflight": "not_run_pending_user_Colab",
-  "new_runner_20_update_training": "not_run",
+  "new_runner_gpu_preflight": "passed_user_Colab_report_preflight-656bb9a0",
+  "new_runner_20_update_training": "completed_20_updates_run_reports_read_directly_from_Drive",
   "new_runner_interrupted_resume": "not_run",
-  "completion_step": "Open Control_04 in Colab GPU; tonight execute sections 1-4 and review both preflight reports. Tomorrow repeat sections 1-5 after reset, then explicitly start gated section 6."
+  "completion_step": "Save/archive executed Control_04; proceed with critical-span and main-study data preparation. New interrupted-resume path remains unvalidated."
 }

@@ -7,7 +7,7 @@ Date: 2026-10-28. This is a current evidence supplement to Master Handoff 2.0.0 
 - Repository: shared private GitHub repository. Source remains in Git; raw data/models/run outputs remain in Drive. Personal account/storage identifiers stay out of this shared record.
 - Implemented in this task: bounded AudioRecord inspection, existing-ASRResult adapter, evidence sidecar, critical-offset mask reference, no-model smoke, optional local-model baseline entrypoint, tests and starting config.
 - Verified in authoring environment: eight unittest cases and model-free smoke. Existing three contract fixture functions pass by direct invocation. Real weights/GPU/LoRA/export checks have NOT run. Windows offline tests/smoke are recorded below.
-- Current next action: run the new SLURP control notebook through the real-batch GPU preflight; short training is planned for the following session, not started yet.
+- Current next action: archive the executed Control_04 and prepare critical spans, desktop/source mixture and independent evaluation partitions for the main study. The bounded SLURP-only lambda-zero control is complete.
 - Current verified technical gate: two fixed-fixture optimizer updates, adapter reload/merge, CT2 conversion and single-fixture GPU inference. No full project training run or benchmark result exists from this step.
 
 Storage rule: one run ID per output directory, preserve failures, never overwrite raw data or another run. Commit only small source/config/tests. A Git backup does not capture ignored data; copy selected completed run folders to versioned Drive locations.
@@ -82,3 +82,11 @@ All retained source statuses are correct; positive source WER is not used as an 
 The saved preparation metadata and manifest were read directly from Drive. Preparation ID: slurp-lambda0-prep-20261028T180632Z-8e75c662. Manifest SHA-256: a656144aa71a1b667539a1edb5802169baf492501256603a91cef7e1b316a2bf. The new runner pins that identity and restores candidate audio from the backed-up archive after runtime loss.
 
 Next: run Control_04 sections 1–4 and inspect the GPU preflight report. A separate gated cell starts a bounded 20-update SLURP-only lambda-zero control; it is not full mixed-source training. The source is compiled and offline integrity/archive tests pass, but its new GPU preflight, training and checkpoint-resume paths remain unexecuted. See docs/ASR_CONTROL_START.md for exact scope, parameters, storage and shutdown steps.
+
+## Real-data control completed — 29 October 2026
+
+Run slurp-control-20261029T135247Z-29be7d82 completed 20 optimizer updates over 320 unique scheduled SLURP candidate references, seed 17, lambda 0, effective batch 16. The completion record, all 20 sequential progress entries and run_config were read directly from Drive. Source runner SHA-256: a108ebd82a6aff3561ab84b401c85d0eabab5c7ba5348866833f1175b12355a0. Fresh pinned-base LoRA initialization was used, not the prior public-fixture pilot adapter.
+
+The user-reported real-batch GPU preflight had finite loss 1.5235241652, zero missing/nonfinite gradients, 80 nonzero-gradient tensors, unchanged adapter weights, zero optimizer updates and peak allocated GPU memory 1.9908533096 GiB on T4. Reports were saved in both storage locations. Checkpoints 0/5/10/15/20 exist in the project run; the Colab output reports each project/personal copy passed its hash verification. Final checkpoint: step-0020-34ee9d99.
+
+Loss entries use different training batches; their fluctuations and final value 1.6662595123 do not establish accuracy changes or a validation trend. No benchmark, weighted-critical training, main-study mixed-source run or independent evaluation has been performed. The new interrupted-resume code path has not been exercised. Structured evidence is under results/asr/controls/2026-10-29-slurp-lambda0/.
