@@ -1,0 +1,17 @@
+{
+  "input_partition_hashes_match_actual_drive_manifest": true,
+  "records": 12000,
+  "text_edits": 12,
+  "checked_tokenizer_json_sha256": "ade31527a978dfad3d929ed13091b97f672c7349bdbd0b42c44fb8b31502ae16",
+  "tokenizer_backend": "tokenizers loaded from the actual checked saved processor JSON",
+  "critical_target_tokens": 147179,
+  "max_label_length": 41,
+  "special_eos_and_padding_checks": "PASS",
+  "unmapped_span_rejection": "PASS",
+  "colab_WhisperProcessor_wrapper_execution": "pending",
+  "human_gold": false,
+  "training_ready": false,
+  "actual_unlabelled_folder_shapes": 24,
+  "actual_cross_partition_shape_overlap": 0,
+  "destination_alias_and_clarification_checks": "PASS"
+}
