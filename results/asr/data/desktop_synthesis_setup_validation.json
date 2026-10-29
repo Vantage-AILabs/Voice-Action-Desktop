@@ -1,0 +1,15 @@
+{
+  "assignment_tests": "PASS",
+  "actual_preselected_queue_sha256_match": true,
+  "requests": 12000,
+  "review": {
+    "kokoro": 166,
+    "melo": 34
+  },
+  "voice_sets_disjoint": true,
+  "per_class_voice_counts_balanced": true,
+  "final_melo_styles_500_each": true,
+  "environment_rebuild_in_new_runtime": "pending Colab execution",
+  "audio_generated": false,
+  "training_ready": false
+}
