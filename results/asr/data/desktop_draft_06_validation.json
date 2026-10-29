@@ -1,0 +1,10 @@
+{
+  "sequential_source_execution_clean_namespace": "PASS",
+  "jupyter_kernel_execution": "blocked by local network socket restrictions; kernel exited before startup",
+  "rerun_identical_package": "PASS",
+  "same_size_corruption_rejected": true,
+  "runtime_inputs_exclude_hidden_labels": true,
+  "colab_drive_execution": "not executed here",
+  "visual_notebook_viewer_inspection": "not performed",
+  "tts_execution": "not in scope"
+}
