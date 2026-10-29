@@ -1,0 +1,86 @@
+{
+  "policy_version": "slurp-negation-cues-v1",
+  "matched_occurrences": 137,
+  "matched_reference_rows": 134,
+  "accepted_negation_cue_spans": 123,
+  "accepted_reference_rows": 121,
+  "entity_covered_occurrences": 10,
+  "excluded_as_negation_occurrences": 4,
+  "no_longer_phrase_spans": 5,
+  "review_method": "Text inspection of all occurrences in pinned annotations; no audio or human validation claimed",
+  "excluded_role_decisions": [
+    {
+      "slurp_id": 1642,
+      "start": 0,
+      "end": 2,
+      "cue": "no",
+      "category": "no",
+      "intent": "audio_volume_down",
+      "action": "volume_down",
+      "text": "no no turn it down",
+      "entities": [],
+      "reason": "discourse_correction_not_annotated_as_logical_negation"
+    },
+    {
+      "slurp_id": 1642,
+      "start": 3,
+      "end": 5,
+      "cue": "no",
+      "category": "no",
+      "intent": "audio_volume_down",
+      "action": "volume_down",
+      "text": "no no turn it down",
+      "entities": [],
+      "reason": "discourse_correction_not_annotated_as_logical_negation"
+    },
+    {
+      "slurp_id": 1686,
+      "start": 17,
+      "end": 19,
+      "cue": "no",
+      "category": "no",
+      "intent": "weather_query",
+      "action": "query",
+      "text": "is it a yes or a no that tomorrows temperature will be hot",
+      "entities": [
+        {
+          "start": 25,
+          "end": 34,
+          "type": "date"
+        },
+        {
+          "start": 35,
+          "end": 46,
+          "type": "weather_descriptor"
+        },
+        {
+          "start": 55,
+          "end": 58,
+          "type": "weather_descriptor"
+        }
+      ],
+      "reason": "metalinguistic_yes_or_no_alternative"
+    },
+    {
+      "slurp_id": 16928,
+      "start": 45,
+      "end": 47,
+      "cue": "no",
+      "category": "no",
+      "intent": "email_sendemail",
+      "action": "sendemail",
+      "text": "reply to heather's latest email by answering no",
+      "entities": [
+        {
+          "start": 9,
+          "end": 18,
+          "type": "person"
+        }
+      ],
+      "reason": "quoted_reply_content_not_command_negation"
+    }
+  ],
+  "scope_annotation_performed": false,
+  "action_spans_prepared": false,
+  "weighted_training_ready": false
+}
