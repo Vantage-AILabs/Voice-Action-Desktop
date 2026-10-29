@@ -1,0 +1,20 @@
+{
+  "evidence_source": "user-provided Colab outputs and explicit listening confirmation; not direct audio inspection",
+  "python": "3.13.16",
+  "torch": "2.11.0+cu130",
+  "environment_id": "desktop-tts-source-environment-e73e9ecbeda8",
+  "kokoro_source_commit": "dfb907a02bba8152ca444717ca5d78747ccb4bec",
+  "misaki_source_commit": "fba1236595f2d2bf21d414ba6e57d25256afada3",
+  "transformers": "4.57.6",
+  "parent_draft": "desktop-text-draft-v2-2e3d0cd0b3f0",
+  "pilot_id": "desktop-kokoro-pilot-9096f6de38f7",
+  "listening_review_id": "listening-review-4d2e77a2a8c5",
+  "clips": 8,
+  "all_numerical_qc_pass": true,
+  "user_listening_confirmation": "8/8 correct",
+  "dual_copy_hash_verification": "PASS per user output",
+  "final_test_clips": 0,
+  "required_200_sample_review_complete": false,
+  "training_ready": false,
+  "workflow": "append cells to notebook 06; English-only code/comments; Persian explanations outside code"
+}
