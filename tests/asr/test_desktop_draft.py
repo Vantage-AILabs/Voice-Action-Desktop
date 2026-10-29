@@ -7,9 +7,24 @@ from src.asr.desktop_draft import (
     INTENTS, PARTITIONS, copy_verified, make_record, validate,
     verify_package, write_package,
 )
+from src.asr import desktop_draft
+from src.asr.desktop_review import revise_rows
 
 
 class DesktopDraftTests(unittest.TestCase):
+    def test_revision_keeps_both_search_matches_and_avoids_destination_collision(self):
+        original = [make_record(part, p, intent, j)
+                    for p, part in enumerate(PARTITIONS) for intent in INTENTS for j in range(5)]
+        rows, changes, _ = revise_rows(original, vars(desktop_draft))
+        self.assertEqual(sum(c["search_relevance_changed"] for c in changes), 6)
+        for row in rows:
+            if row["intent"] == "FIND_FILE" and row["scenario"] == "similar_name_distractor":
+                self.assertEqual(row["offline_original_goal"]["search_relevance"], ["file-1", "file-3"])
+            if row["scenario"] == "duplicate_basename":
+                self.assertEqual({f["parent_id"] for f in row["workspace"]["files"]}, {"inbox", "other"})
+        # The original snapshot remains untouched.
+        self.assertTrue(all("draft_revision" not in row for row in original))
+
     def test_ambiguity_is_not_resolved_to_hidden_source(self):
         row = make_record("upstream_fit", 0, "MOVE_FILE", 2)
         proposal = row["offline_expected_proposal"]

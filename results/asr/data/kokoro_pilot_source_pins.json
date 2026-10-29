@@ -1,0 +1,30 @@
+{
+  "revision": "f3ff3571791e39611d31c381e3a41a3af07b4987",
+  "files": [
+    {
+      "rfilename": "config.json",
+      "blobId": "14a726edd3718279eac426630879ff743955b16a",
+      "size": 2351
+    },
+    {
+      "rfilename": "kokoro-v1_0.pth",
+      "blobId": "15769c415594dcb424579ba3dfae3085578aac4e",
+      "size": 327212226,
+      "lfs": {
+        "sha256": "496dba118d1a58f5f3db2efc88dbdc216e0483fc89fe6e47ee1f2c53f18ad1e4",
+        "size": 327212226,
+        "pointerSize": 134
+      }
+    },
+    {
+      "rfilename": "voices/af_heart.pt",
+      "blobId": "23a296174457c31b22b694f6e07e4e1b558122bf",
+      "size": 523425,
+      "lfs": {
+        "sha256": "0ab5709b8ffab19bfd849cd11d98f75b60af7733253ad0d67b12382a102cb4ff",
+        "size": 523425,
+        "pointerSize": 131
+      }
+    }
+  ]
+}
