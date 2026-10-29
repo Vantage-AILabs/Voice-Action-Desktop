@@ -58,6 +58,37 @@ class ActionCueTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             propose_action_spans(data, [])
 
+    def test_look_up_does_not_also_attach_beneficiary_for(self):
+        data = row('look up prices for me', 'transport', 'query',
+                   ['VB', 'RP', 'NNS', 'IN', 'PRP'])
+        result = propose_action_spans(data, [])
+        self.assertEqual([s['text'] for s in result['action_spans']], ['look', 'up'])
+
+    def test_mistagged_object_list_is_not_an_action(self):
+        data = row('read out my to do list', 'lists', 'query',
+                   ['VB', 'RP', 'PRP$', 'TO', 'VB', 'VB'])
+        result = propose_action_spans(data, [])
+        self.assertEqual([s['text'] for s in result['action_spans']], ['read'])
+
+    def test_ambiguous_pinned_polarity_row_requires_review(self):
+        data = row('the wemo plug should be turned off on', 'iot', 'wemo_off',
+                   ['DT', 'NN', 'NN', 'MD', 'VB', 'VBN', 'RP', 'RP'])
+        data['slurp_id'] = 4571
+        data['tokens'][5]['lemma'] = 'turn'
+        result = propose_action_spans(data, [])
+        self.assertEqual(result['status'], 'requires_review')
+        self.assertEqual(result['action_spans'], [])
+
+    def test_explicit_music_skip_is_found(self):
+        result = propose_action_spans(row('skip to the next song', 'play', 'music',
+                                         ['VB', 'TO', 'DT', 'JJ', 'NN']), [])
+        self.assertEqual([s['text'] for s in result['action_spans']], ['skip'])
+
+    def test_explicit_podcast_find_is_found(self):
+        result = propose_action_spans(row('find the podcast', 'play', 'podcasts',
+                                         ['VB', 'DT', 'NN']), [])
+        self.assertEqual([s['text'] for s in result['action_spans']], ['find'])
+
 
 if __name__ == '__main__':
     unittest.main()

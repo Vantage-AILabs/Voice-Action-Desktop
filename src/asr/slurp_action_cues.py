@@ -3,7 +3,7 @@
 Offsets refer to the unchanged original sentence. Source entities retain priority.
 No model, tokenizer, training operation or command execution is used here.
 """
-POLICY_VERSION = "slurp-action-cues-v1-proposals"
+POLICY_VERSION = "slurp-action-cues-v2-proposals"
 
 QUERY_WORDS = "check find search show list read tell explain describe lookup"
 REMOVE_WORDS = "remove delete cancel erase clear discard"
@@ -44,8 +44,8 @@ RULES = {
     "music/settings": ("shuffle repeat skip loop randomize enable disable stop", "next previous"),
     "play/audiobook": ("play resume start continue read repeat rewind pause stop", ""),
     "play/game": ("play start open run", ""),
-    "play/music": ("play listen hear start resume pause stop", ""),
-    "play/podcasts": ("play start resume skip rewind pause stop", "next previous"),
+    "play/music": ("play listen hear start resume pause stop skip", ""),
+    "play/podcasts": ("play start resume skip rewind pause stop find", "next previous"),
     "play/radio": ("play listen start tune", ""),
     "qa/currency": ("convert exchange", ""),
     "qa/definition": ("define mean describe explain", ""),
@@ -131,13 +131,18 @@ def propose_action_spans(row, entity_spans):
         if rule not in span["rules"]:
             span["rules"].append(rule)
     # Match particle constructions first, including separated object pronouns.
+    alternatives_by_head = {}
     for head, particle in particles:
+        alternatives_by_head.setdefault(head, set()).add(particle)
+    for head, alternatives in alternatives_by_head.items():
         for i, token in enumerate(tokens):
             if head not in forms(token) or covered(token) or not verb_or_prefix(i):
                 continue
             for j in range(i + 1, min(i + 7, len(tokens))):
                 t = tokens[j]
-                if particle in forms(t):
+                matched_particles = alternatives & forms(t)
+                if matched_particles:
+                    particle = sorted(matched_particles)[0]
                     if not covered(t):
                         add(i, head + "..." + particle)
                         add(j, head + "..." + particle)
@@ -148,11 +153,22 @@ def propose_action_spans(row, entity_spans):
                     break
     for i, token in enumerate(tokens):
         if forms(token) & set(words.split()) and verb_or_prefix(i):
-            add(i, "source_conditioned_verb")
+            # SLURP sometimes tags the object noun 'list' as a verb. Only use
+            # this ambiguous lemma when it occupies an explicit request prefix.
+            list_is_request = all(t["original"].casefold() in SOFT_PREFIX for t in tokens[:i])
+            if "list" not in forms(token) or list_is_request:
+                add(i, "source_conditioned_verb")
         if token["original"].casefold() in set(nominal.split()):
             add(i, "source_conditioned_nominal")
     spans = [proposed[k] for k in sorted(proposed)]
+    review_reasons = []
+    if row["slurp_id"] == 4571:
+        if text != "the wemo plug should be turned off on":
+            raise ValueError("Pinned ambiguous-row reference changed")
+        review_reasons.append("contradictory_trailing_off_on_requires_review")
+        spans = []
     return dict(slurp_id=row["slurp_id"], reference_text=text, source_key=key,
                 policy_version=POLICY_VERSION,
-                status="proposed" if spans else "no_explicit_cue_found" if words or nominal or particles else "no_rule",
-                action_spans=spans, human_verified=False, semantic_scope_inferred=False)
+                status="requires_review" if review_reasons else "proposed" if spans else "no_explicit_cue_found" if words or nominal or particles else "no_rule",
+                action_spans=spans, review_reasons=review_reasons,
+                human_verified=False, semantic_scope_inferred=False)
