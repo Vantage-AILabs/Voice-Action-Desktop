@@ -7,7 +7,7 @@ Date: 2026-10-28. This is a current evidence supplement to Master Handoff 2.0.0 
 - Repository: shared private GitHub repository. Source remains in Git; raw data/models/run outputs remain in Drive. Personal account/storage identifiers stay out of this shared record.
 - Implemented in this task: bounded AudioRecord inspection, existing-ASRResult adapter, evidence sidecar, critical-offset mask reference, no-model smoke, optional local-model baseline entrypoint, tests and starting config.
 - Verified in authoring environment: eight unittest cases and model-free smoke. Existing three contract fixture functions pass by direct invocation. Real weights/GPU/LoRA/export checks have NOT run. Windows offline tests/smoke are recorded below.
-- Current next action: archive the executed Control_04 and prepare critical spans, desktop/source mixture and independent evaluation partitions for the main study. The bounded SLURP-only lambda-zero control is complete.
+- Current next action: persist the verified draft critical token masks, complete the action-proposal quality review, and prepare remaining main-study data/partitions. The bounded SLURP-only lambda-zero control is complete.
 - Current verified technical gate: two fixed-fixture optimizer updates, adapter reload/merge, CT2 conversion and single-fixture GPU inference. No full project training run or benchmark result exists from this step.
 
 Storage rule: one run ID per output directory, preserve failures, never overwrite raw data or another run. Commit only small source/config/tests. A Git backup does not capture ignored data; copy selected completed run folders to versioned Drive locations.
@@ -90,3 +90,13 @@ Run slurp-control-20261029T135247Z-29be7d82 completed 20 optimizer updates over 
 The user-reported real-batch GPU preflight had finite loss 1.5235241652, zero missing/nonfinite gradients, 80 nonzero-gradient tensors, unchanged adapter weights, zero optimizer updates and peak allocated GPU memory 1.9908533096 GiB on T4. Reports were saved in both storage locations. Checkpoints 0/5/10/15/20 exist in the project run; the Colab output reports each project/personal copy passed its hash verification. Final checkpoint: step-0020-34ee9d99.
 
 Loss entries use different training batches; their fluctuations and final value 1.6662595123 do not establish accuracy changes or a validation trend. No benchmark, weighted-critical training, main-study mixed-source run or independent evaluation has been performed. The new interrupted-resume code path has not been exercised. Structured evidence is under results/asr/controls/2026-10-29-slurp-lambda0/.
+
+## Critical span draft and token alignment — 29 October 2026
+
+The uploaded executed Critical_Spans_05 notebook was inspected: 12 code cells, no saved error outputs, SHA-256 d1d2c2339494fe735a73ec1c4bc5ab5468a75fcf87282562873f3d3f657bcd93. A source-only historical copy is committed; its original execution remains in the uploaded notebook. Immutable snapshot writes and interactive module upload mean this log is not a Run-All recipe.
+
+Exact source-token alignment passed for 11,282 retained references. Length-preserving character-wise casing recovery added 110, leaving 43 annotation/text mismatches requiring entity review. No reference text was rewritten. Entity output and a combined critical draft were saved and hash-checked in both Drive locations, per saved notebook outputs.
+
+The reviewed lexical-negation policy produced 123 explicit cue spans across 121 rows; 10 cue occurrences remain covered by entity spans and 4 were not labelled as negation. This marks lexical cues, not command scope or permission. Source-conditioned action rules produced 5,467 proposal spans across 4,937 rows; 5,878 rows had no explicit cue found and 577 had no rule. These action annotations remain heuristic proposals, not human gold.
+
+The combined draft mapped to 11,392 target-token mask rows with 29,677 critical tokens. Every character span mapped, saved labels stayed identical, and special/control/EOS critical masks were zero. There are 2,147 zero-critical rows; they retain ordinary loss weights. The checked CPU batch had lambda-0 weights 1 and lambda-3 weights 1/4 on valid labels, EOS loss weight 1 and padding weight 0. Optimizer updates in this phase: zero. Token-mask arrays still need their own Drive snapshot; action-proposal quality review remains incomplete. Weighted training has not started. Structured evidence: results/asr/data/2026-10-29-critical-spans/token_mask_checkpoint.json.
