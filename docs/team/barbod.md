@@ -1,3 +1,7 @@
+# Current execution priority — 30 October 2026
+
+Use [ASR execution roadmap](../ASR_EXECUTION_ROADMAP_20261030.md) for current sequencing, active inputs and cleanup status. Earlier next-action statements below are historical. Desktop test synthesis is deferred and is not a training prerequisite. No main mixed-source training or benchmark gain is claimed.
+
 # Barbod: current implementation checkpoint
 
 Date: 2026-10-28. This is a current evidence supplement to Master Handoff 2.0.0 section 34, not a replacement architecture.
@@ -163,3 +167,4 @@ Barbod reports successful isolated environment desktop-kokoro-environment-1ac62b
 The new generate_kokoro_review.py executes only the 166 preselected non-test Kokoro rows. It verifies pinned weights/ten voice packs, resets RNG per request and uses float32 on CUDA when available, otherwise CPU. The producer identity records hardware, software, plan and worker code; a different producer gets a different output root. Native 24-kHz and resampled 16-kHz FLOAT WAVs, per-member hashes, phonemes and numerical QC are stored in ZIP batches of eight, then copied/verified to both locations. A runtime interruption can require regenerating at most the uncommitted batch. Valid saved batches are reused, a missing peer is repaired from its verified copy, and incomplete staging copies are preserved. Conflicts/corruption fail instead of overwriting final data. Source seeds do not constitute a claim of bitwise equivalence across different hardware.
 
 Storage/queue tests pass: all 34 ASR unit tests, wrong-assignment/corruption rejection, interrupted staging recovery and rejection of a final-test row inserted into the Kokoro queue. Actual GPU inference and the full 166-clip run remain the next Colab check. Numerical pass flags do not establish spoken reference fidelity; human review and 34 Melo clips are still pending. No full 12,000-clip generation, training or benchmark is authorized by this helper's completion status.
+
