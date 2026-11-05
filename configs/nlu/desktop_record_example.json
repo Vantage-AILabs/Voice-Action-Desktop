@@ -1,0 +1,63 @@
+
+{
+  "schema_version": "0.1",
+  "record_id": "desktop-0001-ref",
+  "request_id": "desktop-0001",
+  "family_id": "copy-report-family-01",
+  "partition": null,
+
+  "text_source": "reference",
+  "reference_text": "Copy report.pdf to Archive",
+  "text": "Copy report.pdf to Archive",
+  "observed_asr_text": null,
+  "label_status": "checked",
+
+  "text_label": {
+    "intent": "COPY_FILE",
+    "slots": [
+      {
+        "slot_type": "SOURCE",
+        "start": 5,
+        "end": 15,
+        "value": "report.pdf"
+      },
+      {
+        "slot_type": "DESTINATION",
+        "start": 19,
+        "end": 26,
+        "value": "Archive"
+      }
+    ],
+    "missing_fields": []
+  },
+
+  "original_goal": {
+    "intent": "COPY_FILE",
+    "arguments": {
+      "app_id": null,
+      "source_id": "file_12",
+      "destination_id": "folder_04",
+      "new_name": null,
+      "query": null
+    }
+  },
+
+  "workspace": {
+    "workspace_id": "fixture-01",
+    "workspace_version": "workspace-v001"
+  },
+
+  "critical_spans": [
+    {
+      "type": "ACTION",
+      "start": 0,
+      "end": 4,
+      "value": "Copy"
+    }
+  ],
+
+  "offline_scoring": {
+    "relevant_ids": ["file_12"],
+    "allowed_clarifications": []
+  }
+}
