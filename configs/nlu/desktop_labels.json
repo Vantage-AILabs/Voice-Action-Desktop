@@ -1,0 +1,28 @@
+
+{
+  "schema_version": "0.1",
+  "task": "desktop_nlu",
+  "intents": [
+    "OPEN_APP",
+    "FIND_FILE",
+    "CREATE_FOLDER",
+    "COPY_FILE",
+    "MOVE_FILE",
+    "RENAME_FILE",
+    "NO_ACTION",
+    "OOS"
+  ],
+  "slot_tags": [
+    "O",
+    "B-APP",
+    "I-APP",
+    "B-SOURCE",
+    "I-SOURCE",
+    "B-DESTINATION",
+    "I-DESTINATION",
+    "B-NEW_NAME",
+    "I-NEW_NAME",
+    "B-QUERY",
+    "I-QUERY"
+  ]
+}
