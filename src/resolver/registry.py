@@ -174,6 +174,45 @@ class EntityRegistry:
         ).fetchall()
 
         return [dict(row) for row in rows]
+    
+    
+    def list_search_entries(
+        self,
+        workspace_id,
+        workspace_version,
+        entity_type=None,
+    ):
+        """List searchable aliases within one workspace."""
+
+        if entity_type is not None and entity_type not in ENTITY_TYPES:
+            raise ValueError("Unsupported entity type.")
+
+        sql = """
+            SELECT
+                e.entity_id,
+                e.entity_type,
+                e.display_name,
+                e.workspace_id,
+                e.workspace_version,
+                a.alias
+            FROM entities e
+            JOIN entity_aliases a
+                ON e.entity_id = a.entity_id
+            WHERE e.workspace_id = ?
+              AND e.workspace_version = ?
+        """
+
+        params = [workspace_id, workspace_version]
+
+        if entity_type is not None:
+            sql += " AND e.entity_type = ?"
+            params.append(entity_type)
+
+        sql += " ORDER BY e.entity_id, a.alias_key"
+
+        rows = self.connection.execute(sql, params).fetchall()
+        return [dict(row) for row in rows]
+
 
     def close(self):
         self.connection.close()
