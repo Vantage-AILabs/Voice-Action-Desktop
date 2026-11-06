@@ -1,0 +1,153 @@
+{
+  "schema_version": "0.1",
+  "dataset": "desktop_voice_to_action",
+  "audit": "desktop_dataset_v1",
+  "total_records": 12000,
+  "total_families": 120,
+  "unique_normalized_texts": 12000,
+  "verified_character_offsets": true,
+  "verified_template_reconstruction": true,
+  "verified_original_goals": true,
+  "family_leakage": 0,
+  "cross_partition_text_duplicates": 0,
+  "partitions": {
+    "fit": {
+      "records": 6000,
+      "families": 20,
+      "intent_counts": {
+        "COPY_FILE": 600,
+        "CREATE_FOLDER": 900,
+        "FIND_FILE": 600,
+        "MOVE_FILE": 900,
+        "NO_ACTION": 900,
+        "OOS": 600,
+        "OPEN_APP": 900,
+        "RENAME_FILE": 600
+      },
+      "slot_counts": {
+        "APP": 900,
+        "DESTINATION": 1500,
+        "NEW_NAME": 1500,
+        "QUERY": 600,
+        "SOURCE": 2100
+      },
+      "unique_prefixes": 10,
+      "unique_suffixes": 10
+    },
+    "verifier_reserve": {
+      "records": 2000,
+      "families": 20,
+      "intent_counts": {
+        "COPY_FILE": 300,
+        "CREATE_FOLDER": 200,
+        "FIND_FILE": 300,
+        "MOVE_FILE": 200,
+        "NO_ACTION": 200,
+        "OOS": 300,
+        "OPEN_APP": 200,
+        "RENAME_FILE": 300
+      },
+      "slot_counts": {
+        "APP": 200,
+        "DESTINATION": 700,
+        "NEW_NAME": 500,
+        "QUERY": 300,
+        "SOURCE": 800
+      },
+      "unique_prefixes": 10,
+      "unique_suffixes": 10
+    },
+    "model_select": {
+      "records": 1000,
+      "families": 20,
+      "intent_counts": {
+        "COPY_FILE": 100,
+        "CREATE_FOLDER": 150,
+        "FIND_FILE": 100,
+        "MOVE_FILE": 150,
+        "NO_ACTION": 150,
+        "OOS": 100,
+        "OPEN_APP": 150,
+        "RENAME_FILE": 100
+      },
+      "slot_counts": {
+        "APP": 150,
+        "DESTINATION": 300,
+        "NEW_NAME": 250,
+        "QUERY": 100,
+        "SOURCE": 350
+      },
+      "unique_prefixes": 10,
+      "unique_suffixes": 10
+    },
+    "temperature_calibration": {
+      "records": 500,
+      "families": 20,
+      "intent_counts": {
+        "COPY_FILE": 75,
+        "CREATE_FOLDER": 50,
+        "FIND_FILE": 75,
+        "MOVE_FILE": 50,
+        "NO_ACTION": 50,
+        "OOS": 75,
+        "OPEN_APP": 50,
+        "RENAME_FILE": 75
+      },
+      "slot_counts": {
+        "APP": 50,
+        "DESTINATION": 175,
+        "NEW_NAME": 125,
+        "QUERY": 75,
+        "SOURCE": 200
+      },
+      "unique_prefixes": 10,
+      "unique_suffixes": 10
+    },
+    "policy_tuning": {
+      "records": 500,
+      "families": 20,
+      "intent_counts": {
+        "COPY_FILE": 50,
+        "CREATE_FOLDER": 75,
+        "FIND_FILE": 50,
+        "MOVE_FILE": 75,
+        "NO_ACTION": 75,
+        "OOS": 50,
+        "OPEN_APP": 75,
+        "RENAME_FILE": 50
+      },
+      "slot_counts": {
+        "APP": 75,
+        "DESTINATION": 200,
+        "NEW_NAME": 125,
+        "QUERY": 50,
+        "SOURCE": 175
+      },
+      "unique_prefixes": 10,
+      "unique_suffixes": 10
+    },
+    "final_test": {
+      "records": 2000,
+      "families": 20,
+      "intent_counts": {
+        "COPY_FILE": 300,
+        "CREATE_FOLDER": 200,
+        "FIND_FILE": 300,
+        "MOVE_FILE": 200,
+        "NO_ACTION": 200,
+        "OOS": 300,
+        "OPEN_APP": 200,
+        "RENAME_FILE": 300
+      },
+      "slot_counts": {
+        "APP": 200,
+        "DESTINATION": 600,
+        "NEW_NAME": 500,
+        "QUERY": 300,
+        "SOURCE": 800
+      },
+      "unique_prefixes": 10,
+      "unique_suffixes": 10
+    }
+  }
+}
