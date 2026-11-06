@@ -1,0 +1,42 @@
+{
+  "schema_version": "0.1",
+  "dataset": "SLURP",
+  "quarantine_policy": "explicit_fixed_audit_review",
+  "label_profile": {
+    "intents": 60,
+    "entity_types": 55,
+    "bio_tags": 111
+  },
+  "splits": {
+    "train": {
+      "source": 11514,
+      "accepted": 11471,
+      "quarantined": 43,
+      "alignment_methods": {
+        "sentence_annotation": 11465,
+        "source_token_fallback": 6
+      }
+    },
+    "devel": {
+      "source": 2033,
+      "accepted": 2030,
+      "quarantined": 3,
+      "alignment_methods": {
+        "sentence_annotation": 2029,
+        "source_token_fallback": 1
+      }
+    },
+    "test": {
+      "source": 2974,
+      "accepted": 2963,
+      "quarantined": 11,
+      "alignment_methods": {
+        "sentence_annotation": 2962,
+        "source_token_fallback": 1
+      }
+    }
+  },
+  "total_source": 16521,
+  "total_accepted": 16464,
+  "total_quarantined": 57
+}
