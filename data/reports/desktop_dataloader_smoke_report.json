@@ -1,0 +1,170 @@
+{
+  "schema_version": "0.1",
+  "task": "desktop_dataloader_smoke",
+  "batch_size": 32,
+  "max_length": 128,
+  "training_performed": false,
+  "final_test_accessed": false,
+  "models": {
+    "distilbert": {
+      "tokenizer": "distilbert/distilbert-base-uncased",
+      "partitions": {
+        "fit": {
+          "records": 6000,
+          "batches": 188,
+          "maximum_batch_sequence_length": 26,
+          "intent_counts": {
+            "COPY_FILE": 600,
+            "CREATE_FOLDER": 900,
+            "FIND_FILE": 600,
+            "MOVE_FILE": 900,
+            "NO_ACTION": 900,
+            "OOS": 600,
+            "OPEN_APP": 900,
+            "RENAME_FILE": 600
+          }
+        },
+        "model_select": {
+          "records": 1000,
+          "batches": 32,
+          "maximum_batch_sequence_length": 29,
+          "intent_counts": {
+            "COPY_FILE": 100,
+            "CREATE_FOLDER": 150,
+            "FIND_FILE": 100,
+            "MOVE_FILE": 150,
+            "NO_ACTION": 150,
+            "OOS": 100,
+            "OPEN_APP": 150,
+            "RENAME_FILE": 100
+          }
+        },
+        "verifier_reserve": {
+          "records": 2000,
+          "batches": 63,
+          "maximum_batch_sequence_length": 26,
+          "intent_counts": {
+            "COPY_FILE": 300,
+            "CREATE_FOLDER": 200,
+            "FIND_FILE": 300,
+            "MOVE_FILE": 200,
+            "NO_ACTION": 200,
+            "OOS": 300,
+            "OPEN_APP": 200,
+            "RENAME_FILE": 300
+          }
+        },
+        "temperature_calibration": {
+          "records": 500,
+          "batches": 16,
+          "maximum_batch_sequence_length": 25,
+          "intent_counts": {
+            "COPY_FILE": 75,
+            "CREATE_FOLDER": 50,
+            "FIND_FILE": 75,
+            "MOVE_FILE": 50,
+            "NO_ACTION": 50,
+            "OOS": 75,
+            "OPEN_APP": 50,
+            "RENAME_FILE": 75
+          }
+        },
+        "policy_tuning": {
+          "records": 500,
+          "batches": 16,
+          "maximum_batch_sequence_length": 25,
+          "intent_counts": {
+            "COPY_FILE": 50,
+            "CREATE_FOLDER": 75,
+            "FIND_FILE": 50,
+            "MOVE_FILE": 75,
+            "NO_ACTION": 75,
+            "OOS": 50,
+            "OPEN_APP": 75,
+            "RENAME_FILE": 50
+          }
+        }
+      }
+    },
+    "deberta": {
+      "tokenizer": "microsoft/deberta-v3-base",
+      "partitions": {
+        "fit": {
+          "records": 6000,
+          "batches": 188,
+          "maximum_batch_sequence_length": 24,
+          "intent_counts": {
+            "COPY_FILE": 600,
+            "CREATE_FOLDER": 900,
+            "FIND_FILE": 600,
+            "MOVE_FILE": 900,
+            "NO_ACTION": 900,
+            "OOS": 600,
+            "OPEN_APP": 900,
+            "RENAME_FILE": 600
+          }
+        },
+        "model_select": {
+          "records": 1000,
+          "batches": 32,
+          "maximum_batch_sequence_length": 25,
+          "intent_counts": {
+            "COPY_FILE": 100,
+            "CREATE_FOLDER": 150,
+            "FIND_FILE": 100,
+            "MOVE_FILE": 150,
+            "NO_ACTION": 150,
+            "OOS": 100,
+            "OPEN_APP": 150,
+            "RENAME_FILE": 100
+          }
+        },
+        "verifier_reserve": {
+          "records": 2000,
+          "batches": 63,
+          "maximum_batch_sequence_length": 24,
+          "intent_counts": {
+            "COPY_FILE": 300,
+            "CREATE_FOLDER": 200,
+            "FIND_FILE": 300,
+            "MOVE_FILE": 200,
+            "NO_ACTION": 200,
+            "OOS": 300,
+            "OPEN_APP": 200,
+            "RENAME_FILE": 300
+          }
+        },
+        "temperature_calibration": {
+          "records": 500,
+          "batches": 16,
+          "maximum_batch_sequence_length": 24,
+          "intent_counts": {
+            "COPY_FILE": 75,
+            "CREATE_FOLDER": 50,
+            "FIND_FILE": 75,
+            "MOVE_FILE": 50,
+            "NO_ACTION": 50,
+            "OOS": 75,
+            "OPEN_APP": 50,
+            "RENAME_FILE": 75
+          }
+        },
+        "policy_tuning": {
+          "records": 500,
+          "batches": 16,
+          "maximum_batch_sequence_length": 23,
+          "intent_counts": {
+            "COPY_FILE": 50,
+            "CREATE_FOLDER": 75,
+            "FIND_FILE": 50,
+            "MOVE_FILE": 75,
+            "NO_ACTION": 75,
+            "OOS": 50,
+            "OPEN_APP": 75,
+            "RENAME_FILE": 50
+          }
+        }
+      }
+    }
+  }
+}
