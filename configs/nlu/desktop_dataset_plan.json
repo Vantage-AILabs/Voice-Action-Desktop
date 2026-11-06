@@ -1,0 +1,49 @@
+
+{
+  "schema_version": "0.1",
+  "dataset": "desktop_voice_to_action",
+  "label_config": "configs/nlu/desktop_labels.json",
+  "target_records": 12000,
+  "split_unit": "template_family",
+  "random_seed": 2026,
+  "partitions": {
+    "fit": 6000,
+    "verifier_reserve": 2000,
+    "model_select": 1000,
+    "temperature_calibration": 500,
+    "policy_tuning": 500,
+    "final_test": 2000
+  },
+  "required_intents": [
+    "OPEN_APP",
+    "FIND_FILE",
+    "CREATE_FOLDER",
+    "COPY_FILE",
+    "MOVE_FILE",
+    "RENAME_FILE",
+    "NO_ACTION",
+    "OOS"
+  ],
+  "required_slot_types": [
+    "APP",
+    "SOURCE",
+    "DESTINATION",
+    "NEW_NAME",
+    "QUERY"
+  ],
+  "annotation_rules": {
+    "character_offsets": "start_inclusive_end_exclusive",
+    "slot_values": "exact_substrings_of_observed_text",
+    "no_action_for_negated_commands": true,
+    "oos_for_unsupported_requests": true,
+    "registry_entity_ids_are_not_gold_slots": true,
+    "original_goal_separate_from_observed_text_label": true
+  },
+  "leakage_rules": {
+    "family_must_belong_to_one_partition": true,
+    "no_identical_text_across_partitions": true,
+    "final_test_must_remain_held_out": true,
+    "verifier_reserve_excluded_from_nlu_training": true,
+    "temperature_and_policy_splits_separate": true
+  }
+}
