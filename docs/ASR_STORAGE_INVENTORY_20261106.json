@@ -1,0 +1,383 @@
+{
+  "scope": "Direct-child inventory only, not a recursive byte audit",
+  "date": "2026-11-06",
+  "project_experiments": [
+    {
+      "name": "base-vs-step0750-test-v1-dbaf0e919e09",
+      "size": null
+    },
+    {
+      "name": "base-vs-step0750-inputs-v1",
+      "size": null
+    },
+    {
+      "name": "control-extended5000-v1-61fd503a17fb",
+      "size": null
+    },
+    {
+      "name": "matched-step0750-development-evaluation-30459cb7.json",
+      "size": "559896"
+    },
+    {
+      "name": "fsc-test-step0250-comparison-37f1b6ef.json",
+      "size": "163529"
+    },
+    {
+      "name": "weighted-lambda1-step0250-evaluation-16faa866.json",
+      "size": "207601"
+    },
+    {
+      "name": "mixed-weighted-lambda1-seed17-5ad4ce0ca6fc",
+      "size": null
+    },
+    {
+      "name": "desktop-librispeech-model-comparison-7955aed6.json",
+      "size": "264900"
+    },
+    {
+      "name": "desktop-librispeech-dev-eval-seed17-v1.zip",
+      "size": "23720602"
+    },
+    {
+      "name": "slurp-step0250-vs-step0500-analysis-f8e680d1.json",
+      "size": "60607"
+    },
+    {
+      "name": "slurp-selection-step0500-comparison-d645dbe0.json",
+      "size": "56088"
+    },
+    {
+      "name": "slurp-selection-step0250-comparison-4676ad79.json",
+      "size": "110048"
+    },
+    {
+      "name": "mixed-control-seed17-5ad4ce0ca6fc",
+      "size": null
+    },
+    {
+      "name": "mixed-control-seed17-audio-880c2af7a3ba.zip",
+      "size": "2231924848"
+    },
+    {
+      "name": "mixed-control-seed17-plan-5ad4ce0ca6fc.json",
+      "size": "11960051"
+    },
+    {
+      "name": "mixed-preflight-f653d7a2.json",
+      "size": "553"
+    },
+    {
+      "name": "mixed-preflight-f653d7a2.pt",
+      "size": "19857339"
+    },
+    {
+      "name": "mixed-preflight-batch-v1-d8c88e66bc7f.zip",
+      "size": "4486644"
+    },
+    {
+      "name": "slurp-baseline-selection-115-e9080b7f.json",
+      "size": "41593"
+    },
+    {
+      "name": "slurp-baseline-smoke-8ad76862.json",
+      "size": "2099"
+    },
+    {
+      "name": "slurp-dev-baseline-a2738febfc06.zip",
+      "size": "6356539"
+    },
+    {
+      "name": "_archive_setup_diagnostics_20261030",
+      "size": null
+    },
+    {
+      "name": "desktop-melo-candidate-audio-19d1b5b2cbfb-e51845dd3418",
+      "size": null
+    },
+    {
+      "name": "desktop-melo-environment-0b173fabd797",
+      "size": null
+    },
+    {
+      "name": "desktop-kokoro-candidate-audio-19d1b5b2cbfb-69b583fe6bfa",
+      "size": null
+    },
+    {
+      "name": "desktop-melo-review-19d1b5b2cbfb-420b4daf89d3",
+      "size": null
+    },
+    {
+      "name": "desktop-melo-environment-e890fa5f553f",
+      "size": null
+    },
+    {
+      "name": "desktop-kokoro-review-19d1b5b2cbfb-4c027f3f1666",
+      "size": null
+    },
+    {
+      "name": "desktop-kokoro-environment-1ac62b950cfe",
+      "size": null
+    },
+    {
+      "name": "desktop-synthesis-plan-9a2678bbfe3ad9be-aa62c180",
+      "size": null
+    },
+    {
+      "name": "desktop-session-recovery-266ff2c3b339",
+      "size": null
+    },
+    {
+      "name": "desktop-kokoro-pilot-9096f6de38f7",
+      "size": null
+    },
+    {
+      "name": "desktop-tts-source-environment-e73e9ecbeda8",
+      "size": null
+    },
+    {
+      "name": "slurp-control-20261029T135247Z-29be7d82",
+      "size": null
+    },
+    {
+      "name": "slurp-control-preflight",
+      "size": null
+    },
+    {
+      "name": "turbo-pilot-20261028T121126Z-32679626",
+      "size": null
+    }
+  ],
+  "backup_experiments": [
+    {
+      "name": "base-vs-step0750-test-v1-dbaf0e919e09",
+      "size": null
+    },
+    {
+      "name": "base-vs-step0750-inputs-v1",
+      "size": null
+    },
+    {
+      "name": "control-extended5000-v1-61fd503a17fb",
+      "size": null
+    },
+    {
+      "name": "matched-step0750-development-evaluation-30459cb7.json",
+      "size": "559896"
+    },
+    {
+      "name": "fsc-test-step0250-comparison-37f1b6ef.json",
+      "size": "163529"
+    },
+    {
+      "name": "weighted-lambda1-step0250-evaluation-16faa866.json",
+      "size": "207601"
+    },
+    {
+      "name": "mixed-weighted-lambda1-seed17-5ad4ce0ca6fc",
+      "size": null
+    },
+    {
+      "name": "desktop-librispeech-model-comparison-7955aed6.json",
+      "size": "264900"
+    },
+    {
+      "name": "desktop-librispeech-dev-eval-seed17-v1.zip",
+      "size": "23720602"
+    },
+    {
+      "name": "slurp-step0250-vs-step0500-analysis-f8e680d1.json",
+      "size": "60607"
+    },
+    {
+      "name": "slurp-selection-step0500-comparison-d645dbe0.json",
+      "size": "56088"
+    },
+    {
+      "name": "slurp-selection-step0250-comparison-4676ad79.json",
+      "size": "110048"
+    },
+    {
+      "name": "mixed-control-seed17-5ad4ce0ca6fc",
+      "size": null
+    },
+    {
+      "name": "mixed-control-seed17-audio-880c2af7a3ba.zip",
+      "size": "2231924848"
+    },
+    {
+      "name": "mixed-control-seed17-plan-5ad4ce0ca6fc.json",
+      "size": "11960051"
+    },
+    {
+      "name": "mixed-preflight-f653d7a2.json",
+      "size": "553"
+    },
+    {
+      "name": "mixed-preflight-f653d7a2.pt",
+      "size": "19857339"
+    },
+    {
+      "name": "mixed-preflight-batch-v1-d8c88e66bc7f.zip",
+      "size": "4486644"
+    },
+    {
+      "name": "slurp-baseline-selection-115-e9080b7f.json",
+      "size": "41593"
+    },
+    {
+      "name": "slurp-baseline-smoke-8ad76862.json",
+      "size": "2099"
+    },
+    {
+      "name": "slurp-dev-baseline-a2738febfc06.zip",
+      "size": "6356539"
+    },
+    {
+      "name": "_archive_setup_diagnostics_20261030",
+      "size": null
+    },
+    {
+      "name": "desktop-melo-candidate-audio-19d1b5b2cbfb-e51845dd3418",
+      "size": null
+    },
+    {
+      "name": "desktop-melo-environment-0b173fabd797",
+      "size": null
+    },
+    {
+      "name": "desktop-kokoro-candidate-audio-19d1b5b2cbfb-69b583fe6bfa",
+      "size": null
+    },
+    {
+      "name": "desktop-melo-review-19d1b5b2cbfb-420b4daf89d3",
+      "size": null
+    },
+    {
+      "name": "desktop-melo-environment-e890fa5f553f",
+      "size": null
+    },
+    {
+      "name": "desktop-kokoro-review-19d1b5b2cbfb-4c027f3f1666",
+      "size": null
+    },
+    {
+      "name": "desktop-kokoro-environment-1ac62b950cfe",
+      "size": null
+    },
+    {
+      "name": "desktop-synthesis-plan-9a2678bbfe3ad9be-aa62c180",
+      "size": null
+    },
+    {
+      "name": "desktop-session-recovery-266ff2c3b339",
+      "size": null
+    },
+    {
+      "name": "desktop-kokoro-pilot-9096f6de38f7",
+      "size": null
+    },
+    {
+      "name": "desktop-tts-source-environment-e73e9ecbeda8",
+      "size": null
+    },
+    {
+      "name": "slurp-control-20261029T135247Z-29be7d82",
+      "size": null
+    },
+    {
+      "name": "slurp-control-preflight",
+      "size": null
+    }
+  ],
+  "selected_run": [
+    {
+      "name": "session-20261105-212014-0a85cf.log",
+      "size": "137692"
+    },
+    {
+      "name": "summary.json",
+      "size": "3649"
+    },
+    {
+      "name": "best-checkpoint.json",
+      "size": "427"
+    },
+    {
+      "name": "best-adapter.zip",
+      "size": "6777262"
+    },
+    {
+      "name": "ckpt-s001500-g000019-913024abade1.commit.json",
+      "size": "227"
+    },
+    {
+      "name": "ckpt-s001500-g000019-913024abade1.pt",
+      "size": "20273099"
+    },
+    {
+      "name": "evaluation-step-1500.json",
+      "size": "76319"
+    },
+    {
+      "name": "ckpt-s001500-g000018-bdb04fe90b6c.commit.json",
+      "size": "227"
+    },
+    {
+      "name": "ckpt-s001500-g000018-bdb04fe90b6c.pt",
+      "size": "20273035"
+    },
+    {
+      "name": "ckpt-s001450-g000017-304f47379fa8.commit.json",
+      "size": "227"
+    },
+    {
+      "name": "ckpt-s001450-g000017-304f47379fa8.pt",
+      "size": "20262539"
+    },
+    {
+      "name": "evaluation-step-1250.json",
+      "size": "76328"
+    },
+    {
+      "name": "evaluation-step-1000.json",
+      "size": "76320"
+    },
+    {
+      "name": "ckpt-s000750-g000001-94aa1ea859f7.commit.json",
+      "size": "225"
+    },
+    {
+      "name": "ckpt-s000750-g000001-94aa1ea859f7.pt",
+      "size": "20114571"
+    },
+    {
+      "name": "evaluation-step-0750.json",
+      "size": "76280"
+    },
+    {
+      "name": "input-audit.json",
+      "size": "412"
+    },
+    {
+      "name": "environment.json",
+      "size": "276"
+    },
+    {
+      "name": "session-20261105-211208-32484d.log",
+      "size": "5421"
+    },
+    {
+      "name": "runner.py",
+      "size": "41332"
+    },
+    {
+      "name": "schedule.json",
+      "size": "11690200"
+    },
+    {
+      "name": "protocol.json",
+      "size": "1663"
+    }
+  ],
+  "retention": "All data, checkpoints, manifests and experiment reports retained. No deletion."
+}
