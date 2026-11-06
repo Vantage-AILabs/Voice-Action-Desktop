@@ -38,7 +38,9 @@ are saved under artifacts/local/asr. Nothing is executed on the desktop.
 Old terminal launcher can remain as a diagnostic; do not run both model processes
 simultaneously on the 8 GB GPU.
 GUI compilation and a mocked runtime/contract persistence test passed locally.
-Actual new GUI/Windows/microphone execution still requires user validation.
+User confirmed the GUI works on Windows on 2026-11-06; screenshot shows it ready.
+A small-window layout issue clips the recording button; maximize as a temporary workaround.
+This confirmation is manual smoke evidence, not a formal accuracy benchmark.
 
 ## NLU handoff
 
@@ -64,8 +66,12 @@ No checkpoint or dataset deletion is justified by filename alone.
 
 ## Remaining work
 
-1. Validate the GUI once on Windows and capture the local dependency freeze.
-2. Preserve original local JSON evidence and code using the existing backup process.
+1. GUI smoke validation completed by user. Local dependency freeze included in backup.
+2. Local backup created: asr-local-20261106-202855.zip.
+   User-reported SHA-256: 0f3b5ff74cd319c652795fe57e1ce6e1728df45a89a91fc60bc5e1ea51033a53.
+   Contains local ASR artifacts, microphone recordings, environment freeze and Git identity.
+   Cloud upload and archive integrity readback are not yet verified.
+   Store this private microphone backup in the personal backup area; do not publish it to GitHub.
 3. Merge this isolated ASR change into asr/pilot-foundation after review; coordinate
    team integration separately. Main is not modified by this change.
 4. Connect the existing NLU/Resolver and Verifier/Policy when their artifacts are ready;
