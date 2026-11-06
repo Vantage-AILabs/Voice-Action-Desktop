@@ -1,0 +1,99 @@
+{
+  "schema_version": "0.1",
+  "task": "slurp_bio_alignment_audit",
+  "max_length": 128,
+  "models": {
+    "distilbert": {
+      "tokenizer": "distilbert/distilbert-base-uncased",
+      "max_length": 128,
+      "alignment_strategy": "whitespace_trim_and_verified_marker_skip",
+      "splits": {
+        "train": {
+          "total": 11471,
+          "ready": 11471,
+          "review": 0,
+          "max_tokens": 39,
+          "p50_tokens": 9,
+          "p95_tokens": 16,
+          "p99_tokens": 20,
+          "whitespace_adjusted_tokens": 0,
+          "whitespace_only_tokens": 0,
+          "redundant_marker_tokens": 0,
+          "issue_counts": {}
+        },
+        "devel": {
+          "total": 2030,
+          "ready": 2030,
+          "review": 0,
+          "max_tokens": 31,
+          "p50_tokens": 9,
+          "p95_tokens": 16,
+          "p99_tokens": 19,
+          "whitespace_adjusted_tokens": 0,
+          "whitespace_only_tokens": 0,
+          "redundant_marker_tokens": 0,
+          "issue_counts": {}
+        },
+        "test": {
+          "total": 2963,
+          "ready": 2963,
+          "review": 0,
+          "max_tokens": 64,
+          "p50_tokens": 9,
+          "p95_tokens": 15,
+          "p99_tokens": 20,
+          "whitespace_adjusted_tokens": 0,
+          "whitespace_only_tokens": 0,
+          "redundant_marker_tokens": 0,
+          "issue_counts": {}
+        }
+      }
+    },
+    "deberta": {
+      "tokenizer": "microsoft/deberta-v3-base",
+      "max_length": 128,
+      "alignment_strategy": "whitespace_trim_and_verified_marker_skip",
+      "splits": {
+        "train": {
+          "total": 11471,
+          "ready": 11471,
+          "review": 0,
+          "max_tokens": 41,
+          "p50_tokens": 9,
+          "p95_tokens": 16,
+          "p99_tokens": 20,
+          "whitespace_adjusted_tokens": 67256,
+          "whitespace_only_tokens": 41,
+          "redundant_marker_tokens": 2,
+          "issue_counts": {}
+        },
+        "devel": {
+          "total": 2030,
+          "ready": 2030,
+          "review": 0,
+          "max_tokens": 31,
+          "p50_tokens": 9,
+          "p95_tokens": 15,
+          "p99_tokens": 19,
+          "whitespace_adjusted_tokens": 11807,
+          "whitespace_only_tokens": 8,
+          "redundant_marker_tokens": 0,
+          "issue_counts": {}
+        },
+        "test": {
+          "total": 2963,
+          "ready": 2963,
+          "review": 0,
+          "max_tokens": 63,
+          "p50_tokens": 9,
+          "p95_tokens": 15,
+          "p99_tokens": 20,
+          "whitespace_adjusted_tokens": 17089,
+          "whitespace_only_tokens": 5,
+          "redundant_marker_tokens": 0,
+          "issue_counts": {}
+        }
+      }
+    }
+  }
+}
