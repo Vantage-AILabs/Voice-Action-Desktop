@@ -1,0 +1,965 @@
+{
+  "schema_version": "0.1",
+  "families": [
+    {
+      "family_id": "desktop-open_app-family-00",
+      "partition": "fit",
+      "intent": "OPEN_APP",
+      "template_index": 0,
+      "template": "open {APP}",
+      "target_records": 300
+    },
+    {
+      "family_id": "desktop-open_app-family-01",
+      "partition": "fit",
+      "intent": "OPEN_APP",
+      "template_index": 1,
+      "template": "launch {APP}",
+      "target_records": 300
+    },
+    {
+      "family_id": "desktop-open_app-family-02",
+      "partition": "fit",
+      "intent": "OPEN_APP",
+      "template_index": 2,
+      "template": "start {APP}",
+      "target_records": 300
+    },
+    {
+      "family_id": "desktop-find_file-family-00",
+      "partition": "fit",
+      "intent": "FIND_FILE",
+      "template_index": 0,
+      "template": "find {QUERY}",
+      "target_records": 300
+    },
+    {
+      "family_id": "desktop-find_file-family-01",
+      "partition": "fit",
+      "intent": "FIND_FILE",
+      "template_index": 1,
+      "template": "locate {QUERY}",
+      "target_records": 300
+    },
+    {
+      "family_id": "desktop-create_folder-family-00",
+      "partition": "fit",
+      "intent": "CREATE_FOLDER",
+      "template_index": 0,
+      "template": "create a folder called {NEW_NAME}",
+      "target_records": 300
+    },
+    {
+      "family_id": "desktop-create_folder-family-01",
+      "partition": "fit",
+      "intent": "CREATE_FOLDER",
+      "template_index": 1,
+      "template": "make a folder named {NEW_NAME}",
+      "target_records": 300
+    },
+    {
+      "family_id": "desktop-create_folder-family-02",
+      "partition": "fit",
+      "intent": "CREATE_FOLDER",
+      "template_index": 2,
+      "template": "create a new directory named {NEW_NAME}",
+      "target_records": 300
+    },
+    {
+      "family_id": "desktop-copy_file-family-00",
+      "partition": "fit",
+      "intent": "COPY_FILE",
+      "template_index": 0,
+      "template": "copy {SOURCE} to {DESTINATION}",
+      "target_records": 300
+    },
+    {
+      "family_id": "desktop-copy_file-family-01",
+      "partition": "fit",
+      "intent": "COPY_FILE",
+      "template_index": 1,
+      "template": "make a copy of {SOURCE} in {DESTINATION}",
+      "target_records": 300
+    },
+    {
+      "family_id": "desktop-move_file-family-00",
+      "partition": "fit",
+      "intent": "MOVE_FILE",
+      "template_index": 0,
+      "template": "move {SOURCE} to {DESTINATION}",
+      "target_records": 300
+    },
+    {
+      "family_id": "desktop-move_file-family-01",
+      "partition": "fit",
+      "intent": "MOVE_FILE",
+      "template_index": 1,
+      "template": "transfer {SOURCE} into {DESTINATION}",
+      "target_records": 300
+    },
+    {
+      "family_id": "desktop-move_file-family-02",
+      "partition": "fit",
+      "intent": "MOVE_FILE",
+      "template_index": 2,
+      "template": "relocate {SOURCE} to {DESTINATION}",
+      "target_records": 300
+    },
+    {
+      "family_id": "desktop-rename_file-family-00",
+      "partition": "fit",
+      "intent": "RENAME_FILE",
+      "template_index": 0,
+      "template": "rename {SOURCE} to {NEW_NAME}",
+      "target_records": 300
+    },
+    {
+      "family_id": "desktop-rename_file-family-01",
+      "partition": "fit",
+      "intent": "RENAME_FILE",
+      "template_index": 1,
+      "template": "change the name of {SOURCE} to {NEW_NAME}",
+      "target_records": 300
+    },
+    {
+      "family_id": "desktop-no_action-family-00",
+      "partition": "fit",
+      "intent": "NO_ACTION",
+      "template_index": 0,
+      "template": "do not open {APP}",
+      "target_records": 300
+    },
+    {
+      "family_id": "desktop-no_action-family-01",
+      "partition": "fit",
+      "intent": "NO_ACTION",
+      "template_index": 1,
+      "template": "don't launch {APP}",
+      "target_records": 300
+    },
+    {
+      "family_id": "desktop-no_action-family-02",
+      "partition": "fit",
+      "intent": "NO_ACTION",
+      "template_index": 2,
+      "template": "avoid starting {APP}",
+      "target_records": 300
+    },
+    {
+      "family_id": "desktop-oos-family-00",
+      "partition": "fit",
+      "intent": "OOS",
+      "template_index": 0,
+      "template": "tell me the weather in {CITY}",
+      "target_records": 300
+    },
+    {
+      "family_id": "desktop-oos-family-01",
+      "partition": "fit",
+      "intent": "OOS",
+      "template_index": 1,
+      "template": "what is the temperature in {CITY}",
+      "target_records": 300
+    },
+    {
+      "family_id": "desktop-open_app-family-03",
+      "partition": "verifier_reserve",
+      "intent": "OPEN_APP",
+      "template_index": 3,
+      "template": "bring up {APP}",
+      "target_records": 100
+    },
+    {
+      "family_id": "desktop-open_app-family-04",
+      "partition": "verifier_reserve",
+      "intent": "OPEN_APP",
+      "template_index": 4,
+      "template": "run the {APP} application",
+      "target_records": 100
+    },
+    {
+      "family_id": "desktop-find_file-family-02",
+      "partition": "verifier_reserve",
+      "intent": "FIND_FILE",
+      "template_index": 2,
+      "template": "search for {QUERY}",
+      "target_records": 100
+    },
+    {
+      "family_id": "desktop-find_file-family-03",
+      "partition": "verifier_reserve",
+      "intent": "FIND_FILE",
+      "template_index": 3,
+      "template": "look for {QUERY} in my files",
+      "target_records": 100
+    },
+    {
+      "family_id": "desktop-find_file-family-04",
+      "partition": "verifier_reserve",
+      "intent": "FIND_FILE",
+      "template_index": 4,
+      "template": "show me where {QUERY} is",
+      "target_records": 100
+    },
+    {
+      "family_id": "desktop-create_folder-family-03",
+      "partition": "verifier_reserve",
+      "intent": "CREATE_FOLDER",
+      "template_index": 3,
+      "template": "add a folder called {NEW_NAME} inside {DESTINATION}",
+      "target_records": 100
+    },
+    {
+      "family_id": "desktop-create_folder-family-04",
+      "partition": "verifier_reserve",
+      "intent": "CREATE_FOLDER",
+      "template_index": 4,
+      "template": "make a folder named {NEW_NAME} under {DESTINATION}",
+      "target_records": 100
+    },
+    {
+      "family_id": "desktop-copy_file-family-02",
+      "partition": "verifier_reserve",
+      "intent": "COPY_FILE",
+      "template_index": 2,
+      "template": "duplicate {SOURCE} into {DESTINATION}",
+      "target_records": 100
+    },
+    {
+      "family_id": "desktop-copy_file-family-03",
+      "partition": "verifier_reserve",
+      "intent": "COPY_FILE",
+      "template_index": 3,
+      "template": "copy the file {SOURCE} over to {DESTINATION}",
+      "target_records": 100
+    },
+    {
+      "family_id": "desktop-copy_file-family-04",
+      "partition": "verifier_reserve",
+      "intent": "COPY_FILE",
+      "template_index": 4,
+      "template": "place a copy of {SOURCE} inside {DESTINATION}",
+      "target_records": 100
+    },
+    {
+      "family_id": "desktop-move_file-family-03",
+      "partition": "verifier_reserve",
+      "intent": "MOVE_FILE",
+      "template_index": 3,
+      "template": "put {SOURCE} in {DESTINATION}",
+      "target_records": 100
+    },
+    {
+      "family_id": "desktop-move_file-family-04",
+      "partition": "verifier_reserve",
+      "intent": "MOVE_FILE",
+      "template_index": 4,
+      "template": "move the file {SOURCE} into {DESTINATION}",
+      "target_records": 100
+    },
+    {
+      "family_id": "desktop-rename_file-family-02",
+      "partition": "verifier_reserve",
+      "intent": "RENAME_FILE",
+      "template_index": 2,
+      "template": "call the file {SOURCE} {NEW_NAME} instead",
+      "target_records": 100
+    },
+    {
+      "family_id": "desktop-rename_file-family-03",
+      "partition": "verifier_reserve",
+      "intent": "RENAME_FILE",
+      "template_index": 3,
+      "template": "update the name of {SOURCE} to {NEW_NAME}",
+      "target_records": 100
+    },
+    {
+      "family_id": "desktop-rename_file-family-04",
+      "partition": "verifier_reserve",
+      "intent": "RENAME_FILE",
+      "template_index": 4,
+      "template": "rename the file {SOURCE} as {NEW_NAME}",
+      "target_records": 100
+    },
+    {
+      "family_id": "desktop-no_action-family-03",
+      "partition": "verifier_reserve",
+      "intent": "NO_ACTION",
+      "template_index": 3,
+      "template": "never run {APP}",
+      "target_records": 100
+    },
+    {
+      "family_id": "desktop-no_action-family-04",
+      "partition": "verifier_reserve",
+      "intent": "NO_ACTION",
+      "template_index": 4,
+      "template": "do not search for {QUERY}",
+      "target_records": 100
+    },
+    {
+      "family_id": "desktop-oos-family-02",
+      "partition": "verifier_reserve",
+      "intent": "OOS",
+      "template_index": 2,
+      "template": "translate {TERM} into {LANGUAGE}",
+      "target_records": 100
+    },
+    {
+      "family_id": "desktop-oos-family-03",
+      "partition": "verifier_reserve",
+      "intent": "OOS",
+      "template_index": 3,
+      "template": "what does {TERM} mean",
+      "target_records": 100
+    },
+    {
+      "family_id": "desktop-oos-family-04",
+      "partition": "verifier_reserve",
+      "intent": "OOS",
+      "template_index": 4,
+      "template": "tell me a joke about {TOPIC}",
+      "target_records": 100
+    },
+    {
+      "family_id": "desktop-open_app-family-05",
+      "partition": "model_select",
+      "intent": "OPEN_APP",
+      "template_index": 5,
+      "template": "start the {APP} program",
+      "target_records": 50
+    },
+    {
+      "family_id": "desktop-open_app-family-06",
+      "partition": "model_select",
+      "intent": "OPEN_APP",
+      "template_index": 6,
+      "template": "open the {APP} app",
+      "target_records": 50
+    },
+    {
+      "family_id": "desktop-open_app-family-07",
+      "partition": "model_select",
+      "intent": "OPEN_APP",
+      "template_index": 7,
+      "template": "launch the {APP} application",
+      "target_records": 50
+    },
+    {
+      "family_id": "desktop-find_file-family-05",
+      "partition": "model_select",
+      "intent": "FIND_FILE",
+      "template_index": 5,
+      "template": "find the file named {QUERY}",
+      "target_records": 50
+    },
+    {
+      "family_id": "desktop-find_file-family-06",
+      "partition": "model_select",
+      "intent": "FIND_FILE",
+      "template_index": 6,
+      "template": "search my computer for {QUERY}",
+      "target_records": 50
+    },
+    {
+      "family_id": "desktop-create_folder-family-05",
+      "partition": "model_select",
+      "intent": "CREATE_FOLDER",
+      "template_index": 5,
+      "template": "create {NEW_NAME} as a folder in {DESTINATION}",
+      "target_records": 50
+    },
+    {
+      "family_id": "desktop-create_folder-family-06",
+      "partition": "model_select",
+      "intent": "CREATE_FOLDER",
+      "template_index": 6,
+      "template": "set up a directory called {NEW_NAME}",
+      "target_records": 50
+    },
+    {
+      "family_id": "desktop-create_folder-family-07",
+      "partition": "model_select",
+      "intent": "CREATE_FOLDER",
+      "template_index": 7,
+      "template": "make a new folder with the name {NEW_NAME}",
+      "target_records": 50
+    },
+    {
+      "family_id": "desktop-copy_file-family-05",
+      "partition": "model_select",
+      "intent": "COPY_FILE",
+      "template_index": 5,
+      "template": "save a duplicate of {SOURCE} under {DESTINATION}",
+      "target_records": 50
+    },
+    {
+      "family_id": "desktop-copy_file-family-06",
+      "partition": "model_select",
+      "intent": "COPY_FILE",
+      "template_index": 6,
+      "template": "copy {SOURCE} into the directory {DESTINATION}",
+      "target_records": 50
+    },
+    {
+      "family_id": "desktop-move_file-family-05",
+      "partition": "model_select",
+      "intent": "MOVE_FILE",
+      "template_index": 5,
+      "template": "shift {SOURCE} over to {DESTINATION}",
+      "target_records": 50
+    },
+    {
+      "family_id": "desktop-move_file-family-06",
+      "partition": "model_select",
+      "intent": "MOVE_FILE",
+      "template_index": 6,
+      "template": "place {SOURCE} under {DESTINATION}",
+      "target_records": 50
+    },
+    {
+      "family_id": "desktop-move_file-family-07",
+      "partition": "model_select",
+      "intent": "MOVE_FILE",
+      "template_index": 7,
+      "template": "rehome {SOURCE} in {DESTINATION}",
+      "target_records": 50
+    },
+    {
+      "family_id": "desktop-rename_file-family-05",
+      "partition": "model_select",
+      "intent": "RENAME_FILE",
+      "template_index": 5,
+      "template": "set the filename of {SOURCE} to {NEW_NAME}",
+      "target_records": 50
+    },
+    {
+      "family_id": "desktop-rename_file-family-06",
+      "partition": "model_select",
+      "intent": "RENAME_FILE",
+      "template_index": 6,
+      "template": "give {SOURCE} the new name {NEW_NAME}",
+      "target_records": 50
+    },
+    {
+      "family_id": "desktop-no_action-family-05",
+      "partition": "model_select",
+      "intent": "NO_ACTION",
+      "template_index": 5,
+      "template": "don't look for {QUERY}",
+      "target_records": 50
+    },
+    {
+      "family_id": "desktop-no_action-family-06",
+      "partition": "model_select",
+      "intent": "NO_ACTION",
+      "template_index": 6,
+      "template": "do not create a folder named {NEW_NAME}",
+      "target_records": 50
+    },
+    {
+      "family_id": "desktop-no_action-family-07",
+      "partition": "model_select",
+      "intent": "NO_ACTION",
+      "template_index": 7,
+      "template": "don't add a folder called {NEW_NAME}",
+      "target_records": 50
+    },
+    {
+      "family_id": "desktop-oos-family-05",
+      "partition": "model_select",
+      "intent": "OOS",
+      "template_index": 5,
+      "template": "what is the capital of {COUNTRY}",
+      "target_records": 50
+    },
+    {
+      "family_id": "desktop-oos-family-06",
+      "partition": "model_select",
+      "intent": "OOS",
+      "template_index": 6,
+      "template": "give me a recipe for {FOOD}",
+      "target_records": 50
+    },
+    {
+      "family_id": "desktop-open_app-family-08",
+      "partition": "temperature_calibration",
+      "intent": "OPEN_APP",
+      "template_index": 8,
+      "template": "fire up {APP}",
+      "target_records": 25
+    },
+    {
+      "family_id": "desktop-open_app-family-09",
+      "partition": "temperature_calibration",
+      "intent": "OPEN_APP",
+      "template_index": 9,
+      "template": "get {APP} running",
+      "target_records": 25
+    },
+    {
+      "family_id": "desktop-find_file-family-07",
+      "partition": "temperature_calibration",
+      "intent": "FIND_FILE",
+      "template_index": 7,
+      "template": "locate a document called {QUERY}",
+      "target_records": 25
+    },
+    {
+      "family_id": "desktop-find_file-family-08",
+      "partition": "temperature_calibration",
+      "intent": "FIND_FILE",
+      "template_index": 8,
+      "template": "look up {QUERY} in my folders",
+      "target_records": 25
+    },
+    {
+      "family_id": "desktop-find_file-family-09",
+      "partition": "temperature_calibration",
+      "intent": "FIND_FILE",
+      "template_index": 9,
+      "template": "find anything named {QUERY}",
+      "target_records": 25
+    },
+    {
+      "family_id": "desktop-create_folder-family-08",
+      "partition": "temperature_calibration",
+      "intent": "CREATE_FOLDER",
+      "template_index": 8,
+      "template": "add the {NEW_NAME} folder in {DESTINATION}",
+      "target_records": 25
+    },
+    {
+      "family_id": "desktop-create_folder-family-09",
+      "partition": "temperature_calibration",
+      "intent": "CREATE_FOLDER",
+      "template_index": 9,
+      "template": "create a directory called {NEW_NAME} within {DESTINATION}",
+      "target_records": 25
+    },
+    {
+      "family_id": "desktop-copy_file-family-07",
+      "partition": "temperature_calibration",
+      "intent": "COPY_FILE",
+      "template_index": 7,
+      "template": "duplicate the file {SOURCE} and put it in {DESTINATION}",
+      "target_records": 25
+    },
+    {
+      "family_id": "desktop-copy_file-family-08",
+      "partition": "temperature_calibration",
+      "intent": "COPY_FILE",
+      "template_index": 8,
+      "template": "take a copy of {SOURCE} to {DESTINATION}",
+      "target_records": 25
+    },
+    {
+      "family_id": "desktop-copy_file-family-09",
+      "partition": "temperature_calibration",
+      "intent": "COPY_FILE",
+      "template_index": 9,
+      "template": "copy {SOURCE} across to {DESTINATION}",
+      "target_records": 25
+    },
+    {
+      "family_id": "desktop-move_file-family-08",
+      "partition": "temperature_calibration",
+      "intent": "MOVE_FILE",
+      "template_index": 8,
+      "template": "transfer the file {SOURCE} to {DESTINATION}",
+      "target_records": 25
+    },
+    {
+      "family_id": "desktop-move_file-family-09",
+      "partition": "temperature_calibration",
+      "intent": "MOVE_FILE",
+      "template_index": 9,
+      "template": "relocate the document {SOURCE} into {DESTINATION}",
+      "target_records": 25
+    },
+    {
+      "family_id": "desktop-rename_file-family-07",
+      "partition": "temperature_calibration",
+      "intent": "RENAME_FILE",
+      "template_index": 7,
+      "template": "change the filename of {SOURCE} to {NEW_NAME}",
+      "target_records": 25
+    },
+    {
+      "family_id": "desktop-rename_file-family-08",
+      "partition": "temperature_calibration",
+      "intent": "RENAME_FILE",
+      "template_index": 8,
+      "template": "replace the filename {SOURCE} with {NEW_NAME}",
+      "target_records": 25
+    },
+    {
+      "family_id": "desktop-rename_file-family-09",
+      "partition": "temperature_calibration",
+      "intent": "RENAME_FILE",
+      "template_index": 9,
+      "template": "make {SOURCE} use the name {NEW_NAME}",
+      "target_records": 25
+    },
+    {
+      "family_id": "desktop-no_action-family-08",
+      "partition": "temperature_calibration",
+      "intent": "NO_ACTION",
+      "template_index": 8,
+      "template": "do not copy {SOURCE} to {DESTINATION}",
+      "target_records": 25
+    },
+    {
+      "family_id": "desktop-no_action-family-09",
+      "partition": "temperature_calibration",
+      "intent": "NO_ACTION",
+      "template_index": 9,
+      "template": "don't duplicate {SOURCE} into {DESTINATION}",
+      "target_records": 25
+    },
+    {
+      "family_id": "desktop-oos-family-07",
+      "partition": "temperature_calibration",
+      "intent": "OOS",
+      "template_index": 7,
+      "template": "how do I cook {FOOD}",
+      "target_records": 25
+    },
+    {
+      "family_id": "desktop-oos-family-08",
+      "partition": "temperature_calibration",
+      "intent": "OOS",
+      "template_index": 8,
+      "template": "who wrote {BOOK}",
+      "target_records": 25
+    },
+    {
+      "family_id": "desktop-oos-family-09",
+      "partition": "temperature_calibration",
+      "intent": "OOS",
+      "template_index": 9,
+      "template": "when was {EVENT} established",
+      "target_records": 25
+    },
+    {
+      "family_id": "desktop-open_app-family-10",
+      "partition": "policy_tuning",
+      "intent": "OPEN_APP",
+      "template_index": 10,
+      "template": "load up {APP}",
+      "target_records": 25
+    },
+    {
+      "family_id": "desktop-open_app-family-11",
+      "partition": "policy_tuning",
+      "intent": "OPEN_APP",
+      "template_index": 11,
+      "template": "bring {APP} onto the screen",
+      "target_records": 25
+    },
+    {
+      "family_id": "desktop-open_app-family-12",
+      "partition": "policy_tuning",
+      "intent": "OPEN_APP",
+      "template_index": 12,
+      "template": "start a session in {APP}",
+      "target_records": 25
+    },
+    {
+      "family_id": "desktop-find_file-family-10",
+      "partition": "policy_tuning",
+      "intent": "FIND_FILE",
+      "template_index": 10,
+      "template": "show me the location of {QUERY}",
+      "target_records": 25
+    },
+    {
+      "family_id": "desktop-find_file-family-11",
+      "partition": "policy_tuning",
+      "intent": "FIND_FILE",
+      "template_index": 11,
+      "template": "track down {QUERY}",
+      "target_records": 25
+    },
+    {
+      "family_id": "desktop-create_folder-family-10",
+      "partition": "policy_tuning",
+      "intent": "CREATE_FOLDER",
+      "template_index": 10,
+      "template": "put a new folder named {NEW_NAME} in {DESTINATION}",
+      "target_records": 25
+    },
+    {
+      "family_id": "desktop-create_folder-family-11",
+      "partition": "policy_tuning",
+      "intent": "CREATE_FOLDER",
+      "template_index": 11,
+      "template": "set up the {NEW_NAME} directory under {DESTINATION}",
+      "target_records": 25
+    },
+    {
+      "family_id": "desktop-create_folder-family-12",
+      "partition": "policy_tuning",
+      "intent": "CREATE_FOLDER",
+      "template_index": 12,
+      "template": "make a directory named {NEW_NAME} inside {DESTINATION}",
+      "target_records": 25
+    },
+    {
+      "family_id": "desktop-copy_file-family-10",
+      "partition": "policy_tuning",
+      "intent": "COPY_FILE",
+      "template_index": 10,
+      "template": "create a copy of {SOURCE} within {DESTINATION}",
+      "target_records": 25
+    },
+    {
+      "family_id": "desktop-copy_file-family-11",
+      "partition": "policy_tuning",
+      "intent": "COPY_FILE",
+      "template_index": 11,
+      "template": "make a duplicate of {SOURCE} in {DESTINATION}",
+      "target_records": 25
+    },
+    {
+      "family_id": "desktop-move_file-family-10",
+      "partition": "policy_tuning",
+      "intent": "MOVE_FILE",
+      "template_index": 10,
+      "template": "move {SOURCE} inside the folder {DESTINATION}",
+      "target_records": 25
+    },
+    {
+      "family_id": "desktop-move_file-family-11",
+      "partition": "policy_tuning",
+      "intent": "MOVE_FILE",
+      "template_index": 11,
+      "template": "send {SOURCE} over to {DESTINATION}",
+      "target_records": 25
+    },
+    {
+      "family_id": "desktop-move_file-family-12",
+      "partition": "policy_tuning",
+      "intent": "MOVE_FILE",
+      "template_index": 12,
+      "template": "put the file {SOURCE} under {DESTINATION}",
+      "target_records": 25
+    },
+    {
+      "family_id": "desktop-rename_file-family-10",
+      "partition": "policy_tuning",
+      "intent": "RENAME_FILE",
+      "template_index": 10,
+      "template": "retitle {SOURCE} as {NEW_NAME}",
+      "target_records": 25
+    },
+    {
+      "family_id": "desktop-rename_file-family-11",
+      "partition": "policy_tuning",
+      "intent": "RENAME_FILE",
+      "template_index": 11,
+      "template": "modify the name of {SOURCE} to {NEW_NAME}",
+      "target_records": 25
+    },
+    {
+      "family_id": "desktop-no_action-family-10",
+      "partition": "policy_tuning",
+      "intent": "NO_ACTION",
+      "template_index": 10,
+      "template": "do not move {SOURCE} to {DESTINATION}",
+      "target_records": 25
+    },
+    {
+      "family_id": "desktop-no_action-family-11",
+      "partition": "policy_tuning",
+      "intent": "NO_ACTION",
+      "template_index": 11,
+      "template": "leave {SOURCE} where it is instead of moving it to {DESTINATION}",
+      "target_records": 25
+    },
+    {
+      "family_id": "desktop-no_action-family-12",
+      "partition": "policy_tuning",
+      "intent": "NO_ACTION",
+      "template_index": 12,
+      "template": "do not rename {SOURCE} to {NEW_NAME}",
+      "target_records": 25
+    },
+    {
+      "family_id": "desktop-oos-family-10",
+      "partition": "policy_tuning",
+      "intent": "OOS",
+      "template_index": 10,
+      "template": "what is the history of {TOPIC}",
+      "target_records": 25
+    },
+    {
+      "family_id": "desktop-oos-family-11",
+      "partition": "policy_tuning",
+      "intent": "OOS",
+      "template_index": 11,
+      "template": "can you book a flight to {CITY}",
+      "target_records": 25
+    },
+    {
+      "family_id": "desktop-open_app-family-13",
+      "partition": "final_test",
+      "intent": "OPEN_APP",
+      "template_index": 13,
+      "template": "pull up {APP}",
+      "target_records": 100
+    },
+    {
+      "family_id": "desktop-open_app-family-14",
+      "partition": "final_test",
+      "intent": "OPEN_APP",
+      "template_index": 14,
+      "template": "get the {APP} application started",
+      "target_records": 100
+    },
+    {
+      "family_id": "desktop-find_file-family-12",
+      "partition": "final_test",
+      "intent": "FIND_FILE",
+      "template_index": 12,
+      "template": "search the desktop for {QUERY}",
+      "target_records": 100
+    },
+    {
+      "family_id": "desktop-find_file-family-13",
+      "partition": "final_test",
+      "intent": "FIND_FILE",
+      "template_index": 13,
+      "template": "find the path to {QUERY}",
+      "target_records": 100
+    },
+    {
+      "family_id": "desktop-find_file-family-14",
+      "partition": "final_test",
+      "intent": "FIND_FILE",
+      "template_index": 14,
+      "template": "look through my files for {QUERY}",
+      "target_records": 100
+    },
+    {
+      "family_id": "desktop-create_folder-family-13",
+      "partition": "final_test",
+      "intent": "CREATE_FOLDER",
+      "template_index": 13,
+      "template": "add a new folder titled {NEW_NAME} to {DESTINATION}",
+      "target_records": 100
+    },
+    {
+      "family_id": "desktop-create_folder-family-14",
+      "partition": "final_test",
+      "intent": "CREATE_FOLDER",
+      "template_index": 14,
+      "template": "create a folder with the label {NEW_NAME}",
+      "target_records": 100
+    },
+    {
+      "family_id": "desktop-copy_file-family-12",
+      "partition": "final_test",
+      "intent": "COPY_FILE",
+      "template_index": 12,
+      "template": "send a copy of {SOURCE} to {DESTINATION}",
+      "target_records": 100
+    },
+    {
+      "family_id": "desktop-copy_file-family-13",
+      "partition": "final_test",
+      "intent": "COPY_FILE",
+      "template_index": 13,
+      "template": "copy the document {SOURCE} into {DESTINATION}",
+      "target_records": 100
+    },
+    {
+      "family_id": "desktop-copy_file-family-14",
+      "partition": "final_test",
+      "intent": "COPY_FILE",
+      "template_index": 14,
+      "template": "keep a copy of {SOURCE} in {DESTINATION}",
+      "target_records": 100
+    },
+    {
+      "family_id": "desktop-move_file-family-13",
+      "partition": "final_test",
+      "intent": "MOVE_FILE",
+      "template_index": 13,
+      "template": "shift the file {SOURCE} into {DESTINATION}",
+      "target_records": 100
+    },
+    {
+      "family_id": "desktop-move_file-family-14",
+      "partition": "final_test",
+      "intent": "MOVE_FILE",
+      "template_index": 14,
+      "template": "take {SOURCE} and move it to {DESTINATION}",
+      "target_records": 100
+    },
+    {
+      "family_id": "desktop-rename_file-family-12",
+      "partition": "final_test",
+      "intent": "RENAME_FILE",
+      "template_index": 12,
+      "template": "rename my document {SOURCE} to {NEW_NAME}",
+      "target_records": 100
+    },
+    {
+      "family_id": "desktop-rename_file-family-13",
+      "partition": "final_test",
+      "intent": "RENAME_FILE",
+      "template_index": 13,
+      "template": "change the file name from {SOURCE} to {NEW_NAME}",
+      "target_records": 100
+    },
+    {
+      "family_id": "desktop-rename_file-family-14",
+      "partition": "final_test",
+      "intent": "RENAME_FILE",
+      "template_index": 14,
+      "template": "set {SOURCE} to be called {NEW_NAME}",
+      "target_records": 100
+    },
+    {
+      "family_id": "desktop-no_action-family-13",
+      "partition": "final_test",
+      "intent": "NO_ACTION",
+      "template_index": 13,
+      "template": "keep the existing name of {SOURCE} instead of {NEW_NAME}",
+      "target_records": 100
+    },
+    {
+      "family_id": "desktop-no_action-family-14",
+      "partition": "final_test",
+      "intent": "NO_ACTION",
+      "template_index": 14,
+      "template": "cancel opening {APP}",
+      "target_records": 100
+    },
+    {
+      "family_id": "desktop-oos-family-12",
+      "partition": "final_test",
+      "intent": "OOS",
+      "template_index": 12,
+      "template": "play a song by {ARTIST}",
+      "target_records": 100
+    },
+    {
+      "family_id": "desktop-oos-family-13",
+      "partition": "final_test",
+      "intent": "OOS",
+      "template_index": 13,
+      "template": "send a text message to {PERSON}",
+      "target_records": 100
+    },
+    {
+      "family_id": "desktop-oos-family-14",
+      "partition": "final_test",
+      "intent": "OOS",
+      "template_index": 14,
+      "template": "schedule a meeting about {TOPIC}",
+      "target_records": 100
+    }
+  ]
+}
