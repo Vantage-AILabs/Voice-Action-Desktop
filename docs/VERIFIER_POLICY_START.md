@@ -40,3 +40,9 @@ Version source, configs and small evaluation summaries in Git. In project Drive 
 - If the team has a runnable interim parser before its final model, use it for an explicitly versioned integration run. A changed parser or resolver requires regenerated reserve/development evidence and verifier fitting/calibration as applicable. Synthetic proposal mutations never substitute for task outcomes.
 - The inspected NLU branch has training and proposal-builder code, but no confirmed runnable frozen checkpoint in the repository. To unblock real task scoring, obtain the team's checkpoint or inference command, tokenizer/label map and pinned resolver/workspace setup. Reuse saved reserve predictions only when their producer and split provenance match.
 - Enable the task score only after support, calibration and policy checks pass. If the deadline comes first, merge the integration with the explicit fallback and keep learned task scoring disabled.
+
+## Selected semantic development candidate
+
+`verifier-mixed-semantic-9c2c234f` in the personal verifier run backup is the selected development candidate. User-reported fixed-development results: Desktop intent ranking 930/1000, slot ranking 749/750, BCE 0.308947; SLURP intent ranking 825/908, BCE 0.395384. Desktop parent: 923/1000, 749/750, 0.352796; its SLURP ranking was 799/908. The SLURP-only parent scored 809/908. The mixed run used 64 updates with one 16-example batch per profile per update (1024 consumed per profile).
+
+Freeze this candidate for the next stage. Synthetic negative rankings are development evidence. Audit calibration and policy manifests against actual training and selection families before fitting any temperature or threshold. Keep semantic calibration pending and task scoring disabled pending real frozen upstream reserve predictions and support validation.
