@@ -50,3 +50,9 @@ Freeze this candidate for the next stage. Synthetic negative rankings are develo
 ## Desktop slot-negative temperature pilot
 
 All four audited Desktop splits (fit, model_select, temperature, policy) had zero pairwise overlap in family IDs, normalized texts and normalized literal templates. With NEW and DEST aliases, the corrected pilot scored 264 complete executable requests per split with one synthetic wrong-slot negative each; 236 rows per split were outside this slice. The frozen mixed candidate gave T=3.28708148. On policy, BCE fell from 0.69101024 to 0.52533627 and Brier from 0.21188122 to 0.17256790. Report: desktop-temperature-pilot-a66adc1a.json. This temperature applies only to the balanced reference-text synthetic slot experiment. Deployment calibration and task scoring remain pending actual frozen producer proposals.
+
+## Role-swap development candidate
+
+Selected `verifier-role-blend-a050-d8470acf` in the personal verifier run backup, a 50% interpolation between `verifier-mixed-semantic-9c2c234f` and `verifier-role-swap-candidate-3e93d9a9`. User-reported checkpoint SHA-256: `531e3fdb4d8628c4c133abec3985b3ee61a7bef147c68350f552a544df73376e`.
+
+On the same development sets, swapped roles improved from 118/250 to 245/250, copy versus move stayed 250/250, Desktop wrong-slot stayed 749/750, Desktop wrong-intent changed from 930/1000 to 919/1000, and SLURP changed from 825/908 to 822/908. Desktop BCE worsened on the three non-role-swap slices. Keep the mixed parent as a comparison. The earlier temperature does not apply to this checkpoint. Deployment calibration, task-head validation and evaluation on actual frozen pipeline proposals remain pending.
