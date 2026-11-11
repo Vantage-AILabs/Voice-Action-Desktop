@@ -29,6 +29,10 @@ def main():
     parser.add_argument("--qwen-adapter-dir", type=Path)
     parser.add_argument("--verifier-release-dir", type=Path)
     parser.add_argument("--verifier-sha256", default=ROLE_BLEND_SHA256)
+    parser.add_argument(
+        "--windows-preflight", action="store_true",
+        help="Read-only check: approved app ID must still exist in current Windows Get-StartApps",
+    )
     args = parser.parse_args()
 
     errors = []
@@ -59,6 +63,26 @@ def main():
         result = pipeline.run_asr(asr)
     else:
         result = pipeline.run_text(args.text, request_id=args.request_id)
+
+    if args.windows_preflight:
+        from src.integration.windows_apps import discover_start_apps, load_registry
+        from src.integration.windows_preflight import check_open_app_preflight
+        try:
+            installed = discover_start_apps()
+            local_registry = load_registry(args.registry)
+            result["windows_app_preflight"] = check_open_app_preflight(
+                result.get("action_proposal"), local_registry, installed,
+            )
+        except Exception as exc:
+            result["windows_app_preflight"] = {
+                "status": "blocked",
+                "reason_code": "windows_inventory_unavailable",
+                "error_type": type(exc).__name__,
+                "execution_authorized": False,
+            }
+
+    # This script NEVER transfers a preflight pass into policy authorization.
+    result["execution_authorized"] = False
     result["backend_load_errors"] = errors
     print(json.dumps(result, ensure_ascii=False, indent=2, allow_nan=False))
 
