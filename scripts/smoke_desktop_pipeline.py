@@ -29,6 +29,8 @@ def main():
     parser.add_argument("--qwen-adapter-dir", type=Path)
     parser.add_argument("--verifier-release-dir", type=Path)
     parser.add_argument("--verifier-sha256", default=ROLE_BLEND_SHA256)
+    parser.add_argument("--dialogue-preview", action="store_true",
+                        help="Show non-executing dialogue route (requires no calibration guesswork)")
     parser.add_argument(
         "--windows-preflight", action="store_true",
         help="Read-only check: approved app ID must still exist in current Windows Get-StartApps",
@@ -79,6 +81,19 @@ def main():
                 "reason_code": "windows_inventory_unavailable",
                 "error_type": type(exc).__name__,
                 "execution_authorized": False,
+            }
+
+    if args.dialogue_preview:
+        from src.integration.decision_engine import assess_dialogue
+        try:
+            current_registry = json.loads(args.registry.read_text(encoding="utf-8"))
+            result["dialogue_decision"] = assess_dialogue(
+                result, registry=current_registry,
+            ).to_dict()
+        except Exception as exc:
+            result["dialogue_decision"] = {
+                "route": "blocked", "reason_code": "dialogue_preview_unavailable",
+                "error_type": type(exc).__name__, "execution_authorized": False,
             }
 
     # This script NEVER transfers a preflight pass into policy authorization.
