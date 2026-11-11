@@ -11,6 +11,7 @@ from transformers import AutoConfig, AutoModel, AutoTokenizer
 
 from src.policy.rules import _REQUIRED, _SCHEMA, proposal_fingerprint
 from src.shared.contracts import ActionProposal, ASRResult, ParseResult, VerifierResult
+from src.shared.rename_target import canonical_rename_target
 from src.verifier.features import FEATURE_NAMES, FEATURE_SCHEMA_VERSION, pack_features
 from src.verifier.model import Verifier
 
@@ -86,7 +87,10 @@ class SemanticRuntime:
             ):
                 return result
             if field in {"new_name", "query"}:
-                if arguments[field] != span.value:
+                expected = span.value
+                if proposal.intent == "RENAME_FILE" and field == "new_name":
+                    expected = canonical_rename_target(expected)
+                if arguments[field] != expected:
                     return result
             else:
                 matches = [item for item in lookups if item.get("field") == field]
