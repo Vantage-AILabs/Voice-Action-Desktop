@@ -1,0 +1,282 @@
+{
+  "source_notebook": "VoiceToAction_T36_Fully_Standalone_Train_And_Decoder_Audit_v10.ipynb",
+  "source_notebook_sha256": "e8e80a095ef359a0c20305a2aff51eee087c413568913b3903734479f9d42752",
+  "labels": {
+    "schema_version": "0.1",
+    "task": "desktop_nlu",
+    "intents": [
+      "OPEN_APP",
+      "FIND_FILE",
+      "CREATE_FOLDER",
+      "COPY_FILE",
+      "MOVE_FILE",
+      "RENAME_FILE",
+      "NO_ACTION",
+      "OOS"
+    ],
+    "slot_tags": [
+      "O",
+      "B-APP",
+      "I-APP",
+      "B-SOURCE",
+      "I-SOURCE",
+      "B-DESTINATION",
+      "I-DESTINATION",
+      "B-NEW_NAME",
+      "I-NEW_NAME",
+      "B-QUERY",
+      "I-QUERY"
+    ]
+  },
+  "dataset_splits": {
+    "train_original_fit_6000.jsonl": {
+      "records": 6000,
+      "intent_counts": {
+        "OPEN_APP": 900,
+        "FIND_FILE": 600,
+        "CREATE_FOLDER": 900,
+        "COPY_FILE": 600,
+        "MOVE_FILE": 900,
+        "RENAME_FILE": 600,
+        "NO_ACTION": 900,
+        "OOS": 600
+      },
+      "slot_counts": {
+        "APP": 900,
+        "QUERY": 600,
+        "NEW_NAME": 1500,
+        "SOURCE": 2100,
+        "DESTINATION": 1500
+      },
+      "sha256": "e10091c7df5e7044af4f79e24af0a9d770dee1afa3b58ffa9a55c470d6e2ed2d",
+      "bytes": 4695123,
+      "distinct_text_count": 6000,
+      "bad_slot_offsets": 0
+    },
+    "dev_original_model_select_1000.jsonl": {
+      "records": 1000,
+      "intent_counts": {
+        "OPEN_APP": 150,
+        "FIND_FILE": 100,
+        "CREATE_FOLDER": 150,
+        "COPY_FILE": 100,
+        "MOVE_FILE": 150,
+        "RENAME_FILE": 100,
+        "NO_ACTION": 150,
+        "OOS": 100
+      },
+      "slot_counts": {
+        "APP": 150,
+        "QUERY": 100,
+        "NEW_NAME": 250,
+        "DESTINATION": 300,
+        "SOURCE": 350
+      },
+      "sha256": "ba8c6559c3d9f6d7884ffed8d2fd11ae0067aff131e8b2c35dfa27375129325d",
+      "bytes": 829735,
+      "distinct_text_count": 1000,
+      "bad_slot_offsets": 0
+    },
+    "diagnostic_T27_800.jsonl": {
+      "records": 800,
+      "intent_counts": {
+        "OOS": 80,
+        "COPY_FILE": 120,
+        "FIND_FILE": 100,
+        "CREATE_FOLDER": 100,
+        "RENAME_FILE": 120,
+        "NO_ACTION": 100,
+        "MOVE_FILE": 120,
+        "OPEN_APP": 60
+      },
+      "slot_counts": {
+        "SOURCE": 360,
+        "DESTINATION": 290,
+        "QUERY": 100,
+        "NEW_NAME": 220,
+        "APP": 60
+      },
+      "sha256": "585a1eb7e5699e9ad89477c57a944fe90ed3e18f0e075986d2b2a80c4d5a4d61",
+      "bytes": 1044210,
+      "distinct_text_count": 800,
+      "bad_slot_offsets": 0
+    },
+    "train_T31_data_complete_6000.jsonl": {
+      "records": 6000,
+      "intent_counts": {
+        "OPEN_APP": 900,
+        "FIND_FILE": 600,
+        "CREATE_FOLDER": 900,
+        "COPY_FILE": 600,
+        "MOVE_FILE": 900,
+        "RENAME_FILE": 600,
+        "NO_ACTION": 900,
+        "OOS": 600
+      },
+      "slot_counts": {
+        "APP": 900,
+        "QUERY": 600,
+        "NEW_NAME": 1500,
+        "SOURCE": 2100,
+        "DESTINATION": 1591
+      },
+      "sha256": "ea6c20128570b5bb23889153bf499943423a7538cfe598a21dbdb5e2807279ae",
+      "bytes": 4864510,
+      "distinct_text_count": 6000,
+      "bad_slot_offsets": 0
+    },
+    "train_T32_diverse_6000.jsonl": {
+      "records": 6000,
+      "intent_counts": {
+        "OPEN_APP": 900,
+        "FIND_FILE": 600,
+        "CREATE_FOLDER": 900,
+        "COPY_FILE": 600,
+        "MOVE_FILE": 900,
+        "RENAME_FILE": 600,
+        "NO_ACTION": 900,
+        "OOS": 600
+      },
+      "slot_counts": {
+        "APP": 900,
+        "QUERY": 600,
+        "NEW_NAME": 1500,
+        "SOURCE": 2100,
+        "DESTINATION": 1794
+      },
+      "sha256": "79620003ff512c8e02fcc5764d3465be9dcf003444b109468aa0999d2810a5ef",
+      "bytes": 5184546,
+      "distinct_text_count": 6000,
+      "bad_slot_offsets": 0
+    },
+    "train_T32_diverse_18000.jsonl": {
+      "records": 18000,
+      "intent_counts": {
+        "OPEN_APP": 2700,
+        "FIND_FILE": 1800,
+        "CREATE_FOLDER": 2700,
+        "COPY_FILE": 1800,
+        "MOVE_FILE": 2700,
+        "RENAME_FILE": 1800,
+        "NO_ACTION": 2700,
+        "OOS": 1800
+      },
+      "slot_counts": {
+        "APP": 2700,
+        "QUERY": 1800,
+        "NEW_NAME": 4500,
+        "SOURCE": 6300,
+        "DESTINATION": 5861
+      },
+      "sha256": "a9ddb65b87ccac34294ca298c81dc509dba6a0c984a9c180e83730b9210bd061",
+      "bytes": 16367674,
+      "distinct_text_count": 18000,
+      "bad_slot_offsets": 0
+    },
+    "diagnostic_T32_synthetic_heldout_640.jsonl": {
+      "records": 640,
+      "intent_counts": {
+        "OPEN_APP": 80,
+        "FIND_FILE": 80,
+        "CREATE_FOLDER": 80,
+        "COPY_FILE": 80,
+        "MOVE_FILE": 80,
+        "RENAME_FILE": 80,
+        "NO_ACTION": 80,
+        "OOS": 80
+      },
+      "slot_counts": {
+        "APP": 80,
+        "QUERY": 80,
+        "DESTINATION": 240,
+        "NEW_NAME": 160,
+        "SOURCE": 240
+      },
+      "sha256": "5a300df91d0ac2a47acd38e47501c3ac483fb915b1a0190a9e4b330122311549",
+      "bytes": 631066,
+      "distinct_text_count": 640,
+      "bad_slot_offsets": 0
+    },
+    "diagnostic_T33_novel_destination_640.jsonl": {
+      "records": 640,
+      "intent_counts": {
+        "COPY_FILE": 148,
+        "MOVE_FILE": 148,
+        "CREATE_FOLDER": 104,
+        "RENAME_FILE": 27,
+        "FIND_FILE": 27,
+        "OPEN_APP": 26,
+        "NO_ACTION": 80,
+        "OOS": 80
+      },
+      "slot_counts": {
+        "SOURCE": 323,
+        "DESTINATION": 400,
+        "NEW_NAME": 131,
+        "QUERY": 27,
+        "APP": 26
+      },
+      "sha256": "4f0a35bc6f76e076612a8d50aafad3203b143df97f9c245e8b3b291d9647208f",
+      "bytes": 640307,
+      "distinct_text_count": 640,
+      "bad_slot_offsets": 0
+    },
+    "train_T34_augmented_B_selected_6000.jsonl": {
+      "records": 6000,
+      "intent_counts": {
+        "OPEN_APP": 900,
+        "FIND_FILE": 600,
+        "CREATE_FOLDER": 900,
+        "COPY_FILE": 600,
+        "MOVE_FILE": 900,
+        "RENAME_FILE": 600,
+        "NO_ACTION": 900,
+        "OOS": 600
+      },
+      "slot_counts": {
+        "APP": 900,
+        "QUERY": 600,
+        "NEW_NAME": 1500,
+        "SOURCE": 2100,
+        "DESTINATION": 2025
+      },
+      "sha256": "e8079e55bc074237028b569d3ab35611aee345dbbeaa14f298750d3092412468",
+      "bytes": 5317478,
+      "distinct_text_count": 6000,
+      "bad_slot_offsets": 0
+    },
+    "diagnostic_T34_new_entity_640.jsonl": {
+      "records": 640,
+      "intent_counts": {
+        "COPY_FILE": 162,
+        "MOVE_FILE": 188,
+        "CREATE_FOLDER": 130,
+        "NO_ACTION": 80,
+        "OOS": 80
+      },
+      "slot_counts": {
+        "SOURCE": 350,
+        "DESTINATION": 480,
+        "NEW_NAME": 130
+      },
+      "sha256": "1e9de03614850d3a08020f2b53a803eea7a461c08c31e088dc31959336b43696",
+      "bytes": 693044,
+      "distinct_text_count": 640,
+      "bad_slot_offsets": 0
+    }
+  },
+  "warning": "All datasets are synthetic. model_select and diagnostics have been examined during research; not independent benchmark evaluation.",
+  "primary_selected_train": "train_T34_augmented_B_selected_6000.jsonl",
+  "primary_selected_dev": "dev_original_model_select_1000.jsonl",
+  "generator_source_cells": [
+    3,
+    4,
+    5,
+    6,
+    7,
+    8
+  ],
+  "training_seed": 2026,
+  "t34_generation_seed": 340034,
+  "is_trained_checkpoint_included": false
+}
