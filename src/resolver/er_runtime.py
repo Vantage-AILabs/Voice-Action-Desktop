@@ -34,7 +34,7 @@ INTENT_ROLES = {
 REQUIRED = {
     'OPEN_APP': ('APP',),
     'FIND_FILE': ('QUERY',),
-    'CREATE_FOLDER': ('NEW_NAME', 'DESTINATION'),
+    'CREATE_FOLDER': ('NEW_NAME',),  # DESTINATION is optional in desktop NLU.
     'COPY_FILE': ('SOURCE', 'DESTINATION'),
     'MOVE_FILE': ('SOURCE', 'DESTINATION'),
     'RENAME_FILE': ('SOURCE', 'NEW_NAME'),
@@ -270,12 +270,17 @@ class Resolver:
                 # The same string is not enough to prove identity; executor checks real IDs.
                 pass
         states = []
-        for role in REQUIRED[intent]:
+        # Resolve every supplied allowed role, even when it is optional.
+        # CREATE_FOLDER may omit DESTINATION; keep destination_id=None rather
+        # than inventing a filesystem target. Execution must use an explicitly
+        # approved workspace default or request the destination from the user.
+        for role in INTENT_ROLES[intent]:
             field = ROLE_TO_FIELD[role]
             value = roles.get(role)
             if value is None:
-                proposal['missing_fields'].append(field)
-                states.append('missing_fields')
+                if role in REQUIRED[intent]:
+                    proposal['missing_fields'].append(field)
+                    states.append('missing_fields')
                 continue
             if role=='NEW_NAME':
                 if not validate_new_name(value):
