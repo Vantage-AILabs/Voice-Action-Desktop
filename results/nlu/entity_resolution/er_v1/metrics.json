@@ -1,0 +1,72 @@
+{
+  "config": {
+    "registry_version": "er-demo-001",
+    "embedding_model": "sentence-transformers/all-MiniLM-L6-v2",
+    "top_k": 5,
+    "dev_fixture": "hand-authored demo",
+    "eval_fixture": "hand-authored demo"
+  },
+  "dev": {
+    "lexical": {
+      "all_queries": 23,
+      "positive_queries": 20,
+      "negative_queries": 3,
+      "mrr_at_5": 1.0,
+      "recall_at_5": 1.0,
+      "top1_relevant_rate": 1.0,
+      "median_rank_latency_ms": 0.102,
+      "negative_exact_auto_resolution_rate": 0.0,
+      "note": "Demo registry and hand-authored fixture queries; not an independent user benchmark."
+    },
+    "minilm": {
+      "all_queries": 23,
+      "positive_queries": 20,
+      "negative_queries": 3,
+      "mrr_at_5": 1.0,
+      "recall_at_5": 1.0,
+      "top1_relevant_rate": 1.0,
+      "median_rank_latency_ms": 10.966,
+      "negative_exact_auto_resolution_rate": 0.0,
+      "note": "Demo registry and hand-authored fixture queries; not an independent user benchmark."
+    }
+  },
+  "eval": {
+    "lexical": {
+      "all_queries": 24,
+      "positive_queries": 21,
+      "negative_queries": 3,
+      "mrr_at_5": 1.0,
+      "recall_at_5": 1.0,
+      "top1_relevant_rate": 1.0,
+      "median_rank_latency_ms": 0.114,
+      "negative_exact_auto_resolution_rate": 0.0,
+      "note": "Demo registry and hand-authored fixture queries; not an independent user benchmark."
+    },
+    "minilm": {
+      "all_queries": 24,
+      "positive_queries": 21,
+      "negative_queries": 3,
+      "mrr_at_5": 1.0,
+      "recall_at_5": 1.0,
+      "top1_relevant_rate": 1.0,
+      "median_rank_latency_ms": 8.777,
+      "negative_exact_auto_resolution_rate": 0.0,
+      "note": "Demo registry and hand-authored fixture queries; not an independent user benchmark."
+    }
+  },
+  "selected_method_by_dev_mrr_at_5": "lexical",
+  "policy": {
+    "lexical": {
+      "threshold": 0.95,
+      "margin": 0.25,
+      "scope": "OPEN_APP only; tuned on demo dev"
+    },
+    "minilm": {
+      "threshold": 0.8,
+      "margin": 0.15,
+      "scope": "OPEN_APP only; tuned on demo dev"
+    },
+    "allow_approximate_app": false
+  },
+  "safety": "No file system execution; all entities demo-only; approximate auto-match disabled."
+}

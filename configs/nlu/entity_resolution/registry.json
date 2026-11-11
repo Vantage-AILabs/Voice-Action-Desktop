@@ -1,0 +1,259 @@
+{
+  "workspace_version": "er-demo-001",
+  "entities": [
+    {
+      "entity_id": "app_chrome",
+      "entity_type": "app",
+      "name": "Google Chrome",
+      "aliases": [
+        "Chrome",
+        "web browser",
+        "Google browser",
+        "browser"
+      ],
+      "canonical_location": "demo://apps/chrome",
+      "active": true
+    },
+    {
+      "entity_id": "app_spotify",
+      "entity_type": "app",
+      "name": "Spotify",
+      "aliases": [
+        "music player",
+        "music app",
+        "Spotify music"
+      ],
+      "canonical_location": "demo://apps/spotify",
+      "active": true
+    },
+    {
+      "entity_id": "app_telegram",
+      "entity_type": "app",
+      "name": "Telegram",
+      "aliases": [
+        "messaging app",
+        "chat app",
+        "messenger"
+      ],
+      "canonical_location": "demo://apps/telegram",
+      "active": true
+    },
+    {
+      "entity_id": "app_vscode",
+      "entity_type": "app",
+      "name": "Visual Studio Code",
+      "aliases": [
+        "VS Code",
+        "code editor",
+        "coding app"
+      ],
+      "canonical_location": "demo://apps/vscode",
+      "active": true
+    },
+    {
+      "entity_id": "app_notepad",
+      "entity_type": "app",
+      "name": "Notepad",
+      "aliases": [
+        "notes editor",
+        "plain text editor",
+        "notepad app"
+      ],
+      "canonical_location": "demo://apps/notepad",
+      "active": true
+    },
+    {
+      "entity_id": "app_calc",
+      "entity_type": "app",
+      "name": "Calculator",
+      "aliases": [
+        "calc",
+        "calculator app",
+        "math calculator"
+      ],
+      "canonical_location": "demo://apps/calculator",
+      "active": true
+    },
+    {
+      "entity_id": "file_budget",
+      "entity_type": "file",
+      "name": "budget_2026.xlsx",
+      "aliases": [
+        "budget 2026",
+        "annual budget spreadsheet",
+        "finance budget"
+      ],
+      "canonical_location": "demo://workspace/Documents/budget_2026.xlsx",
+      "active": true
+    },
+    {
+      "entity_id": "file_quarterly",
+      "entity_type": "file",
+      "name": "quarterly_report.pdf",
+      "aliases": [
+        "quarterly report",
+        "quarterly financial report",
+        "Q3 report"
+      ],
+      "canonical_location": "demo://workspace/Documents/quarterly_report.pdf",
+      "active": true
+    },
+    {
+      "entity_id": "file_notes",
+      "entity_type": "file",
+      "name": "meeting_notes.txt",
+      "aliases": [
+        "meeting notes",
+        "minutes from meeting"
+      ],
+      "canonical_location": "demo://workspace/Documents/meeting_notes.txt",
+      "active": true
+    },
+    {
+      "entity_id": "file_draft",
+      "entity_type": "file",
+      "name": "project_draft.docx",
+      "aliases": [
+        "project draft",
+        "draft document"
+      ],
+      "canonical_location": "demo://workspace/Projects/project_draft.docx",
+      "active": true
+    },
+    {
+      "entity_id": "file_report_a",
+      "entity_type": "file",
+      "name": "report.pdf",
+      "aliases": [
+        "report",
+        "project report"
+      ],
+      "canonical_location": "demo://workspace/Documents/report.pdf",
+      "active": true
+    },
+    {
+      "entity_id": "file_report_b",
+      "entity_type": "file",
+      "name": "report.pdf",
+      "aliases": [
+        "report",
+        "report copy"
+      ],
+      "canonical_location": "demo://workspace/Archive/report.pdf",
+      "active": true
+    },
+    {
+      "entity_id": "file_photo",
+      "entity_type": "file",
+      "name": "team_photo.png",
+      "aliases": [
+        "team photo",
+        "group picture"
+      ],
+      "canonical_location": "demo://workspace/Pictures/team_photo.png",
+      "active": true
+    },
+    {
+      "entity_id": "file_slides",
+      "entity_type": "file",
+      "name": "presentation.pptx",
+      "aliases": [
+        "presentation",
+        "slides",
+        "project slides"
+      ],
+      "canonical_location": "demo://workspace/Projects/presentation.pptx",
+      "active": true
+    },
+    {
+      "entity_id": "file_schedule",
+      "entity_type": "file",
+      "name": "schedule.xlsx",
+      "aliases": [
+        "schedule",
+        "class schedule"
+      ],
+      "canonical_location": "demo://workspace/Documents/schedule.xlsx",
+      "active": true
+    },
+    {
+      "entity_id": "folder_documents",
+      "entity_type": "folder",
+      "name": "Documents",
+      "aliases": [
+        "my documents",
+        "docs",
+        "document folder"
+      ],
+      "canonical_location": "demo://workspace/Documents",
+      "active": true
+    },
+    {
+      "entity_id": "folder_downloads",
+      "entity_type": "folder",
+      "name": "Downloads",
+      "aliases": [
+        "download folder",
+        "downloaded files"
+      ],
+      "canonical_location": "demo://workspace/Downloads",
+      "active": true
+    },
+    {
+      "entity_id": "folder_archive",
+      "entity_type": "folder",
+      "name": "Archive",
+      "aliases": [
+        "old files",
+        "archived documents",
+        "archive folder"
+      ],
+      "canonical_location": "demo://workspace/Archive",
+      "active": true
+    },
+    {
+      "entity_id": "folder_projects",
+      "entity_type": "folder",
+      "name": "Projects",
+      "aliases": [
+        "project folder",
+        "work projects"
+      ],
+      "canonical_location": "demo://workspace/Projects",
+      "active": true
+    },
+    {
+      "entity_id": "folder_reports",
+      "entity_type": "folder",
+      "name": "Reports",
+      "aliases": [
+        "report folder",
+        "reports folder"
+      ],
+      "canonical_location": "demo://workspace/Reports",
+      "active": true
+    },
+    {
+      "entity_id": "folder_desktop",
+      "entity_type": "folder",
+      "name": "Desktop",
+      "aliases": [
+        "desktop folder"
+      ],
+      "canonical_location": "demo://workspace/Desktop",
+      "active": true
+    },
+    {
+      "entity_id": "folder_pictures",
+      "entity_type": "folder",
+      "name": "Pictures",
+      "aliases": [
+        "images",
+        "photos",
+        "photo folder"
+      ],
+      "canonical_location": "demo://workspace/Pictures",
+      "active": true
+    }
+  ]
+}

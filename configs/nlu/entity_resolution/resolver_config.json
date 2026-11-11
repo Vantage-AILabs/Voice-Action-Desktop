@@ -1,0 +1,20 @@
+{
+  "registry_version": "er-demo-001",
+  "embedding_model": "sentence-transformers/all-MiniLM-L6-v2",
+  "selected_method": "lexical",
+  "policy": {
+    "lexical": {
+      "threshold": 0.95,
+      "margin": 0.25,
+      "scope": "OPEN_APP only; tuned on demo dev"
+    },
+    "minilm": {
+      "threshold": 0.8,
+      "margin": 0.15,
+      "scope": "OPEN_APP only; tuned on demo dev"
+    },
+    "allow_approximate_app": false
+  },
+  "top_k": 5,
+  "candidate_scores_are_not_calibrated_probabilities": true
+}
