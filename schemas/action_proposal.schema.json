@@ -240,7 +240,7 @@
                 "arguments": {
                   "properties": {
                     "destination_id": {
-                      "type": "string",
+                      "type": ["string", "null"],
                       "minLength": 1
                     },
 
