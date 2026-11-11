@@ -14,6 +14,8 @@ from pathlib import Path
 from typing import Any
 import numpy as np
 
+from src.shared.rename_target import canonical_rename_target
+
 try:
     from rapidfuzz.fuzz import WRatio
 except ImportError:
@@ -239,7 +241,7 @@ class Resolver:
                     'arguments':dict.fromkeys(ARG_FIELDS,None), 'resolution_status':'invalid',
                     'missing_fields':[], 'ambiguities':[]}
         evidence = {'resolver_method':method, 'resolver_version':'er-v1', 'entity_evidence':{},
-                    'retrieval':[], 'feature_aggregation':{'entity_top_score':None,'entity_margin':None,'largest_candidate_count':0}}
+                    'entity_lookups': [], 'retrieval':[], 'feature_aggregation':{'entity_top_score':None,'entity_margin':None,'largest_candidate_count':0}}
         intent = proposal['intent']
         if intent not in INTENT_ROLES:
             # Fail closed, no fabricated fallback intent.
@@ -283,6 +285,8 @@ class Resolver:
                     states.append('missing_fields')
                 continue
             if role=='NEW_NAME':
+                if intent == 'RENAME_FILE':
+                    value = canonical_rename_target(value)
                 if not validate_new_name(value):
                     return proposal,evidence
                 proposal['arguments'][field] = value
@@ -294,6 +298,12 @@ class Resolver:
                 allow_approx = intent=='OPEN_APP' and bool(self.policy.get('allow_approximate_app',False))
                 status, eid, ambiguous, ev = self.lookup(value,ROLE_TO_TYPE[role],method,allow_approximate=allow_approx)
                 evidence['entity_evidence'][field] = ev
+                exact_ids = [item['entity_id'] for item in ev['top_k'] if item['exact_alias']]
+                if status == 'complete' and eid is not None and exact_ids == [eid]:
+                    evidence['entity_lookups'].append({
+                        'field': field, 'mention': value, 'method': 'exact',
+                        'resolver_status': 'unique_exact', 'candidate_ids': exact_ids,
+                    })
                 states.append(status)
                 if eid is not None:
                     proposal['arguments'][field]=eid
@@ -372,3 +382,4 @@ def tune_app_threshold(resolver:Resolver, queries:list[dict], method='lexical'):
                 candidates.append((correct,accepted,threshold,margin))
     _,_,t,m = max(candidates, key=lambda c:(c[0],c[1],c[2],c[3])) if candidates else (0,0,1.01,.25)
     return {'threshold':t,'margin':m,'scope':'OPEN_APP only; tuned on demo dev'}
+
