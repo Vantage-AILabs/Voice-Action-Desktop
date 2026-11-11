@@ -1,0 +1,17 @@
+{
+  "local_execution": "PASS",
+  "parent": "locally reconstructed v2 rows; not direct Drive read",
+  "records": 12000,
+  "unique_reference_texts": 12000,
+  "partition_counts": {
+    "upstream_fit": 6000,
+    "verifier_reserve": 2000,
+    "model_selection": 1000,
+    "temperature": 500,
+    "policy": 500,
+    "test": 2000
+  },
+  "distinct_template_strings": 132,
+  "training_ready": false,
+  "colab_execution": "pending"
+}

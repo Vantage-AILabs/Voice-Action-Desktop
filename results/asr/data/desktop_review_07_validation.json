@@ -1,0 +1,18 @@
+{
+  "v1_colab_execution": "user-reported dual-copy SHA-256 PASS",
+  "v2_revision_cell_local_execution": "PASS",
+  "v1_preserved": true,
+  "v2_schema_and_partition_audit": "PASS",
+  "review_queue_200_balanced_4_or_5_per_cell": true,
+  "text_changes": 48,
+  "ambiguity_workspace_corrections": 18,
+  "search_relevance_corrections": 6,
+  "isolated_dependency_install_in_colab": "not executed here",
+  "kokoro_model_load_and_synthesis": "not executed here",
+  "listening_review": "not performed",
+  "visual_notebook_viewer_inspection": "not performed",
+  "asr_unittest_suite": {
+    "passed": 31,
+    "failed": 0
+  }
+}

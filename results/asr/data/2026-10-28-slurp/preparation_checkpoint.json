@@ -1,0 +1,131 @@
+{
+  "stage": "SLURP_inputs_backed_up_control_launcher_prepared_GPU_preflight_pending",
+  "source_preparation_metadata_read_from_drive": {
+    "prep_id": "slurp-lambda0-prep-20261028T180632Z-8e75c662",
+    "stage": "real_data_inputs_prepared_gpu_training_check_pending",
+    "model_id": "openai/whisper-large-v3-turbo",
+    "base_revision": "41f01f3fe87f28c78e2fbf8b568835947dd65ed9",
+    "source_revision": "8eb16545762be97ace75334109d73824217311f1",
+    "audio_archive_sha256": "7f8fdd5e58960d22d2d0557612a407dd57bfa6188776f2d4fd47926a68b18dd5",
+    "candidate_references": 50310,
+    "unique_reference_rows": 11435,
+    "critical_lambda": 0,
+    "critical_spans_prepared": false,
+    "maximum_label_length": 44,
+    "overlength_reference_rows": 0,
+    "batch_sample_ids": [
+      "slurp:real:train:10209:audio-1497440006-headset.flac",
+      "slurp:real:train:12657:audio-1501698318.flac"
+    ],
+    "batch_features_shape": [
+      2,
+      128,
+      3000
+    ],
+    "batch_labels_shape": [
+      2,
+      44
+    ],
+    "batch_padding_positions": 39,
+    "batch_finite": true,
+    "batch_eos_and_padding_checked": true,
+    "optimizer_updates_executed": 0,
+    "gpu_forward_backward_checked_on_this_batch": false,
+    "training_launcher_prepared": false,
+    "scope": "SLURP-only initial control; not the full mixed-source training"
+  },
+  "source_package_manifest": {
+    "checked_batch.npz": {
+      "bytes": 783779,
+      "sha256": "aaf28435ea9a83ce321a40db2c96583e4a6558499a7128402acf832736d0ab82"
+    },
+    "labels.jsonl": {
+      "bytes": 1854923,
+      "sha256": "47796cb5dac4f039192d42305ba00f87fa06277421a4751f802db683c6ddefda"
+    },
+    "preparation.json": {
+      "bytes": 1137,
+      "sha256": "590f6cda60780feb4fa9b1fa3a695b449591551073f791e9112ea535d9362998"
+    },
+    "processor/processor_config.json": {
+      "bytes": 410,
+      "sha256": "8efb801da889b24fc64a28d0af16d376852508aefb97d497a4c6d2200b114a33"
+    },
+    "processor/tokenizer.json": {
+      "bytes": 3931381,
+      "sha256": "ade31527a978dfad3d929ed13091b97f672c7349bdbd0b42c44fb8b31502ae16"
+    },
+    "processor/tokenizer_config.json": {
+      "bytes": 2106,
+      "sha256": "357b0446cc408c5489bef7551bf67149ebe21e1794c993e1659cc1299ef045cf"
+    },
+    "train_candidates.jsonl": {
+      "bytes": 31328642,
+      "sha256": "d89f6ec75a021ffb89d887018e3a5f168ddd5e6816535445314bcfee088ab994"
+    }
+  },
+  "source_package_manifest_sha256": "a656144aa71a1b667539a1edb5802169baf492501256603a91cef7e1b316a2bf",
+  "annotation_audit_from_saved_notebook_and_user_outputs": {
+    "source_revision": "8eb16545762be97ace75334109d73824217311f1",
+    "train_rows": 11514,
+    "train_recording_references": 50628,
+    "train_unique_recording_filenames": 50627,
+    "conflicting_filename_count": 1,
+    "conflicting_filename": "audio-1502309360-headset.flac",
+    "conflicting_reference_count": 2,
+    "cross_split_metadata_groups": 85,
+    "connected_groups": 16352,
+    "train_rows_linked_to_devel_or_test": 77,
+    "excluded_holdout_linked_references": 316,
+    "retained_candidates": 50310,
+    "devel_test_connected_groups_unresolved": 11,
+    "speaker_disjoint": false,
+    "positive_source_wer_not_used_as_automatic_label_exclusion": true
+  },
+  "audio_audit_from_saved_notebook_and_user_outputs": {
+    "files_decoded": 72395,
+    "decode_failures": 0,
+    "all_mono_16000_hz": true,
+    "over_30_seconds": 0,
+    "silent_files": 0,
+    "missing_candidate_audio": 0,
+    "exact_duplicate_pcm_groups": 0,
+    "candidate_heldout_exact_pcm_matches": 0,
+    "near_duplicate_audio_checked": false,
+    "archive_published_md5": "9efc0f058ced47bf5131c7cb2cade513",
+    "archive_sha256": "7f8fdd5e58960d22d2d0557612a407dd57bfa6188776f2d4fd47926a68b18dd5",
+    "both_archive_copies_sha256_verified": "user_Colab_output"
+  },
+  "storage_snapshot_names": {
+    "source": "slurp-source-8eb16545762b",
+    "candidates": "slurp-candidates-20261028T171359Z-16c494c0",
+    "audio_audit": "slurp-audio-audit-20261028T180120Z-78dba588",
+    "prepared": "slurp-lambda0-prep-20261028T180632Z-8e75c662"
+  },
+  "notebook_archive": {
+    "source_saved_cells": 40,
+    "source_saved_error_outputs": 0,
+    "source_sha256": "c0701612c8fc65703e1b88c96c391a4c6309d5d1c90bcbd878925fe7da4baee4",
+    "executed_copy_personal_shared": false,
+    "source_log": "notebooks/asr/Barbod_ASR_Data_Preparation_03_Session_Log.ipynb",
+    "source_log_status": "historical_not_Run_All_ready"
+  },
+  "next_control": {
+    "notebook": "notebooks/asr/Barbod_ASR_SLURP_Control_04.ipynb",
+    "runner": "src/asr/slurp_control.py",
+    "optimizer_updates": 20,
+    "critical_lambda": 0,
+    "scope": "clean_SLURP_only_short_control_not_full_mixed_source_study",
+    "training_gate_defaults_false": true,
+    "gpu_preflight_executed": false,
+    "training_executed": false,
+    "interrupted_resume_executed": false
+  },
+  "remaining": [
+    "Run real-batch GPU preflight and review report",
+    "Execute bounded control in the next session after explicit start",
+    "Validate the new runner's checkpoint resume experimentally",
+    "Prepare desktop data, critical spans, source mixture and augmentation for main study",
+    "Resolve project evaluation partition independence and family-reserve policy"
+  ]
+}

@@ -1,0 +1,26 @@
+{
+  "source_executed_notebook_sha256": "c0701612c8fc65703e1b88c96c391a4c6309d5d1c90bcbd878925fe7da4baee4",
+  "source_saved_cells": 40,
+  "source_saved_error_outputs": [],
+  "source_status": "historical_recovery_and_data_preparation_combined_session",
+  "notebooks": {
+    "Barbod_ASR_SLURP_Control_04.ipynb": {
+      "cells": 14,
+      "code_cells": 6
+    },
+    "Barbod_ASR_Data_Preparation_03_Session_Log.ipynb": {
+      "cells": 41,
+      "code_cells": 32
+    }
+  },
+  "json_basic_structure_and_all_python_compilation": "passed",
+  "embedded_runner_matches_repository_source": true,
+  "training_gate_defaults_false": true,
+  "offline_tests": "12 ASR tests passed, including 4 new integrity/archive tests",
+  "formal_nbformat_validation": "not_run_nbformat_not_installed",
+  "visual_notebook_inspection": "not_run_no_notebook_viewer",
+  "new_runner_gpu_preflight": "passed_user_Colab_report_preflight-656bb9a0",
+  "new_runner_20_update_training": "completed_20_updates_run_reports_read_directly_from_Drive",
+  "new_runner_interrupted_resume": "not_run",
+  "completion_step": "Save/archive executed Control_04; proceed with critical-span and main-study data preparation. New interrupted-resume path remains unvalidated."
+}

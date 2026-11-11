@@ -1,0 +1,11 @@
+{
+  "stage": "continued_single_sample_technical_pilot",
+  "source_checkpoint": "single-update-67bc56f3",
+  "base_revision": "41f01f3fe87f28c78e2fbf8b568835947dd65ed9",
+  "optimizer_updates": 2,
+  "loss_before_resumed_update": 0.3304056227207184,
+  "nonzero_lora_A_gradient_tensors": 80,
+  "changed_adapter_tensors": 160,
+  "lambda": 0,
+  "reference_text": "He hoped there would be stew for dinner, turnips and carrots and bruised potatoes, and fat mutton pieces to be ladled out in thick, peppered, flour-fattened sauce."
+}

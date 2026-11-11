@@ -1,0 +1,109 @@
+{
+  "kokoro": {
+    "model_id": "hexgrad/Kokoro-82M",
+    "revision": "f3ff3571791e39611d31c381e3a41a3af07b4987",
+    "voice_sets": {
+      "upstream_fit": [
+        "af_heart",
+        "am_fenrir"
+      ],
+      "verifier_reserve": [
+        "af_bella",
+        "am_michael"
+      ],
+      "model_selection": [
+        "af_nicole",
+        "am_puck"
+      ],
+      "temperature": [
+        "af_kore",
+        "af_nova"
+      ],
+      "policy": [
+        "af_sarah",
+        "af_aoede"
+      ]
+    },
+    "voice_files": {
+      "af_heart": {
+        "sha256": "0ab5709b8ffab19bfd849cd11d98f75b60af7733253ad0d67b12382a102cb4ff",
+        "bytes": 523425
+      },
+      "am_fenrir": {
+        "sha256": "98e507eca1db08230ae3b6232d59c10aec9630022d19accac4f5d12fcec3c37a",
+        "bytes": 523430
+      },
+      "af_bella": {
+        "sha256": "8cb64e02fcc8de0327a8e13817e49c76c945ecf0052ceac97d3081480e8e48d6",
+        "bytes": 523425
+      },
+      "am_michael": {
+        "sha256": "9a443b79a4b22489a5b0ab7c651a0bcd1a30bef675c28333f06971abbd47bd37",
+        "bytes": 523435
+      },
+      "af_nicole": {
+        "sha256": "c5561808bcf5250fe8c5f5de32caf2d94f27e57e95befdb098c5c85991d4c5da",
+        "bytes": 523430
+      },
+      "am_puck": {
+        "sha256": "dd1d8973f4ce4b7d8ae407c77a435f485dabc052081b80ea75c4f30b84f36223",
+        "bytes": 523420
+      },
+      "af_kore": {
+        "sha256": "8bfbc512321c3db49dff984ac675fa5ac7eaed5a96cc31104d3a9080e179d69d",
+        "bytes": 523420
+      },
+      "af_nova": {
+        "sha256": "e0233676ddc21908c37a1f102f6b88a59e4e5c1bd764983616eb9eda629dbcd2",
+        "bytes": 523420
+      },
+      "af_sarah": {
+        "sha256": "49bd364ea3be9eb3e9685e8f9a15448c4883112a7c0ff7ab139fa4088b08cef9",
+        "bytes": 523425
+      },
+      "af_aoede": {
+        "sha256": "c03bd1a4c3716c2d8eaa3d50022f62d5c31cfbd6e15933a00b17fefe13841cc4",
+        "bytes": 523425
+      }
+    },
+    "code_commit": "dfb907a02bba8152ca444717ca5d78747ccb4bec",
+    "misaki_commit": "fba1236595f2d2bf21d414ba6e57d25256afada3"
+  },
+  "melo": {
+    "model_id": "myshell-ai/MeloTTS-English",
+    "revision": "bb4fb7346d566d277ba8c8c7dbfdf6786139b8ef",
+    "config_sha256": "039116c927c70eaa4458d315ea83aaaa99e1fca1c621b50c8ca56b4a5700eb77",
+    "speakers": {
+      "EN-US": 0,
+      "EN-BR": 1,
+      "EN_INDIA": 2,
+      "EN-AU": 3,
+      "EN-Default": 4
+    },
+    "sample_rate": 44100,
+    "files": [
+      {
+        "rfilename": "checkpoint.pth",
+        "blobId": "783f3844ca1278c135ad6c25ad9804e5a4295fa4",
+        "size": 207860748,
+        "lfs": {
+          "sha256": "acd278040eaf9536908e2b965273df5a731c44d8f0da66cc5fed7972772ed23c",
+          "size": 207860748,
+          "pointerSize": 134
+        }
+      },
+      {
+        "rfilename": "config.json",
+        "blobId": "c86f50565b62f3caa07fa9ad795db1169be2253a",
+        "size": 3488
+      }
+    ],
+    "code_commit": "209145371cff8fc3bd60d7be902ea69cbdb7965a",
+    "selected_styles": [
+      "EN-US",
+      "EN-BR",
+      "EN_INDIA",
+      "EN-AU"
+    ]
+  }
+}

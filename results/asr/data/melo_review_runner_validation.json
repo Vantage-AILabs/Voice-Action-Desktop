@@ -1,0 +1,46 @@
+{
+  "actual_frozen_queue_sha256_match": true,
+  "asr_tests_passed": 37,
+  "colab_environment_user_report": {
+    "dependency_check": "54 packages compatible",
+    "environment_id": "desktop-melo-environment-e890fa5f553f",
+    "model_and_technical_synthesis": "PASS",
+    "parent_packages_preserved": true,
+    "project_and_personal_evidence_sha256_check": "PASS",
+    "provenance": "user_supplied_execution_output",
+    "python": "3.11.11"
+  },
+  "full_34_clip_run_executed": false,
+  "helper_sha256": "7191de629927419d569282037b61d98b21b9e444470b57f3c76f8eab7cdd68a2",
+  "human_listening_complete": false,
+  "package_interruption_and_corruption_tests": "PASS",
+  "review_requests": 34,
+  "stage": "melo_review_runner_validation",
+  "technical_fixture_by_style": {
+    "EN-AU": {
+      "duration_seconds": 2.8712244897959183,
+      "finite_and_lossless_wav_roundtrip": true,
+      "peak_16k": 0.46483519673347473,
+      "peak_native": 0.46632856130599976
+    },
+    "EN-BR": {
+      "duration_seconds": 2.3487755102040815,
+      "finite_and_lossless_wav_roundtrip": true,
+      "peak_16k": 0.49388667941093445,
+      "peak_native": 0.4978402853012085
+    },
+    "EN-US": {
+      "duration_seconds": 2.8828344671201815,
+      "finite_and_lossless_wav_roundtrip": true,
+      "peak_16k": 0.19020803272724152,
+      "peak_native": 0.1898273229598999
+    },
+    "EN_INDIA": {
+      "duration_seconds": 2.789954648526077,
+      "finite_and_lossless_wav_roundtrip": true,
+      "peak_16k": 0.4417668282985687,
+      "peak_native": 0.44678810238838196
+    }
+  },
+  "training_ready": false
+}

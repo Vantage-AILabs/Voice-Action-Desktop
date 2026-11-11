@@ -1,0 +1,18 @@
+{
+  "upload_sha256": "98d1e588443008a2188635d0e15c5cfaace989cad37fa8970fdfd592ad59c9e0",
+  "cells": 11,
+  "code_cells": 8,
+  "saved_error_outputs": 0,
+  "latest_completed_checkpoint": "desktop-critical-candidate-c442a262d54f",
+  "checkpoint_manifest_sha256": "c442a262d54f1916ad67755d6d2fe0ee56612a9c56ecfa4cb6e4d6837ed08b3a",
+  "evidence": "executed uploaded notebook outputs; actual project Drive manifest read independently",
+  "colab_annotation_completed": true,
+  "token_mask_rows": 12000,
+  "critical_target_tokens": 147179,
+  "max_label_length": 41,
+  "dual_copy_sha256": "PASS per saved outputs",
+  "source_archive_json_basic_structure_and_syntax": "PASS",
+  "formal_nbformat_validation": "not performed; package not installed in current authoring runtime",
+  "fresh_runtime_recovery_execution": "pending",
+  "training_ready": false
+}

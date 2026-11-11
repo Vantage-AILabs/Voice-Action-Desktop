@@ -1,0 +1,49 @@
+{
+  "stage": "short_SLURP_control_completed_not_benchmark",
+  "optimizer_updates": 20,
+  "run_id": "slurp-control-20261029T135247Z-29be7d82",
+  "critical_lambda": 0,
+  "project_training_complete": false,
+  "source": "completion, progress and config read directly from connected project Drive",
+  "seed": 17,
+  "scheduled_unique_references": 320,
+  "effective_batch": 16,
+  "source_runner_sha256": "a108ebd82a6aff3561ab84b401c85d0eabab5c7ba5348866833f1175b12355a0",
+  "prep_manifest_sha256": "a656144aa71a1b667539a1edb5802169baf492501256603a91cef7e1b316a2bf",
+  "settings": {
+    "seed": 17,
+    "optimizer_updates": 20,
+    "microbatch": 2,
+    "accumulation": 8,
+    "learning_rate": 0.0001,
+    "weight_decay": 0,
+    "max_grad_norm": 1,
+    "checkpoint_every": 5,
+    "critical_lambda": 0,
+    "scheduler": "constant",
+    "augmentation": "none_clean_only",
+    "scope": "short_SLURP_only_control_not_full_study_or_benchmark"
+  },
+  "checkpoint_directories": [
+    "step-0000-20710603",
+    "step-0005-6976f1f8",
+    "step-0010-183f8a07",
+    "step-0015-aef84f81",
+    "step-0020-34ee9d99"
+  ],
+  "checkpoint_copies_verification": "both project/personal copies reported SHA256-verified by user Colab output; project checkpoint inventory read directly",
+  "gpu_preflight": {
+    "evidence": "user-supplied Colab report preflight-656bb9a0",
+    "loss": 1.5235241651535034,
+    "missing_gradients": 0,
+    "nonfinite_gradients": 0,
+    "nonzero_gradient_tensors": 80,
+    "adapter_weights_unchanged": true,
+    "optimizer_updates": 0,
+    "gpu": "Tesla T4",
+    "peak_allocated_GiB": 1.9908533096313477
+  },
+  "loss_interpretation": "Different training batches; no validation trend or accuracy gain inferred",
+  "new_runner_interrupted_resume_verified": false,
+  "next": "Archive executed Control_04; prepare critical spans, desktop/source mixture and independent evaluation partitions for the main study."
+}

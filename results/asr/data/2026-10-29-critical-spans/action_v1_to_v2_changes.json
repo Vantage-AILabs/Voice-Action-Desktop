@@ -1,0 +1,319 @@
+{
+  "source_repository": "https://github.com/pswietojanski/slurp",
+  "source_revision": "8eb16545762be97ace75334109d73824217311f1",
+  "annotation_license": "CC BY 4.0",
+  "changes": [
+    {
+      "slurp_id": 557,
+      "text": "how many alarms are listed",
+      "v1": [
+        "listed"
+      ],
+      "v2": [],
+      "status_v2": "no_explicit_cue_found"
+    },
+    {
+      "slurp_id": 3558,
+      "text": "skip to the next song",
+      "v1": [],
+      "v2": [
+        "skip"
+      ],
+      "status_v2": "proposed"
+    },
+    {
+      "slurp_id": 4571,
+      "text": "the wemo plug should be turned off on",
+      "v1": [
+        "turned",
+        "off"
+      ],
+      "v2": [],
+      "status_v2": "requires_review"
+    },
+    {
+      "slurp_id": 6204,
+      "text": "i finished my to do list",
+      "v1": [
+        "list"
+      ],
+      "v2": [],
+      "status_v2": "no_explicit_cue_found"
+    },
+    {
+      "slurp_id": 7359,
+      "text": "events in my march calendar has to be listed",
+      "v1": [
+        "listed"
+      ],
+      "v2": [],
+      "status_v2": "no_explicit_cue_found"
+    },
+    {
+      "slurp_id": 10481,
+      "text": "run over my to do list with me",
+      "v1": [
+        "list"
+      ],
+      "v2": [],
+      "status_v2": "no_explicit_cue_found"
+    },
+    {
+      "slurp_id": 10552,
+      "text": "olly what's on my to do list for today",
+      "v1": [
+        "list"
+      ],
+      "v2": [],
+      "status_v2": "no_explicit_cue_found"
+    },
+    {
+      "slurp_id": 10596,
+      "text": "what are listed",
+      "v1": [
+        "listed"
+      ],
+      "v2": [],
+      "status_v2": "no_explicit_cue_found"
+    },
+    {
+      "slurp_id": 10680,
+      "text": "tell me what is my to do list for today",
+      "v1": [
+        "tell",
+        "list"
+      ],
+      "v2": [
+        "tell"
+      ],
+      "status_v2": "proposed"
+    },
+    {
+      "slurp_id": 10778,
+      "text": "i do have a to do list for today don't i",
+      "v1": [
+        "list"
+      ],
+      "v2": [],
+      "status_v2": "no_explicit_cue_found"
+    },
+    {
+      "slurp_id": 10783,
+      "text": "read my to do list",
+      "v1": [
+        "read",
+        "list"
+      ],
+      "v2": [
+        "read"
+      ],
+      "status_v2": "proposed"
+    },
+    {
+      "slurp_id": 10833,
+      "text": "what's on my to do list",
+      "v1": [
+        "list"
+      ],
+      "v2": [],
+      "status_v2": "no_explicit_cue_found"
+    },
+    {
+      "slurp_id": 10911,
+      "text": "tell me what lists i currently have",
+      "v1": [
+        "tell",
+        "lists"
+      ],
+      "v2": [
+        "tell"
+      ],
+      "status_v2": "proposed"
+    },
+    {
+      "slurp_id": 10912,
+      "text": "olly tell me what lists i currently have",
+      "v1": [
+        "tell",
+        "lists"
+      ],
+      "v2": [
+        "tell"
+      ],
+      "status_v2": "proposed"
+    },
+    {
+      "slurp_id": 11002,
+      "text": "check out my to do list",
+      "v1": [
+        "check",
+        "list"
+      ],
+      "v2": [
+        "check"
+      ],
+      "status_v2": "proposed"
+    },
+    {
+      "slurp_id": 11003,
+      "text": "read out my to do list",
+      "v1": [
+        "read",
+        "list"
+      ],
+      "v2": [
+        "read"
+      ],
+      "status_v2": "proposed"
+    },
+    {
+      "slurp_id": 11013,
+      "text": "read that list back to me please",
+      "v1": [
+        "read",
+        "list"
+      ],
+      "v2": [
+        "read"
+      ],
+      "status_v2": "proposed"
+    },
+    {
+      "slurp_id": 11016,
+      "text": "what's my to do list for today",
+      "v1": [
+        "list"
+      ],
+      "v2": [],
+      "status_v2": "no_explicit_cue_found"
+    },
+    {
+      "slurp_id": 11102,
+      "text": "groceries list",
+      "v1": [
+        "list"
+      ],
+      "v2": [],
+      "status_v2": "no_explicit_cue_found"
+    },
+    {
+      "slurp_id": 11105,
+      "text": "to do list",
+      "v1": [
+        "list"
+      ],
+      "v2": [],
+      "status_v2": "no_explicit_cue_found"
+    },
+    {
+      "slurp_id": 11268,
+      "text": "find a debate about schools in uk",
+      "v1": [],
+      "v2": [
+        "find"
+      ],
+      "status_v2": "proposed"
+    },
+    {
+      "slurp_id": 11293,
+      "text": "find the beginning of the podcast",
+      "v1": [],
+      "v2": [
+        "find"
+      ],
+      "status_v2": "proposed"
+    },
+    {
+      "slurp_id": 11389,
+      "text": "find me a podcast about animals",
+      "v1": [],
+      "v2": [
+        "find"
+      ],
+      "status_v2": "proposed"
+    },
+    {
+      "slurp_id": 11445,
+      "text": "can you find the dave ramsey podcast that aired earlier today",
+      "v1": [],
+      "v2": [
+        "find"
+      ],
+      "status_v2": "proposed"
+    },
+    {
+      "slurp_id": 12279,
+      "text": "can you look up train ticket prices for me",
+      "v1": [
+        "look",
+        "up",
+        "for"
+      ],
+      "v2": [
+        "look",
+        "up"
+      ],
+      "status_v2": "proposed"
+    },
+    {
+      "slurp_id": 14420,
+      "text": "is warren buffet is investing in my listed stocks",
+      "v1": [
+        "listed"
+      ],
+      "v2": [],
+      "status_v2": "no_explicit_cue_found"
+    },
+    {
+      "slurp_id": 15878,
+      "text": "look up for the residential address of my team leader",
+      "v1": [
+        "look",
+        "up",
+        "for"
+      ],
+      "v2": [
+        "look",
+        "up"
+      ],
+      "status_v2": "proposed"
+    },
+    {
+      "slurp_id": 15884,
+      "text": "look up for my email updates",
+      "v1": [
+        "look",
+        "up",
+        "for"
+      ],
+      "v2": [
+        "look",
+        "up"
+      ],
+      "status_v2": "proposed"
+    },
+    {
+      "slurp_id": 16553,
+      "text": "will you look up joe's contact information for me",
+      "v1": [
+        "look",
+        "up",
+        "for"
+      ],
+      "v2": [
+        "look",
+        "up"
+      ],
+      "status_v2": "proposed"
+    },
+    {
+      "slurp_id": 16578,
+      "text": "does sarah have a new email address listed",
+      "v1": [
+        "listed"
+      ],
+      "v2": [],
+      "status_v2": "no_explicit_cue_found"
+    }
+  ]
+}

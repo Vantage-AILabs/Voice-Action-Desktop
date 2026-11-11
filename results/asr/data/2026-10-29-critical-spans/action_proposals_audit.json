@@ -1,0 +1,18 @@
+{
+  "policy_version": "slurp-action-cues-v1-proposals",
+  "stage": "action_lexical_proposals_for_review_not_weighted_training_ready",
+  "source_revision": "8eb16545762be97ace75334109d73824217311f1",
+  "source_train_sha256": "4a05a3de6c7f028aff298c4a90196e6a3fecd1938d96fb1c125d6fd10d5e301e",
+  "aligned_reference_rows": 11392,
+  "status_counts": {
+    "proposed": 4937,
+    "no_explicit_cue_found": 5878,
+    "no_rule": 577
+  },
+  "proposed_spans": 5467,
+  "rules_sha256": "e5fbd519394712c03c2514e83d0925ab2e17ddae60211839f5fc3326973ceb7a",
+  "unit_tests_passed": 9,
+  "human_gold": false,
+  "semantic_scope_inferred": false,
+  "weighted_training_ready": false
+}
