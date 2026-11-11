@@ -5,7 +5,7 @@
 - Train dataset: `T34_augmented_6k` (synthetic). 2,250 optimizer steps, batch 16, seed 2026, AdamW lr 2e-5.
 - Decoder: WordPiece-aware BIO Viterbi. Experimental C boundary-pointer is NOT in the selected B inference path.
 - This stage DOES NOT prove spoken end-to-end desktop performance or safety; no T21 gate in this evaluation.
-- Exact pretrained weights currently NOT recovered: the executed T36 notebook saved weights under ephemeral Colab /content and had `DOWNLOAD_WEIGHTS=False`. Rerun the recovery notebook to generate persistent checkpoint.
+- Recovery update (2026-11-11): the T36-B Viterbi portable model release is now stored in the verified Google Drive model-release folder below as `T36_B_Viterbi_Model_Release.zip` (~245 MB). The original 2026-11-08 observation that weights were only in ephemeral Colab storage is superseded. The notebook and lightweight schemas are versioned in Git; the model weights stay in Drive.
 
 ## Selected B + WordPiece Viterbi results (inspected synthetic evaluation only)
 | Dataset | Correct/Total | Joint exact | Remaining joint errors |
