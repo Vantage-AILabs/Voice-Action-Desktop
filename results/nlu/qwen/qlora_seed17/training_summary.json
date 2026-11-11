@@ -1,0 +1,24 @@
+{
+  "base_model": "Qwen/Qwen3-4B-Instruct-2507",
+  "method": "4-bit NF4 QLoRA",
+  "lora_rank": 8,
+  "lora_alpha": 16,
+  "lora_dropout": 0.05,
+  "target_modules": [
+    "q_proj",
+    "v_proj"
+  ],
+  "epochs": 2,
+  "batch_size": 1,
+  "gradient_accumulation": 16,
+  "lr": 0.0001,
+  "seed": 17,
+  "best_checkpoint": "/content/drive/MyDrive/Project13-Voice-Assistant/02-experiments/nlu/qwen/qwen3_4b_qlora_rank8_seed17/training_checkpoints/checkpoint-750",
+  "best_eval_loss": 8.760955824982375e-05,
+  "trainable_parameters": 2949120,
+  "training_records": 6000,
+  "label_masking": "system+user masked; assistant JSON+im_end supervised",
+  "train_dataset_sha256": "e8079e55bc074237028b569d3ab35611aee345dbbeaa14f298750d3092412468",
+  "dev_dataset_sha256": "ba8c6559c3d9f6d7884ffed8d2fd11ae0067aff131e8b2c35dfa27375129325d",
+  "quantization_note": "QLoRA 4bit is a documented adjustment to ordinary LoRA plan"
+}

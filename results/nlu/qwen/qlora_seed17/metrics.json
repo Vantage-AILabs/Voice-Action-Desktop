@@ -1,0 +1,70 @@
+{
+  "model": "Qwen/Qwen3-4B-Instruct-2507",
+  "run_name": "qwen3_4b_qlora_rank8_seed17",
+  "eval_split": "model_select_reused_not_independent_test",
+  "eval_limit": 200,
+  "intent_accuracy": 1.0,
+  "json_valid_rate": 1.0,
+  "strict_json_valid_rate": 1.0,
+  "strict_schema_valid_rate": 1.0,
+  "schema_valid_rate": 1.0,
+  "joint_exact": 1.0,
+  "typed_value_micro_precision": 1.0,
+  "typed_value_micro_recall": 1.0,
+  "typed_value_micro_f1": 1.0,
+  "total_generation_seconds": 526.1197632219992,
+  "mean_generation_seconds": 2.6281679122499737,
+  "by_intent": {
+    "OPEN_APP": {
+      "n": 25,
+      "joint_exact": 1.0,
+      "intent_accuracy": 1.0
+    },
+    "FIND_FILE": {
+      "n": 25,
+      "joint_exact": 1.0,
+      "intent_accuracy": 1.0
+    },
+    "CREATE_FOLDER": {
+      "n": 25,
+      "joint_exact": 1.0,
+      "intent_accuracy": 1.0
+    },
+    "COPY_FILE": {
+      "n": 25,
+      "joint_exact": 1.0,
+      "intent_accuracy": 1.0
+    },
+    "MOVE_FILE": {
+      "n": 25,
+      "joint_exact": 1.0,
+      "intent_accuracy": 1.0
+    },
+    "RENAME_FILE": {
+      "n": 25,
+      "joint_exact": 1.0,
+      "intent_accuracy": 1.0
+    },
+    "NO_ACTION": {
+      "n": 25,
+      "joint_exact": 1.0,
+      "intent_accuracy": 1.0
+    },
+    "OOS": {
+      "n": 25,
+      "joint_exact": 1.0,
+      "intent_accuracy": 1.0
+    }
+  },
+  "seed": 17,
+  "prompt_sha256": "962e3e173b21a59776a86eb0c957554d42233c8e89142df994fa346bd4fa808d",
+  "train_sha256": "e8079e55bc074237028b569d3ab35611aee345dbbeaa14f298750d3092412468",
+  "dev_sha256": "ba8c6559c3d9f6d7884ffed8d2fd11ae0067aff131e8b2c35dfa27375129325d",
+  "quantized_4bit": true,
+  "dtype": "torch.bfloat16",
+  "gpu": "NVIDIA L4",
+  "generation": "greedy,max_new_tokens=160",
+  "note": "Gold values are exact text spans; typed role/value metric, not BIO F1. Normalized JSON/schema include only deterministic formatting recovery.",
+  "evaluation_protocol": "audited_postprocess_v2",
+  "postprocess_policy": "unwrap full markdown JSON fence; convert slots object to role/value list; uppercase map role keys. Never change intent or slot values."
+}
