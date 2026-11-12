@@ -1,0 +1,148 @@
+{
+  "name": "Voice Assistant Synthetic Desktop V2",
+  "schema_version": "synthetic_desktop_v2.0",
+  "seed": 20261111,
+  "generator": "generate_dataset.py",
+  "created_by": "reproducible_deterministic_generation",
+  "audio_samples": 0,
+  "human_spoken_samples": 0,
+  "real_asr_predictions": 0,
+  "real_qwen_predictions": 0,
+  "real_verifier_predictions": 0,
+  "semantically_labeled_synthetic_pairs": 6080,
+  "original_scenarios": 1520,
+  "non_executing_dialogue_cases": 360,
+  "task_labels_valid": 0,
+  "semantic_labels": {
+    "1": 3040,
+    "0": 3040
+  },
+  "intents": {
+    "COPY_FILE": 190,
+    "CREATE_FOLDER": 190,
+    "FIND_FILE": 190,
+    "MOVE_FILE": 190,
+    "NO_ACTION": 190,
+    "OOS": 190,
+    "OPEN_APP": 190,
+    "RENAME_FILE": 190
+  },
+  "splits": {
+    "verifier_fit": {
+      "original_scenarios": 640,
+      "semantic_pairs": 2560,
+      "dialogue_cases": 60
+    },
+    "verifier_reserve": {
+      "original_scenarios": 280,
+      "semantic_pairs": 1120,
+      "dialogue_cases": 60
+    },
+    "model_select": {
+      "original_scenarios": 160,
+      "semantic_pairs": 640,
+      "dialogue_cases": 60
+    },
+    "temperature_calibration": {
+      "original_scenarios": 160,
+      "semantic_pairs": 640,
+      "dialogue_cases": 60
+    },
+    "policy_tuning": {
+      "original_scenarios": 160,
+      "semantic_pairs": 640,
+      "dialogue_cases": 60
+    },
+    "final_test": {
+      "original_scenarios": 120,
+      "semantic_pairs": 480,
+      "dialogue_cases": 60
+    }
+  },
+  "overlap_audit": {
+    "verifier_fit__verifier_reserve": {
+      "shared_family_ids": 0,
+      "shared_normalized_reference_texts": 0
+    },
+    "verifier_fit__model_select": {
+      "shared_family_ids": 0,
+      "shared_normalized_reference_texts": 0
+    },
+    "verifier_fit__temperature_calibration": {
+      "shared_family_ids": 0,
+      "shared_normalized_reference_texts": 0
+    },
+    "verifier_fit__policy_tuning": {
+      "shared_family_ids": 0,
+      "shared_normalized_reference_texts": 0
+    },
+    "verifier_fit__final_test": {
+      "shared_family_ids": 0,
+      "shared_normalized_reference_texts": 0
+    },
+    "verifier_reserve__model_select": {
+      "shared_family_ids": 0,
+      "shared_normalized_reference_texts": 0
+    },
+    "verifier_reserve__temperature_calibration": {
+      "shared_family_ids": 0,
+      "shared_normalized_reference_texts": 0
+    },
+    "verifier_reserve__policy_tuning": {
+      "shared_family_ids": 0,
+      "shared_normalized_reference_texts": 0
+    },
+    "verifier_reserve__final_test": {
+      "shared_family_ids": 0,
+      "shared_normalized_reference_texts": 0
+    },
+    "model_select__temperature_calibration": {
+      "shared_family_ids": 0,
+      "shared_normalized_reference_texts": 0
+    },
+    "model_select__policy_tuning": {
+      "shared_family_ids": 0,
+      "shared_normalized_reference_texts": 0
+    },
+    "model_select__final_test": {
+      "shared_family_ids": 0,
+      "shared_normalized_reference_texts": 0
+    },
+    "temperature_calibration__policy_tuning": {
+      "shared_family_ids": 0,
+      "shared_normalized_reference_texts": 0
+    },
+    "temperature_calibration__final_test": {
+      "shared_family_ids": 0,
+      "shared_normalized_reference_texts": 0
+    },
+    "policy_tuning__final_test": {
+      "shared_family_ids": 0,
+      "shared_normalized_reference_texts": 0
+    }
+  },
+  "artifacts": {
+    "original_goals.jsonl": {
+      "sha256": "cc423762187ba2e3303c0b79369f2e320fd172a6149fa0090f34fe7fc8c21e99",
+      "bytes": 1395291
+    },
+    "semantic_pairs.jsonl": {
+      "sha256": "454b641df51325ed3f2e6f503b726f4a2f9353bfeeefc2fcef1ff097fcf58a9a",
+      "bytes": 5240781
+    },
+    "dialogue_cases.jsonl": {
+      "sha256": "d86b34f7cc1ca1fac1ee2aa0474148464c9f0483ad2b64ef358856418a9a8ac6",
+      "bytes": 211860
+    }
+  },
+  "limitations": [
+    "Synthetic text only; does not measure real speech, ASR errors or deployment risk.",
+    "y_sem is deterministic agreement against synthetic text, not independently human-checked observed audio.",
+    "y_task, logits, probabilities and model IDs are deliberately null; they require frozen actual producer scoring.",
+    "Do not fit production temperatures or execution thresholds on synthetic contrast pairs.",
+    "Any synthetic workspace IDs are fictional and never grant Windows permissions.",
+    "Family and text overlap audits do not guarantee freedom from lexical or structural distribution shift.",
+    "Template family diversity is limited: one pair of wording templates per intent per split; do not treat unique row families as independent grammar families.",
+    "Do not count mutated pairs as independent original task errors or task-head support."
+  ]
+}
