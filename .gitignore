@@ -247,3 +247,6 @@ checkpoints/
 
 .DS_Store
 Thumbs.db
+
+# Standalone desktop app environment
+.venv-desktop/
