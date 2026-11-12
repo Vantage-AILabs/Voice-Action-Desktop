@@ -43,6 +43,12 @@ class App:
         self.generation = 0
         self.discovered = []
         self.preparation = {}
+        report_path = self.path.parent/'logs/model-setup.json'
+        if report_path.is_file():
+            try:
+                self.preparation = json.loads(report_path.read_text(encoding='utf-8-sig')).get('components',{})
+            except (OSError,ValueError):
+                pass
         self.model_forms = {}
         self.model_widgets = {}
         self.model_states = {}
@@ -58,6 +64,12 @@ class App:
         self._assistant()
         self._approvals()
         self._lab()
+        if any(v.get('status') == 'manual_required' for v in self.preparation.values()):
+            tabs.select(self.lab_tab)
+            self.output(self.lab_result, self.preparation)
+            self.status.set('Some downloads need manual selection. Each model tab retains folder/file/ZIP choices and source links.')
+        elif self.preparation and all(v.get('status') == 'ready' for v in self.preparation.values()):
+            root.after(200, self.load_daily)
         root.after(100, self.poll)
         root.protocol('WM_DELETE_WINDOW', self.close)
 
@@ -138,6 +150,7 @@ class App:
                     results[name] = 'not configured'
                     continue
                 try:
+                    self.events.put((None, 'Loading '+name+' on '+specs[name].get('device','cpu')+' for Assistant…', None))
                     results[name] = self.daily.load(name, specs[name])
                 except Exception as exc:
                     results[name] = type(exc).__name__+': '+str(exc)

@@ -39,7 +39,9 @@ def test_private_download_preserves_manual_selections_and_other_models(tmp_path)
 @pytest.mark.parametrize('name',['../outside','C:/outside','dir\\outside','folder/file:stream'])
 def test_zip_path_escape_refused(tmp_path,name):
     archive=tmp_path/'bad.zip'
-    with zipfile.ZipFile(archive,'w') as z:z.writestr(name,'bad')
+    info=zipfile.ZipInfo('placeholder')
+    info.filename=name  # Preserve raw backslashes even on Windows.
+    with zipfile.ZipFile(archive,'w') as z:z.writestr(info,'bad')
     with pytest.raises(ValueError):safe_extract(archive,tmp_path/'new')
     assert not (tmp_path/'outside').exists()
 

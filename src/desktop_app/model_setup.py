@@ -131,7 +131,7 @@ def safe_extract(archive, output):
             raise ValueError('Release archive exceeds extraction limits')
         seen=set()
         for member in members:
-            name=member.filename
+            name=member.orig_filename
             parts=PurePosixPath(name).parts
             if not parts or name.startswith('/') or '\\' in name or '..' in parts or ':' in name:
                 raise ValueError('Unsafe archive path')
