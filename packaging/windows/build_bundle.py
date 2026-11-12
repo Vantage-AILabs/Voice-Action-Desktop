@@ -23,7 +23,8 @@ ROOT_FILES = ('Setup_Voice_Assistant.cmd', 'Setup_Voice_Assistant_GPU.cmd',
               'Start_Voice_Assistant.cmd', 'Check_Voice_Assistant.cmd',
               'requirements-desktop-app.txt')
 DOC_FILES = ('docs/WINDOWS_VOICE_ASSISTANT_APP.md', 'docs/WINDOWS_MODEL_LAB.md',
-             'docs/WINDOWS_INSTALL_FA.md', 'docs/WINDOWS_EASY_SETUP.md')
+             'docs/WINDOWS_INSTALL_FA.md', 'docs/WINDOWS_EASY_SETUP.md',
+             'docs/WINDOWS_USER_GUIDE_FA.md')
 
 
 def stage(source, destination, *, launcher=None, revision='unknown'):
