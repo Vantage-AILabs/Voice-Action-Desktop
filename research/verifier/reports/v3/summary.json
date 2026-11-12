@@ -1,0 +1,271 @@
+{
+  "dataset": "Synthetic V2 + saved Qwen predictions, virtual resource evidence",
+  "base_model_sha256": "531e3fdb4d8628c4c133abec3985b3ee61a7bef147c68350f552a544df73376e",
+  "semantic_head_frozen": true,
+  "task_head_trained": true,
+  "calibration_profile": "synthetic_text_only_virtual_workspace_v3",
+  "deployment_approved": false,
+  "execution_authorized": false,
+  "q_sem_produced": true,
+  "q_task_experimental_produced": true,
+  "task_head_deployment_validated": false,
+  "training_records": 2941,
+  "dataset_rows": 8929,
+  "per_split": {
+    "verifier_fit": {
+      "semantic": {
+        "count": 2560,
+        "positives": 1280,
+        "negatives": 1280,
+        "accuracy_at_0.5": 0.928515625,
+        "brier": 0.06772412132606864,
+        "ece_10bins": 0.0879537360868486,
+        "false_positive_count_at_0.5": 108,
+        "false_negative_count_at_0.5": 75
+      },
+      "task": {
+        "count": 2941,
+        "positives": 1581,
+        "negatives": 1360,
+        "accuracy_at_0.5": 0.8364501870112206,
+        "brier": 0.13744861873719416,
+        "ece_10bins": 0.08792568249371677,
+        "false_positive_count_at_0.5": 481,
+        "false_negative_count_at_0.5": 0
+      },
+      "joint_policy": {
+        "n": 2160,
+        "accepted": 216,
+        "wrong_accept": 0,
+        "correct_accept": 216,
+        "risk": 0.0,
+        "coverage": 0.1
+      }
+    },
+    "verifier_reserve": {
+      "semantic": {
+        "count": 1120,
+        "positives": 560,
+        "negatives": 560,
+        "accuracy_at_0.5": 0.90625,
+        "brier": 0.07201263468831336,
+        "ece_10bins": 0.09072707265995662,
+        "false_positive_count_at_0.5": 42,
+        "false_negative_count_at_0.5": 63
+      },
+      "task": {
+        "count": 1265,
+        "positives": 670,
+        "negatives": 595,
+        "accuracy_at_0.5": 0.808695652173913,
+        "brier": 0.13801197597306916,
+        "ece_10bins": 0.050309265212875015,
+        "false_positive_count_at_0.5": 178,
+        "false_negative_count_at_0.5": 64
+      },
+      "joint_policy": {
+        "n": 945,
+        "accepted": 54,
+        "wrong_accept": 0,
+        "correct_accept": 54,
+        "risk": 0.0,
+        "coverage": 0.05714285714285714
+      },
+      "task_synthetic_support": {
+        "0": {
+          "requests": 595,
+          "families": 280
+        },
+        "1": {
+          "requests": 670,
+          "families": 175
+        }
+      }
+    },
+    "model_select": {
+      "semantic": {
+        "count": 640,
+        "positives": 320,
+        "negatives": 320,
+        "accuracy_at_0.5": 0.8078125,
+        "brier": 0.13356182866190167,
+        "ece_10bins": 0.13638074479149875,
+        "false_positive_count_at_0.5": 61,
+        "false_negative_count_at_0.5": 62
+      },
+      "task": {
+        "count": 736,
+        "positives": 391,
+        "negatives": 345,
+        "accuracy_at_0.5": 0.7241847826086957,
+        "brier": 0.1762250232747586,
+        "ece_10bins": 0.11814630199956226,
+        "false_positive_count_at_0.5": 135,
+        "false_negative_count_at_0.5": 68
+      },
+      "joint_policy": {
+        "n": 540,
+        "accepted": 2,
+        "wrong_accept": 0,
+        "correct_accept": 2,
+        "risk": 0.0,
+        "coverage": 0.003703703703703704
+      }
+    },
+    "temperature_calibration": {
+      "semantic": {
+        "count": 640,
+        "positives": 320,
+        "negatives": 320,
+        "accuracy_at_0.5": 0.8453125,
+        "brier": 0.11006455869450012,
+        "ece_10bins": 0.10772280677302995,
+        "false_positive_count_at_0.5": 82,
+        "false_negative_count_at_0.5": 17
+      },
+      "task": {
+        "count": 731,
+        "positives": 391,
+        "negatives": 340,
+        "accuracy_at_0.5": 0.761969904240766,
+        "brier": 0.156775059002067,
+        "ece_10bins": 0.08117613204384555,
+        "false_positive_count_at_0.5": 168,
+        "false_negative_count_at_0.5": 6
+      },
+      "joint_policy": {
+        "n": 540,
+        "accepted": 27,
+        "wrong_accept": 6,
+        "correct_accept": 21,
+        "risk": 0.2222222222222222,
+        "coverage": 0.05
+      },
+      "task_synthetic_support": {
+        "0": {
+          "requests": 340,
+          "families": 160
+        },
+        "1": {
+          "requests": 391,
+          "families": 100
+        }
+      }
+    },
+    "policy_tuning": {
+      "semantic": {
+        "count": 640,
+        "positives": 320,
+        "negatives": 320,
+        "accuracy_at_0.5": 0.9046875,
+        "brier": 0.08372940404375291,
+        "ece_10bins": 0.0731520230245149,
+        "false_positive_count_at_0.5": 46,
+        "false_negative_count_at_0.5": 15
+      },
+      "task": {
+        "count": 733,
+        "positives": 393,
+        "negatives": 340,
+        "accuracy_at_0.5": 0.7885402455661664,
+        "brier": 0.15104316938864312,
+        "ece_10bins": 0.04522562202814345,
+        "false_positive_count_at_0.5": 126,
+        "false_negative_count_at_0.5": 29
+      },
+      "joint_policy": {
+        "n": 540,
+        "accepted": 24,
+        "wrong_accept": 0,
+        "correct_accept": 24,
+        "risk": 0.0,
+        "coverage": 0.044444444444444446
+      },
+      "task_synthetic_support": {
+        "0": {
+          "requests": 340,
+          "families": 160
+        },
+        "1": {
+          "requests": 393,
+          "families": 100
+        }
+      }
+    },
+    "final_test": {
+      "semantic": {
+        "count": 480,
+        "positives": 240,
+        "negatives": 240,
+        "accuracy_at_0.5": 0.8229166666666666,
+        "brier": 0.10367650528145703,
+        "ece_10bins": 0.12557092411886034,
+        "false_positive_count_at_0.5": 15,
+        "false_negative_count_at_0.5": 70
+      },
+      "task": {
+        "count": 548,
+        "positives": 293,
+        "negatives": 255,
+        "accuracy_at_0.5": 0.8266423357664233,
+        "brier": 0.13893026803162833,
+        "ece_10bins": 0.07249347896764481,
+        "false_positive_count_at_0.5": 67,
+        "false_negative_count_at_0.5": 28
+      },
+      "joint_policy": {
+        "n": 405,
+        "accepted": 12,
+        "wrong_accept": 0,
+        "correct_accept": 12,
+        "risk": 0.0,
+        "coverage": 0.02962962962962963
+      }
+    }
+  },
+  "limitations": [
+    "Task labels are programmatic comparison of synthetic original goals and candidate actions, not observed desktop outcomes",
+    "The virtual inventory is derived from synthetic gold goal mentions, so task entity metrics are not independent and may be optimistic",
+    "Qwen predictions originate from actual model inference, but entity existence and missing-resource faults use a simulated inventory",
+    "No original audio/ASR observed, and several numeric producer confidence features remain missing",
+    "FIND_FILE needs search result evidence and is deliberately not scored for Q_task",
+    "This V2 final_test was previously inspected, so its results are retrospective synthetic diagnostics, not independent evaluation",
+    "Calibration/thresholds ARE NOT transferable to actual Windows execution or speech without separate validation"
+  ],
+  "task_by_origin": {
+    "actual_qwen_prediction_virtual_resolver": {
+      "count": 1824,
+      "positives": 1819,
+      "negatives": 5,
+      "accuracy_at_0.5": 0.9479166666666666,
+      "brier": 0.07360869961688209,
+      "ece_10bins": 0.23491271933040808,
+      "false_positive_count_at_0.5": 0,
+      "false_negative_count_at_0.5": 95
+    },
+    "injected_virtual_workspace_failure": {
+      "count": 950,
+      "positives": 0,
+      "negatives": 950,
+      "accuracy_at_0.5": 0.09157894736842105,
+      "brier": 0.5679990906774194,
+      "ece_10bins": 0.7353566427820526,
+      "false_positive_count_at_0.5": 863,
+      "false_negative_count_at_0.5": 0
+    },
+    "programmatic_pair": {
+      "count": 4180,
+      "positives": 1900,
+      "negatives": 2280,
+      "accuracy_at_0.5": 0.9062200956937799,
+      "brier": 0.08040974841416751,
+      "ece_10bins": 0.09138173947064186,
+      "false_positive_count_at_0.5": 292,
+      "false_negative_count_at_0.5": 100
+    }
+  },
+  "old_V2_summary_reference": {
+    "nlu_accuracy": 0.973355,
+    "semantic_accuracy": 0.892105
+  }
+}

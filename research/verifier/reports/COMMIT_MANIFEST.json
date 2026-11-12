@@ -1,0 +1,167 @@
+{
+  "branch": "integration/desktop-e2e-v1",
+  "date": "2026-11-12",
+  "scope": "V3-V3.3 research-only; live Qwen E2E not yet validated",
+  "files": [
+    {
+      "path": "INTEGRATION_STATUS.md",
+      "sha256": "5e58f97862975d1e8343b6cba3aa84c0b4bd91f22c3c8de3871a1ad78dc21eae",
+      "size_bytes": 2171
+    },
+    {
+      "path": "docs/VERIFIER_QUICK_RUN.md",
+      "sha256": "aaf5865f19cb02f96e410dafc33992b42eb507cf8d1f78aa56f4a9003518ec64",
+      "size_bytes": 2273
+    },
+    {
+      "path": "docs/VERIFIER_RELEASE_INDEX.md",
+      "sha256": "fcca3ce14936f3994beba061d815fe6680a5cb5092ce914a8a96f6252e876b51",
+      "size_bytes": 2503
+    },
+    {
+      "path": "examples/verifier_v33/registry.json",
+      "sha256": "4fa6f8aeb45735ddda768527ed9e01526e723eaaa9e04cea9240a4113ff68bf5",
+      "size_bytes": 496
+    },
+    {
+      "path": "examples/verifier_v33/virtual_inventory.json",
+      "sha256": "f27bfd467c25151d3d19c5c6b9870a67b02f58a3d820a618717cc79edc2dab62",
+      "size_bytes": 129
+    },
+    {
+      "path": "research/verifier/reports/v3/calibration.json",
+      "sha256": "4d35012ca1cd70d9bc190774be4658f5cfa967aa5ce1e9527c9d6f6156acecc6",
+      "size_bytes": 873
+    },
+    {
+      "path": "research/verifier/reports/v3/release_manifest.json",
+      "sha256": "439d424308e48b92110405eaf5f82c1363de445c11aa79b4076c0e34530cdaab",
+      "size_bytes": 1695
+    },
+    {
+      "path": "research/verifier/reports/v3/summary.json",
+      "sha256": "5ed9a09a22322c05674d0bfad28d558ff8d9964db2b414a36fcca9f7eafde369",
+      "size_bytes": 8161
+    },
+    {
+      "path": "research/verifier/reports/v3/training_history.json",
+      "sha256": "039f057e1d12579691fd24251a21fa6da40af12344d8fc729b77356c90fbd11d",
+      "size_bytes": 628
+    },
+    {
+      "path": "research/verifier/reports/v3_1/calibration.json",
+      "sha256": "796d4338e3ec66581b3b42a105d9d513d7002c692e2566f82b0b39ecf75b2076",
+      "size_bytes": 1103
+    },
+    {
+      "path": "research/verifier/reports/v3_1/release_manifest.json",
+      "sha256": "b08ded02ec9270a616962e5ef84a23062bfa4528b75e52e2bfdc77bb614c2818",
+      "size_bytes": 1744
+    },
+    {
+      "path": "research/verifier/reports/v3_1/summary.json",
+      "sha256": "d381e612d7192ad5f9d1d91440dbc8d62e9ae94039d064b726dd68fbc5daaa22",
+      "size_bytes": 8187
+    },
+    {
+      "path": "research/verifier/reports/v3_1/training_history.json",
+      "sha256": "a4c59d65d42287a4beac7a3baf0180a7867b31bfaee38fcf2035d4e165f410c8",
+      "size_bytes": 905
+    },
+    {
+      "path": "research/verifier/reports/v3_2/policy.json",
+      "sha256": "18e9ed01a3200056e60b6a943ffdf63e22eaf9afac03c9d0f8e8e151eeddfc8e",
+      "size_bytes": 354
+    },
+    {
+      "path": "research/verifier/reports/v3_2/release_manifest.json",
+      "sha256": "222d919423482defad8cb69bf70123239d50a04ff0688234cd34de5825688425",
+      "size_bytes": 558
+    },
+    {
+      "path": "research/verifier/reports/v3_2/summary.json",
+      "sha256": "e05b2cc7ac70d77a37c177ad92835c3e1ff77187da3d73ea1b6d3cf00bb7f170",
+      "size_bytes": 2479
+    },
+    {
+      "path": "research/verifier/reports/v3_3/checkpoint_smoke.json",
+      "sha256": "774fd08cb848a022b109e36251237b26870b7f3f65a441b3674e85f13addb93e",
+      "size_bytes": 2005
+    },
+    {
+      "path": "research/verifier/reports/v3_3/github_staging_test_report.json",
+      "sha256": "7d423ea352f3d23dcbda9be888e34e25130e1748614d882f71d2a887ab551562",
+      "size_bytes": 423
+    },
+    {
+      "path": "research/verifier/reports/v3_3/offline_test_report.json",
+      "sha256": "6b09284836b3770ee1c18088cb6318c8380f182a7204ed731cb8aa3fc3358e6b",
+      "size_bytes": 2297
+    },
+    {
+      "path": "research/verifier/reports/v3_3/status.json",
+      "sha256": "15b0e3eb7dba8f11cdb0ee33af9c3b92bc69daf2d7ffbc159de8dcb5ccd6e9cd",
+      "size_bytes": 849
+    },
+    {
+      "path": "research/verifier/v3_2/v32_policy_audit.py",
+      "sha256": "9ce5b64703ca5da7eef09898e374aa835a5ffd8823a9973f4be33a7688aa43b1",
+      "size_bytes": 6279
+    },
+    {
+      "path": "scripts/model_smoke_v33.py",
+      "sha256": "01e05fa064694bf22a5c1961beef497d52002cc3fd8db9e3c3ad7d9e867f33de",
+      "size_bytes": 8491
+    },
+    {
+      "path": "scripts/run_project_v33.py",
+      "sha256": "f16fefd8edc5eb398a5ea17b6b92b43e3b1068b30ef3d1cd8ac1071b1616b367",
+      "size_bytes": 3708
+    },
+    {
+      "path": "tests/integration/test_v32_policy.py",
+      "sha256": "cd02b961016ee36617f217ff230d640807fde7e8ff3318f0e41a2d8fe560fb16",
+      "size_bytes": 2922
+    },
+    {
+      "path": "tests/integration/test_v33_entrypoint_imports.py",
+      "sha256": "ea4ddf4bda764a960a33fd2d0b7df839169c6a19f6ef782837d9767616ca4ed6",
+      "size_bytes": 788
+    },
+    {
+      "path": "tests/integration/test_v33_integration.py",
+      "sha256": "b5e1665a9ebc035be29f05adc9f71e8ea75461f2838c702e4b81bdbf25cf5814",
+      "size_bytes": 10121
+    },
+    {
+      "path": "tests/integration/test_v33_smoke_cases.py",
+      "sha256": "33fd7c9888100a42df2415c68ff17e2640298728d9e7789889be83958ec02c30",
+      "size_bytes": 2681
+    },
+    {
+      "path": "v33_integration/__init__.py",
+      "sha256": "259a6ac889a0a759e4e219fb09b68e25a646b61eb0030225b63f06f4dca497de",
+      "size_bytes": 260
+    },
+    {
+      "path": "v33_integration/compat_model.py",
+      "sha256": "032d720d7ffc67c8ca88512365150da3776ed653a1878c415307ec494a085e71",
+      "size_bytes": 1793
+    },
+    {
+      "path": "v33_integration/dual_head.py",
+      "sha256": "ba5994b4f0857185464438cc785feb46505e67a19e5baa363e6d4a62a6b16e79",
+      "size_bytes": 18479
+    },
+    {
+      "path": "v33_integration/pipeline.py",
+      "sha256": "796b31a0bde44d8432785e1abc21f705f8ae16785347da60e11c9ba0b35409ed",
+      "size_bytes": 4506
+    },
+    {
+      "path": "v33_integration/v32_guard.py",
+      "sha256": "5a93642ef7c9e52390c290a84c731fca46466314c41d4498033e60c3f73ddea8",
+      "size_bytes": 6509
+    }
+  ]
+}

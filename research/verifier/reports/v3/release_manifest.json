@@ -1,0 +1,32 @@
+{
+  "id": "verifier-v3-dualhead-synthetic-experimental",
+  "base_weight_drive_relative": "Whisper-Powered-Voice-to-Action-Desktop-Assistant/03-releases/verifier-role-blend-a050-d8470acf/model.safetensors",
+  "base_weight_sha256": "531e3fdb4d8628c4c133abec3985b3ee61a7bef147c68350f552a544df73376e",
+  "task_overlay_sha256": "397334d1e78cdde85178947734851a4524d4127d16e4934ea61000b0ff224700",
+  "feature_schema_version": "0.1",
+  "feature_names": [
+    "asr_avg_logprob",
+    "asr_no_speech_prob",
+    "asr_min_predicted_critical_word_prob",
+    "nlu_intent_prob",
+    "nlu_intent_margin",
+    "nlu_min_slot_confidence",
+    "entity_top_score",
+    "entity_margin",
+    "entity_candidate_count",
+    "source_exists",
+    "destination_exists",
+    "is_mutation"
+  ],
+  "training_evidence": "synthetic V2 original goals + actual saved Qwen outputs + explicitly injected virtual resource failures",
+  "trained_parameters": [
+    "numeric_projection",
+    "task_head"
+  ],
+  "semantic_head_unchanged": true,
+  "calibration_json_relative": "Whisper-Powered-Voice-to-Action-Desktop-Assistant__WORKING_MASTER_20261111/02-experiments/verifier/03-calibration-eval/Verifier_V3_DualHead_Completion_20261112/calibration.json",
+  "policy_json_relative": "Whisper-Powered-Voice-to-Action-Desktop-Assistant__WORKING_MASTER_20261111/02-experiments/verifier/03-calibration-eval/Verifier_V3_DualHead_Completion_20261112/policy.json",
+  "result_summary_relative": "Whisper-Powered-Voice-to-Action-Desktop-Assistant__WORKING_MASTER_20261111/02-experiments/verifier/03-calibration-eval/Verifier_V3_DualHead_Completion_20261112/summary_v3.json",
+  "deployment_profile_eligible": false,
+  "execution_authorized": false
+}

@@ -1,0 +1,30 @@
+{
+  "id": "verifier-v3-1-synthetic-conditional-task-gate",
+  "base_weight_drive_relative": "Whisper-Powered-Voice-to-Action-Desktop-Assistant/03-releases/verifier-role-blend-a050-d8470acf/model.safetensors",
+  "base_weight_sha256": "531e3fdb4d8628c4c133abec3985b3ee61a7bef147c68350f552a544df73376e",
+  "parent_v3_overlay_sha256": "397334d1e78cdde85178947734851a4524d4127d16e4934ea61000b0ff224700",
+  "v3_1_overlay_sha256": "7d757eed618dd7c6cbd603b0fb16dfe33e2a9ae492f30f07ce1659eba5f8cbf0",
+  "selected_task_model": "v3_1_epoch_4",
+  "feature_schema_version": "0.1",
+  "feature_names": [
+    "asr_avg_logprob",
+    "asr_no_speech_prob",
+    "asr_min_predicted_critical_word_prob",
+    "nlu_intent_prob",
+    "nlu_intent_margin",
+    "nlu_min_slot_confidence",
+    "entity_top_score",
+    "entity_margin",
+    "entity_candidate_count",
+    "source_exists",
+    "destination_exists",
+    "is_mutation"
+  ],
+  "train_scope": "virtual PASS only; injected virtual missing-resource failure EXCLUDED from neural training",
+  "calibration_json_relative": "Whisper-Powered-Voice-to-Action-Desktop-Assistant__WORKING_MASTER_20261111/02-experiments/verifier/03-calibration-eval/Verifier_V3_1_TaskGate_20261112/calibration_v3_1.json",
+  "policy_json_relative": "Whisper-Powered-Voice-to-Action-Desktop-Assistant__WORKING_MASTER_20261111/02-experiments/verifier/03-calibration-eval/Verifier_V3_1_TaskGate_20261112/policy_v3_1.json",
+  "report_json_relative": "Whisper-Powered-Voice-to-Action-Desktop-Assistant__WORKING_MASTER_20261111/02-experiments/verifier/03-calibration-eval/Verifier_V3_1_TaskGate_20261112/summary_v3_1.json",
+  "virtual_hard_check_must_precede_task_head": true,
+  "deployment_profile_eligible": false,
+  "execution_authorized": false
+}

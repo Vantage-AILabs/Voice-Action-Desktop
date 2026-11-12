@@ -1,0 +1,66 @@
+{
+  "profile": "synthetic_text_only_v33_checkpoint_smoke",
+  "not_live_qwen_or_os": true,
+  "results": [
+    {
+      "intent": "OPEN_APP",
+      "status": "research_dual_calibrated",
+      "q_sem": 0.9465563780299099,
+      "q_task": 0.9241933104203712,
+      "research_route": "review_high_scoring",
+      "execution_authorized": false
+    },
+    {
+      "intent": "COPY_FILE",
+      "status": "research_dual_calibrated",
+      "q_sem": 0.9449093021552084,
+      "q_task": 0.9504052304595945,
+      "research_route": "review_high_scoring",
+      "execution_authorized": false
+    },
+    {
+      "intent": "MOVE_FILE",
+      "status": "research_dual_calibrated",
+      "q_sem": 0.940526446953274,
+      "q_task": 0.9474211711204698,
+      "research_route": "review_high_scoring",
+      "execution_authorized": false
+    },
+    {
+      "intent": "CREATE_FOLDER",
+      "status": "research_dual_calibrated",
+      "q_sem": 0.9527844475691725,
+      "q_task": 0.9464573796412138,
+      "research_route": "review_high_scoring",
+      "execution_authorized": false
+    },
+    {
+      "intent": "RENAME_FILE",
+      "status": "research_dual_calibrated",
+      "q_sem": 0.9275377951045991,
+      "q_task": 0.9247277751514035,
+      "research_route": "review_high_scoring",
+      "execution_authorized": false
+    },
+    {
+      "intent": "COPY_FILE_MISSING_VIRTUAL_SOURCE",
+      "status": "virtual_gate_blocked",
+      "q_sem": null,
+      "q_task": null,
+      "research_route": "blocked",
+      "execution_authorized": false
+    },
+    {
+      "intent": "COPY_FILE_NO_OS_EVIDENCE",
+      "status": "research_semantic_only_missing_os_evidence",
+      "q_sem": 0.9449093021552084,
+      "q_task": null,
+      "research_route": "review",
+      "execution_authorized": false
+    }
+  ],
+  "passed": 7,
+  "model_sha256": "531e3fdb4d8628c4c133abec3985b3ee61a7bef147c68350f552a544df73376e",
+  "task_overlay_sha256": "7d757eed618dd7c6cbd603b0fb16dfe33e2a9ae492f30f07ce1659eba5f8cbf0",
+  "execution_authorized": false
+}

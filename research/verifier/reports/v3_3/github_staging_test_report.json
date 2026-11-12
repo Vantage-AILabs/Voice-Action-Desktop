@@ -1,0 +1,20 @@
+{
+  "date": "2026-11-12",
+  "scope": "local staging tests against V3.2/V3.3 research modules; not real Qwen end-to-end",
+  "suites": [
+    {
+      "pattern": "test_v33*.py",
+      "passed": 15,
+      "failed": 0
+    },
+    {
+      "pattern": "test_v32_policy.py",
+      "passed": 14,
+      "failed": 0
+    }
+  ],
+  "total_passed": 29,
+  "total_failed": 0,
+  "live_qwen_e2e_tested": false,
+  "execution_authorized": false
+}

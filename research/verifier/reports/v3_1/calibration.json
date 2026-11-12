@@ -1,0 +1,30 @@
+{
+  "profile": "synthetic_text_only_virtual_workspace_v3_1_conditional",
+  "deployment_validated": false,
+  "base_sha256": "531e3fdb4d8628c4c133abec3985b3ee61a7bef147c68350f552a544df73376e",
+  "v3_baseline_overlay_sha256": "397334d1e78cdde85178947734851a4524d4127d16e4934ea61000b0ff224700",
+  "task_overlay_sha256": "7d757eed618dd7c6cbd603b0fb16dfe33e2a9ae492f30f07ce1659eba5f8cbf0",
+  "head_selection": "v3_1_epoch_4",
+  "temperatures": {
+    "semantic": 1.5041799802826048,
+    "task_conditional_on_pass": 0.7930908666218462
+  },
+  "fit_split": "temperature_calibration",
+  "temperature_metrics": {
+    "semantic": {
+      "count": 640,
+      "brier_before": 0.11750612806062452,
+      "brier_after": 0.11006455869450012,
+      "ece_after": 0.10772280677302995
+    },
+    "task_conditional_pass": {
+      "count": 380,
+      "brier_before": 0.07636289721718566,
+      "brier_after": 0.07675039161323315,
+      "ece_after": 0.06459888572457148
+    }
+  },
+  "q_sem_is_synthetic_profile_only": true,
+  "q_task_is_synthetic_profile_only": true,
+  "q_task_null_for_virtual_check_blocked_or_unknown": true
+}
