@@ -250,3 +250,6 @@ Thumbs.db
 
 # Standalone desktop app environment
 .venv-desktop/
+
+# Windows package build environment
+.venv-build/
