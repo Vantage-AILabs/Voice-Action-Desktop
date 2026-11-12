@@ -1,5 +1,7 @@
 # Windows Voice Action Assistant — reviewable implementation
 
+> نسخهٔ جدید: فایل `VoiceActionAssistant-Setup.exe` برنامه و نصب‌کننده را در یک فایل دارد. مدل‌های کمبود را دانلود می‌کند؛ برای فایل‌های خصوصی یا خطای دانلود، انتخاب دستی پوشه/فایل/ZIP حفظ شده است. راهنمای جدید: [WINDOWS_EASY_SETUP.md](WINDOWS_EASY_SETUP.md). مراحل دستی زیر همچنان قابل استفاده‌اند.
+
 Branch: `feature/windows-voice-assistant-app`, based on integration commit
 `dc1d1eca30d05de53daf9032e56587a6162d0eba`. The integration branch is unchanged.
 

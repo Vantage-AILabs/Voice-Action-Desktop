@@ -58,10 +58,34 @@ def test_launch_uses_fixed_argv_and_runtime(tmp_path):
 
 
 def test_missing_runtime_is_reported(tmp_path):
-    with pytest.raises(FileNotFoundError,match='Setup_Voice_Assistant'):
+    with pytest.raises(FileNotFoundError,match='automatic setup'):
         launcher.command(tmp_path)
 
 
 def test_check_is_noninteractive_without_valid_bundle(tmp_path,monkeypatch):
     monkeypatch.setattr(launcher,'bundle_root',lambda:tmp_path)
     assert launcher.main(['--check'])==1
+
+
+def test_embedded_installer_unpacks_to_version_folder_without_private_weights(tmp_path):
+    staged=tmp_path/'payload-test'
+    builder.stage(ROOT,staged,revision='test-version')
+    archive=builder.archive(staged)
+    installed=launcher.install_payload(archive,tmp_path/'installed')
+    assert installed.name=='test-version'
+    assert launcher.verify_bundle(installed)==[]
+    assert (installed/'configs/desktop_app/model_sources.json').is_file()
+    assert launcher.install_payload(archive,tmp_path/'installed')==installed
+
+
+def test_runtime_pointer_and_setup_arguments_preserve_manual_option(tmp_path,monkeypatch):
+    runtime=tmp_path/'existing env/Scripts/python.exe'
+    runtime.parent.mkdir(parents=True);runtime.touch()
+    (runtime.parents[1]/'pyvenv.cfg').touch()
+    (tmp_path/'runtime.json').write_text(json.dumps({'python':str(runtime)}))
+    monkeypatch.setattr(launcher,'user_folder',lambda:tmp_path/'user')
+    assert launcher.runtime_python(tmp_path)==runtime
+    cmd=launcher.setup_command(tmp_path)
+    assert '-PrepareModels' in cmd and '-LaunchAfterSetup' in cmd
+    assert '-RuntimeDirectory' in cmd
+    assert str(runtime.parents[1]) in cmd

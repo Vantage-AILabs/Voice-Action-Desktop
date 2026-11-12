@@ -33,11 +33,12 @@ jobs:
           python-version: '3.11'
           architecture: x64
       - name: Install build and focused test dependencies (no model weights)
-        run: python -m pip install -r packaging/windows/requirements-build.txt pytest numpy jsonschema rapidfuzz
+        run: python -m pip install -r packaging/windows/requirements-build.txt pytest numpy jsonschema rapidfuzz requests
       - name: Native Windows and integration gate checks
         run: >-
           python -m pytest -q tests/desktop_app/test_windows_native.py
           tests/desktop_app/test_service.py tests/desktop_app/test_app_verification.py
+          tests/desktop_app/test_model_setup.py tests/desktop_app/test_model_lab_gui.py
           tests/packaging tests/integration/test_unified_nlu_runtime.py
           tests/integration/test_windows_app_registry.py tests/integration/test_windows_preflight.py
           tests/executor/test_manual_windows_open_app.py
@@ -56,6 +57,7 @@ jobs:
         with:
           name: VoiceActionAssistant-Windows-x64
           path: |
+            dist/*.exe
             dist/*.zip
             dist/*.sha256
             windows-test-results.xml

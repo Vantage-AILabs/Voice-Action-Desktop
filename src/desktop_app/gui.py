@@ -10,7 +10,7 @@ from tkinter import ttk, filedialog, messagebox
 
 from src.integration.windows_apps import discover_start_apps, build_registry, save_registry
 from src.shared.contracts import ASRResult
-from .models import Models, COMPONENTS, inspect_release
+from .models import Models, COMPONENTS, DEVICE_OPTIONS, inspect_release, validate_spec
 from .service import DesktopService, observe
 from .workspace import Workspace, approved_root
 
@@ -42,6 +42,10 @@ class App:
         self.pending = None
         self.generation = 0
         self.discovered = []
+        self.preparation = {}
+        self.model_forms = {}
+        self.model_widgets = {}
+        self.model_states = {}
         root.title('Voice Action Assistant')
         root.geometry('1120x820')
         self.status = tk.StringVar(value='Approve apps and workspace roots, then configure local releases in Model Lab.')
@@ -76,6 +80,10 @@ class App:
     def poll(self):
         try:
             done, result, error = self.events.get_nowait()
+            if done is None:
+                self.status.set(str(result))
+                self.root.after(100, self.poll)
+                return
             self.busy = False
             if error:
                 self.status.set(error)
@@ -83,6 +91,7 @@ class App:
             else:
                 self.status.set('Ready — review the result below.')
                 done(result)
+            self.refresh_model_status()
         except queue.Empty:
             pass
         self.root.after(100, self.poll)
@@ -114,6 +123,8 @@ class App:
         self.confirm.pack(anchor='w', pady=8)
 
     def load_daily(self):
+        if self.busy:
+            return
         self.invalidate()
         specs = json.loads(json.dumps(self.config['models']))
         def load():
@@ -242,68 +253,198 @@ class App:
         self.save()
 
     def _lab(self):
-        ttk.Label(self.lab_tab, text='Model Lab uses separate model instances. Lab checks cannot execute actions. Training is disabled.').pack(anchor='w')
-        row = ttk.Frame(self.lab_tab)
-        row.pack(fill='x', pady=8)
+        ttk.Label(self.lab_tab, text='Automatic preparation first; manual folder/file choices always remain available. Lab cannot execute desktop actions.').pack(anchor='w')
+        tools = ttk.Frame(self.lab_tab)
+        tools.pack(fill='x', pady=6)
+        ttk.Button(tools, text='Prepare all models automatically', command=self.auto_prepare).pack(side='left')
+        ttk.Button(tools, text='Save all model selections', command=self.save_all_specs).pack(side='left', padx=6)
+        self.model_tabs = ttk.Notebook(self.lab_tab)
+        self.model_tabs.pack(fill='x', pady=4)
         self.component = tk.StringVar(value='qwen')
-        selector = ttk.Combobox(row, textvariable=self.component, values=COMPONENTS, state='readonly')
-        selector.pack(side='left')
-        selector.bind('<<ComboboxSelected>>', lambda e: self.show_spec())
-        self.fields = {}
-        for key, label in [('path', 'Extracted release / adapter directory'), ('overlay', 'Verifier V3.1 overlay'),
-                           ('calibration', 'Verifier calibration JSON'), ('device', 'Device: cpu or cuda')]:
-            row = ttk.Frame(self.lab_tab)
-            row.pack(fill='x', pady=4)
-            ttk.Label(row, text=label, width=34).pack(side='left')
-            value = tk.StringVar()
-            self.fields[key] = value
-            ttk.Entry(row, textvariable=value).pack(side='left', fill='x', expand=True)
-            if key != 'device':
-                ttk.Button(row, text='Browse', command=lambda k=key: self.browse(k)).pack(side='left')
-        row = ttk.Frame(self.lab_tab)
-        row.pack(fill='x', pady=8)
-        for label, command in [('Inspect release', self.inspect), ('Load in Lab', self.load_lab),
-                               ('Save selection for daily setup', self.save_spec), ('Unload Lab models', self.unload_lab)]:
-            ttk.Button(row, text=label, command=command).pack(side='left', padx=3)
+        self.pages = {}
+        for name in COMPONENTS:
+            page = ttk.Frame(self.model_tabs, padding=8)
+            self.model_tabs.add(page, text=name.capitalize())
+            self.pages[str(page)] = name
+            self.model_forms[name] = {}
+            self.model_widgets[name] = {}
+            fields = [('path', 'Model / adapter FOLDER', 'folder')]
+            if name == 'qwen':
+                fields.append(('base_path', 'Qwen base FOLDER (optional: cached automatically)', 'folder'))
+            if name == 'verifier':
+                fields += [('overlay', 'Task overlay FILE (.safetensors)', 'overlay'),
+                           ('calibration', 'Calibration FILE (.json)', 'calibration')]
+            for key, label, kind in fields:
+                row = ttk.Frame(page)
+                row.pack(fill='x', pady=3)
+                ttk.Label(row, text=label, width=44).pack(side='left')
+                value = tk.StringVar()
+                self.model_forms[name][key] = value
+                widget = ttk.Entry(row, textvariable=value)
+                widget.pack(side='left', fill='x', expand=True)
+                self.model_widgets[name][key] = widget
+                label = 'Choose folder' if kind == 'folder' else 'Choose file'
+                ttk.Button(row, text=label, command=lambda n=name,k=key: self.browse(k,n)).pack(side='left', padx=4)
+                if kind in {'overlay','calibration'}:
+                    ttk.Button(row,text='Download source',command=lambda n=name,k=key:self.open_source(n,k)).pack(side='left')
+            row = ttk.Frame(page)
+            row.pack(fill='x', pady=3)
+            ttk.Label(row, text='Device for '+name, width=44).pack(side='left')
+            device = tk.StringVar()
+            self.model_forms[name]['device'] = device
+            selector = ttk.Combobox(row, textvariable=device, values=DEVICE_OPTIONS[name], state='readonly', width=12)
+            selector.pack(side='left')
+            self.model_widgets[name]['device'] = selector
+            if name == 'qwen':
+                ttk.Label(row, text='4-bit Qwen requires CUDA; T36 is the CPU fallback.').pack(side='left', padx=8)
+            row = ttk.Frame(page)
+            row.pack(fill='x', pady=6)
+            for label, callback in [('Inspect files',self.inspect), ('Save this model',self.save_spec),
+                                    ('Load this model in Lab',self.load_lab)]:
+                ttk.Button(row,text=label,command=lambda n=name,fn=callback:fn(n)).pack(side='left',padx=3)
+            ttk.Button(row,text='Import model ZIP manually',command=lambda n=name:self.import_zip(n)).pack(side='left',padx=3)
+            ttk.Button(row,text='Open download source',command=lambda n=name:self.open_source(n)).pack(side='left',padx=3)
+            self.model_states[name] = tk.StringVar()
+            ttk.Label(page,textvariable=self.model_states[name],wraplength=1000).pack(anchor='w',pady=4)
+        self.model_tabs.bind('<<NotebookTabChanged>>',lambda e:self._selected_model())
+        self.model_summary = ttk.Treeview(self.lab_tab,columns=('saved','lab','daily'),show='tree headings',height=4)
+        self.model_summary.heading('#0',text='Model')
+        self.model_summary.column('#0',width=100,stretch=False)
+        for key,label in [('saved','Preparation'),('lab','Model Lab runtime'),('daily','Assistant runtime')]:
+            self.model_summary.heading(key,text=label)
+            self.model_summary.column(key,width=230)
+        self.model_summary.pack(fill='x',pady=6)
+        for name in COMPONENTS:self.model_summary.insert('', 'end', iid=name,text=name)
+        ttk.Button(self.lab_tab,text='Unload Lab models',command=self.unload_lab).pack(anchor='w')
         self.lab_input = tk.StringVar(value='Open Notepad')
-        ttk.Entry(self.lab_tab, textvariable=self.lab_input).pack(fill='x', pady=8)
-        ttk.Button(self.lab_tab, text='Run component inference check', command=self.check_lab).pack(anchor='w')
-        self.lab_result = tk.Text(self.lab_tab, height=16, wrap='word')
-        self.lab_result.pack(fill='both', expand=True, pady=8)
-        ttk.Label(self.lab_tab, text='Future training: use docs/WINDOWS_MODEL_LAB.md. Separate datasets, outputs and evaluation; no training runs from this app.').pack(anchor='w')
+        ttk.Entry(self.lab_tab,textvariable=self.lab_input).pack(fill='x',pady=6)
+        ttk.Button(self.lab_tab,text='Run selected component inference check',command=self.check_lab).pack(anchor='w')
+        self.lab_result = tk.Text(self.lab_tab,height=10,wrap='word')
+        self.lab_result.pack(fill='both',expand=True,pady=6)
         self.show_spec()
 
+    def _selected_model(self):
+        self.component.set(self.pages[self.model_tabs.select()])
+
+    def _runtime_label(self, models, name):
+        if name in models.loaded:
+            loaded = models.specs.get(name,{})
+            different = any(loaded.get(k,'') != v for k,v in self.spec(name).items())
+            return 'Loaded on '+loaded.get('device','cpu')+(' (different selection)' if different else '')
+        if name in models.errors:
+            return 'Load failed: '+models.errors[name]
+        return 'Not loaded'
+
+    def refresh_model_status(self):
+        if not hasattr(self,'model_summary'):
+            return
+        for name in COMPONENTS:
+            prepared = self.preparation.get(name,{}).get('status') or ('Selection saved' if self.config['models'].get(name,{}).get('path') else 'Not configured')
+            lab = self._runtime_label(self.lab,name)
+            daily = self._runtime_label(self.daily,name)
+            self.model_summary.item(name,values=(prepared,lab,daily))
+            self.model_states[name].set('Preparation: '+prepared+' | Lab: '+lab+' | Assistant: '+daily)
+
     def unload_lab(self):
-        self.job('Unloading Lab models…', lambda: self.lab.unload(), lambda r: self.status.set('Lab models unloaded.'))
+        self.job('Unloading Lab models…',lambda:self.lab.unload(),lambda r:self.status.set('Lab models unloaded.'))
 
     def show_spec(self):
-        spec = self.config['models'].get(self.component.get(), {})
-        for key, value in self.fields.items():
-            value.set(spec.get(key, 'cpu' if key == 'device' else ''))
+        for name,fields in self.model_forms.items():
+            spec=self.config['models'].get(name,{})
+            for key,value in fields.items():
+                default='cuda' if name=='qwen' and key=='device' else 'cpu' if key=='device' else ''
+                value.set(spec.get(key,default))
+        self.refresh_model_status()
 
-    def spec(self):
-        return {key: value.get().strip() for key, value in self.fields.items()}
+    def spec(self, name=None):
+        name=name or self.component.get()
+        return {key:value.get().strip() for key,value in self.model_forms[name].items()}
 
-    def browse(self, key):
-        value = filedialog.askdirectory() if key == 'path' else filedialog.askopenfilename()
-        if value:
-            self.fields[key].set(value)
+    def browse(self,key,name=None):
+        if self.busy:return
+        name=name or self.component.get()
+        if key in {'path','base_path'}:
+            value=filedialog.askdirectory(parent=self.root,title='Choose '+name+' '+('base model' if key=='base_path' else 'release')+' folder',mustexist=True)
+        else:
+            types=[('Safetensors overlay','*.safetensors')] if key=='overlay' else [('Calibration JSON','*.json')]
+            value=filedialog.askopenfilename(parent=self.root,title='Choose '+name+' '+key+' FILE',filetypes=types+[('All files','*.*')])
+        if value:self.model_forms[name][key].set(value)
 
-    def inspect(self):
-        name, spec = self.component.get(), self.spec()
-        self.job('Inspecting local release files…', lambda: inspect_release(name, spec), lambda r: self.output(self.lab_result, r))
+    def inspect(self,name=None):
+        name=name or self.component.get();spec=self.spec(name)
+        def done(result):
+            self.preparation[name]={'status':'files_ready' if result['ready_to_load'] else 'missing_files'}
+            self.output(self.lab_result,result)
+        self.job('Inspecting '+name+' files (this does not load the model)…',lambda:inspect_release(name,spec),done)
 
-    def load_lab(self):
-        name, spec = self.component.get(), self.spec()
-        self.job('Loading '+name+' into the isolated Lab…', lambda: self.lab.load(name, spec), lambda r: self.output(self.lab_result, r))
+    def load_lab(self,name=None):
+        if self.busy:return
+        name=name or self.component.get();spec=self.spec(name)
+        self.model_states[name].set('Loading '+name+' on '+spec['device']+'…')
+        self.job('Loading '+name+' into the isolated Lab…',lambda:self.lab.load(name,spec),lambda r:self.output(self.lab_result,r))
 
-    def save_spec(self):
-        if self.busy:
+    def save_spec(self,name=None):
+        if self.busy:return
+        name=name or self.component.get()
+        try:
+            spec=self.spec(name);validate_spec(name,spec)
+            self.config['models'][name]=spec
+            self.invalidate();self.save();self.refresh_model_status()
+            self.status.set(name+' selection saved. Loading is a separate step; use Assistant to load daily models.')
+        except ValueError as exc:messagebox.showerror('Invalid device',str(exc))
+
+    def save_all_specs(self):
+        if self.busy:return
+        try:
+            selections={name:self.spec(name) for name in COMPONENTS}
+            for name,spec in selections.items():validate_spec(name,spec)
+            self.config['models'].update(selections)
+            self.invalidate();self.save();self.refresh_model_status()
+            self.status.set('All four independent model selections saved.')
+        except ValueError as exc:messagebox.showerror('Invalid selection',str(exc))
+
+    def auto_prepare(self):
+        if self.busy:return
+        if not messagebox.askyesno('Prepare models', 'Reuse local models first, then download missing files? This may use several GiB. Private Drive files may require manual selection. Your app approvals are unchanged.'):
             return
-        self.config['models'][self.component.get()] = self.spec()
-        self.invalidate()
-        self.save()
-        self.status.set('Selection saved. Use “Load configured models” in Assistant to apply it.')
+        self.save_all_specs()
+        selections=json.loads(json.dumps(self.config['models']))
+        root=Path(__file__).resolve().parents[2]
+        roots=[root/'models',Path.home()/'Downloads',Path(os.environ.get('LOCALAPPDATA',Path.home()))/'VoiceActionAssistant/models']
+        def run():
+            from .model_setup import prepare_models
+            return prepare_models(selections,search_roots=roots,progress=lambda msg:self.events.put((None,msg,None)))
+        def done(result):
+            self.config['models'].update(result['models'])
+            self.preparation.update(result['components'])
+            self.save();self.show_spec();self.output(self.lab_result,result)
+            self.status.set('Preparation finished. Any manual_required model still has folder/file controls available.')
+        self.job('Preparing model files; no model training or desktop execution…',run,done)
+
+    def import_zip(self,name):
+        if self.busy:return
+        value=filedialog.askopenfilename(parent=self.root,title='Import '+name+' model archive',filetypes=[('ZIP archive','*.zip')])
+        if not value:return
+        def run():
+            import uuid
+            from .model_setup import safe_extract,find_release
+            target=Path(os.environ.get('LOCALAPPDATA',Path.home()))/'VoiceActionAssistant/models/imports'/uuid.uuid4().hex
+            safe_extract(value,target)
+            found=find_release(name,[target])
+            if len(found)!=1:raise ValueError('Choose the extracted model folder manually; more than one or no complete release was found.')
+            return found[0]
+        def done(path):
+            self.model_forms[name]['path'].set(path)
+            self.save_spec(name)
+            self.status.set(name+' archive imported and selection saved; model is not yet loaded.')
+        self.job('Safely extracting '+name+' model ZIP…',run,done)
+
+    def open_source(self,name,key=None):
+        import webbrowser
+        from .model_setup import MANIFEST
+        entry=json.loads(MANIFEST.read_text())['components'][name]
+        url = ('https://drive.google.com/file/d/'+entry['additional'][key]['drive_id']+'/view') if key else entry['source_url']
+        webbrowser.open(url)
 
     def check_lab(self):
         name, text = self.component.get(), self.lab_input.get()

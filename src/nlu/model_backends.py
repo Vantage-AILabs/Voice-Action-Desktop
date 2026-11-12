@@ -29,7 +29,7 @@ BASE_MODEL = 'Qwen/Qwen3-4B-Instruct-2507'
 class Qwen4BQLoRABackend:
     """GPU inference using 4-bit NF4 base plus the released PEFT adapter."""
 
-    def __init__(self, adapter_dir: str | Path, *, base_model=BASE_MODEL, max_new_tokens=160, local_files_only=False):
+    def __init__(self, adapter_dir: str | Path, *, base_model=BASE_MODEL, max_new_tokens=160, local_files_only=False, base_model_dir=None):
         import torch
         from transformers import AutoTokenizer, AutoModelForCausalLM, BitsAndBytesConfig
         from peft import PeftModel
@@ -50,7 +50,7 @@ class Qwen4BQLoRABackend:
         dtype = torch.bfloat16 if torch.cuda.is_bf16_supported() else torch.float16
         quant = BitsAndBytesConfig(load_in_4bit=True, bnb_4bit_quant_type='nf4',
                                   bnb_4bit_compute_dtype=dtype, bnb_4bit_use_double_quant=True)
-        base = AutoModelForCausalLM.from_pretrained(base_model, device_map='auto',
+        base = AutoModelForCausalLM.from_pretrained(str(base_model_dir) if base_model_dir else base_model, device_map='auto',
                                                    low_cpu_mem_usage=True, torch_dtype=dtype,
                                                    quantization_config=quant, local_files_only=local_files_only)
         self.model = PeftModel.from_pretrained(base, str(self.adapter_dir), is_trainable=False, local_files_only=local_files_only)

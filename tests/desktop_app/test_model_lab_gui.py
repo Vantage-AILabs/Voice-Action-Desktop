@@ -1,0 +1,60 @@
+"""Real Tk widgets on Windows, isolated settings, no model weights or OS actions."""
+import os
+import tkinter as tk
+import pytest
+
+pytestmark=pytest.mark.skipif(os.name!='nt',reason='Windows Tk UI regression')
+
+
+@pytest.fixture
+def app(tmp_path,monkeypatch):
+    import src.desktop_app.gui as gui
+    monkeypatch.setattr(gui,'config_path',lambda:tmp_path/'settings.json')
+    root=tk.Tk()
+    application=gui.App(root)
+    root.update_idletasks()
+    yield application,gui
+    application.close()
+
+
+def test_independent_tabs_preserve_device_and_path_before_and_after_save(app):
+    a,_=app
+    a.model_forms['qwen']['path'].set('D:/Qwen adapter')
+    a.model_forms['qwen']['device'].set('cuda')
+    a.model_forms['whisper']['path'].set('D:/Whisper')
+    a.model_forms['whisper']['device'].set('cpu')
+    a.model_tabs.select(0);a._selected_model()
+    a.model_tabs.select(1);a._selected_model()
+    assert a.spec('qwen')['path']=='D:/Qwen adapter'
+    assert a.spec('qwen')['device']=='cuda'
+    assert a.spec('whisper')['device']=='cpu'
+    a.save_all_specs()
+    a.show_spec()
+    assert a.spec('qwen')['device']=='cuda'
+    assert a.spec('whisper')['device']=='cpu'
+    assert str(a.model_widgets['whisper']['device'].cget('state'))=='readonly'
+
+
+def test_verifier_files_and_model_folders_use_different_dialogs(app,monkeypatch):
+    a,gui=app;calls=[]
+    def directory(**kw):calls.append(('folder',kw));return 'D:/Verifier'
+    def file(**kw):calls.append(('file',kw));return 'D:/chosen.file'
+    monkeypatch.setattr(gui.filedialog,'askdirectory',directory)
+    monkeypatch.setattr(gui.filedialog,'askopenfilename',file)
+    a.browse('path','verifier');a.browse('overlay','verifier');a.browse('calibration','verifier')
+    assert [x[0] for x in calls]==['folder','file','file']
+    assert calls[1][1]['filetypes'][0][1]=='*.safetensors'
+    assert calls[2][1]['filetypes'][0][1]=='*.json'
+    assert a.spec('verifier')['path']=='D:/Verifier'
+    assert a.spec('qwen')['path']==''
+
+
+def test_loaded_and_unloaded_status_is_always_visible(app):
+    a,_=app
+    a.daily.loaded['whisper']=object()
+    a.daily.specs['whisper']={'path':'','device':'cpu'}
+    a.refresh_model_status()
+    assert 'Loaded on cpu' in a.model_summary.item('whisper','values')[2]
+    assert a.model_summary.item('qwen','values')[1]=='Not loaded'
+    a.daily.loaded.clear();a.refresh_model_status()
+    assert a.model_summary.item('whisper','values')[2]=='Not loaded'

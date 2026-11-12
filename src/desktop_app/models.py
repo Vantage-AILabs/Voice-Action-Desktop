@@ -11,6 +11,19 @@ OVERLAY_SHA = '7d757eed618dd7c6cbd603b0fb16dfe33e2a9ae492f30f07ce1659eba5f8cbf0'
 COMPONENTS = ('whisper', 'qwen', 'distilbert', 'verifier')
 
 
+DEVICE_OPTIONS = {'qwen': ('cuda',), 'whisper': ('cpu', 'cuda'),
+                  'distilbert': ('cpu', 'cuda'), 'verifier': ('cpu', 'cuda')}
+
+
+def validate_spec(component, spec):
+    if component not in COMPONENTS:
+        raise ValueError('Unknown model component')
+    device = spec.get('device', 'cuda' if component == 'qwen' else 'cpu')
+    if device not in DEVICE_OPTIONS[component]:
+        raise ValueError(component+' supports device: '+', '.join(DEVICE_OPTIONS[component]))
+    return device
+
+
 class Models:
     def __init__(self):
         self.loaded = {}
@@ -33,15 +46,16 @@ class Models:
         self.unload(component)
         self.specs[component] = dict(spec)
         try:
+            device = validate_spec(component, spec)
             root = Path(spec['path']).expanduser().resolve(strict=True)
             if component == 'qwen':
                 from src.nlu.model_backends import Qwen4BQLoRABackend
                 # This app always opts into local-only loading. Preparing public
                 # base weights is a separate explicit setup step.
-                model = Qwen4BQLoRABackend(root, local_files_only=True)
+                model = Qwen4BQLoRABackend(root, local_files_only=True, base_model_dir=spec.get('base_path') or None)
             elif component == 'distilbert':
                 from src.nlu.model_backends import DistilBERTT36Backend
-                model = DistilBERTT36Backend(root)
+                model = DistilBERTT36Backend(root, device=device)
             elif component == 'whisper':
                 from faster_whisper import WhisperModel
                 if not (root/'model.bin').is_file():
@@ -60,8 +74,8 @@ class Models:
                         if digest(file) != expected:
                             raise ValueError('Whisper export hash mismatch: '+filename)
                     self.specs[component]['export_metadata'] = metadata
-                model = WhisperModel(str(root), device=spec.get('device', 'cpu'),
-                                     compute_type='int8' if spec.get('device', 'cpu') == 'cpu' else 'float16',
+                model = WhisperModel(str(root), device=device,
+                                     compute_type='int8' if device == 'cpu' else 'float16',
                                      local_files_only=True)
             elif component == 'verifier':
                 # Validate and remember paths here; registry-bound scorer is built
@@ -74,7 +88,7 @@ class Models:
                 raise ValueError('Unknown component')
             self.loaded[component] = model
             self.errors.pop(component, None)
-            return {'component': component, 'status': 'loaded', 'path': str(root)}
+            return {'component': component, 'status': 'loaded', 'path': str(root), 'device': device}
         except Exception as exc:
             self.errors[component] = type(exc).__name__+': '+str(exc)
             raise
@@ -121,8 +135,9 @@ class Models:
 
 
 def inspect_release(component, spec):
+    device = validate_spec(component,spec)
     root = Path(spec['path']).expanduser().resolve(strict=True)
-    required = {'qwen': ['adapter_config.json', 'adapter_model.safetensors'],
+    required = {'qwen': ['adapter_config.json', 'adapter_model.safetensors', 'tokenizer_config.json', 'tokenizer.json'],
                 'whisper': ['model.bin', 'config.json'],
                 'distilbert': ['portable_inference.py', 'model/model.pt'],
                 'verifier': ['model.safetensors', 'encoder_config/config.json', 'tokenizer/tokenizer_config.json']}[component]
@@ -134,4 +149,5 @@ def inspect_release(component, spec):
             files[name] = {'exists': path.is_file()}
     return {'component': component, 'root': str(root), 'files': files,
             'ready_to_load': all(x['exists'] for x in files.values()),
-            'training_enabled': False}
+            'training_enabled': False, 'device': device, 'loaded': False,
+            'note': 'File inspection only; inference and Qwen base availability are checked at load time.'}

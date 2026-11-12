@@ -9,6 +9,7 @@ from pathlib import Path
 import shutil
 import subprocess
 import sys
+import uuid
 import zipfile
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -16,12 +17,12 @@ ROOT = Path(__file__).resolve().parents[2]
 APP_FOLDERS = ('src/desktop_app', 'src/nlu', 'src/resolver', 'src/integration',
                'src/policy', 'src/shared', 'src/executor', 'src/verifier', 'v33_integration')
 DATA_FILES = ('configs/nlu/schema.json', 'schemas/action_proposal.schema.json',
-              'configs/desktop_app/future_training_manifest.json')
+              'configs/desktop_app/future_training_manifest.json', 'configs/desktop_app/model_sources.json')
 ROOT_FILES = ('Setup_Voice_Assistant.cmd', 'Setup_Voice_Assistant_GPU.cmd',
               'Start_Voice_Assistant.cmd', 'Check_Voice_Assistant.cmd',
               'requirements-desktop-app.txt')
 DOC_FILES = ('docs/WINDOWS_VOICE_ASSISTANT_APP.md', 'docs/WINDOWS_MODEL_LAB.md',
-             'docs/WINDOWS_INSTALL_FA.md')
+             'docs/WINDOWS_INSTALL_FA.md', 'docs/WINDOWS_EASY_SETUP.md')
 
 
 def stage(source, destination, *, launcher=None, revision='unknown'):
@@ -77,13 +78,23 @@ def main():
     output = Path(args.output).resolve()
     if output.exists() or output.with_name(output.name+'.zip').exists():
         p.error('Output already exists. Use --output with a new path; existing bundles are never deleted.')
-    work = ROOT/'build/windows-launcher'
+    work = ROOT/'build/windows-launcher'/uuid.uuid4().hex
+    work.mkdir(parents=True,exist_ok=True)
+    # Embed only allowlisted application files, never private weights or settings.
+    payload = work/('payload-'+args.revision)
+    stage(ROOT,payload,revision=args.revision)
+    payload_zip = archive(payload)
     subprocess.run([sys.executable, '-m', 'PyInstaller', '--noconfirm', '--clean', '--onefile',
         '--windowed', '--name', 'VoiceActionAssistant', '--distpath', str(work/'dist'),
         '--workpath', str(work/'work'), '--specpath', str(work),
+        '--add-data', str(payload_zip)+':.',
         str(ROOT/'packaging/windows/launcher.py')], check=True, cwd=ROOT)
     stage(ROOT, output, launcher=work/'dist/VoiceActionAssistant.exe', revision=args.revision)
     subprocess.run([str(output/'VoiceActionAssistant.exe'), '--check'], check=True, timeout=30)
+    standalone=output.parent/'VoiceActionAssistant-Setup.exe'
+    if standalone.exists():raise FileExistsError(standalone)
+    shutil.copy2(work/'dist/VoiceActionAssistant.exe',standalone)
+    standalone.with_suffix('.exe.sha256').write_text(hashlib.sha256(standalone.read_bytes()).hexdigest()+'  '+standalone.name+'\n')
     print(archive(output))
 
 
