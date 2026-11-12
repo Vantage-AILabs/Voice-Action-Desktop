@@ -59,14 +59,26 @@ class Qwen4BQLoRABackend:
 
     def predict(self, text: str) -> str:
         import torch
-        token_ids = self.tokenizer.apply_chat_template(
+        tokenized = self.tokenizer.apply_chat_template(
             [{'role': 'system', 'content': SYSTEM_PROMPT}, {'role': 'user', 'content': text}],
             tokenize=True, add_generation_prompt=True, return_tensors='pt')
+        # New Transformers returns BatchEncoding, while older versions return Tensor.
+        if isinstance(tokenized, torch.Tensor):
+            token_ids = tokenized
+            attention_mask = torch.ones_like(token_ids)
+        elif hasattr(tokenized, 'get'):
+            token_ids = tokenized['input_ids']
+            attention_mask = tokenized.get('attention_mask')
+            if attention_mask is None:
+                attention_mask = torch.ones_like(token_ids)
+        else:
+            raise TypeError('Unsupported tokenizer apply_chat_template return type')
         device = self.model.get_input_embeddings().weight.device
         token_ids = token_ids.to(device)
+        attention_mask = attention_mask.to(device)
         with torch.inference_mode():
             output = self.model.generate(
-                input_ids=token_ids, attention_mask=torch.ones_like(token_ids),
+                input_ids=token_ids, attention_mask=attention_mask,
                 max_new_tokens=self.max_new_tokens, do_sample=False,
                 pad_token_id=self.tokenizer.pad_token_id,
                 eos_token_id=self.tokenizer.eos_token_id, use_cache=True)
