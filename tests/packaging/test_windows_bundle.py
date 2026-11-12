@@ -1,6 +1,9 @@
 """Packaging checks do not load weights or imply Windows model validation."""
 import importlib.util
 import json
+import os
+import subprocess
+import sys
 from pathlib import Path
 import pytest
 
@@ -89,3 +92,22 @@ def test_runtime_pointer_and_setup_arguments_preserve_manual_option(tmp_path,mon
     assert '-PrepareModels' in cmd and '-LaunchAfterSetup' in cmd
     assert '-RuntimeDirectory' in cmd
     assert str(runtime.parents[1]) in cmd
+
+
+def test_installed_bundle_imports_verifier_feature_schema(tmp_path):
+    """Exercise verifier initialization from the shipped payload, not the checkout."""
+    staged = tmp_path / 'payload-verifier-test'
+    builder.stage(ROOT, staged, revision='verifier-test')
+    installed = launcher.install_payload(builder.archive(staged), tmp_path / 'installed')
+    env = dict(os.environ, PYTHONPATH=str(installed))
+    check = subprocess.run(
+        [sys.executable, '-c',
+         'from src.verifier.features import FEATURE_NAMES, pack_features; '
+         'assert FEATURE_NAMES; '
+         'assert len(pack_features({})) == 2 * len(FEATURE_NAMES)'],
+        cwd=tmp_path, env=env, capture_output=True, text=True,
+    )
+    assert check.returncode == 0, check.stderr
+    assert 'schemas/feature_schema.json' in json.loads(
+        (installed / 'bundle-manifest.json').read_text(encoding='utf-8')
+    )['files']

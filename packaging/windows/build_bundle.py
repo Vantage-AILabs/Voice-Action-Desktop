@@ -17,6 +17,7 @@ ROOT = Path(__file__).resolve().parents[2]
 APP_FOLDERS = ('src/desktop_app', 'src/nlu', 'src/resolver', 'src/integration',
                'src/policy', 'src/shared', 'src/executor', 'src/verifier', 'v33_integration')
 DATA_FILES = ('configs/nlu/schema.json', 'schemas/action_proposal.schema.json',
+              'schemas/feature_schema.json',
               'configs/desktop_app/future_training_manifest.json', 'configs/desktop_app/model_sources.json')
 ROOT_FILES = ('Setup_Voice_Assistant.cmd', 'Setup_Voice_Assistant_GPU.cmd',
               'Start_Voice_Assistant.cmd', 'Check_Voice_Assistant.cmd',
