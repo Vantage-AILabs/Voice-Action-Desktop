@@ -33,7 +33,7 @@ def stage(source, destination, *, launcher=None, revision='unknown'):
     paths = [source/name for name in (*DATA_FILES, *ROOT_FILES, *DOC_FILES)]
     for folder in APP_FOLDERS:
         paths.extend(sorted((source/folder).glob('*.py')))
-    paths += [source/'packaging/windows'/name for name in ('setup.ps1', 'diagnose.py')]
+    paths += [source/'packaging/windows'/name for name in ('setup.ps1', 'diagnose.py', 'runtime_check.py')]
     for path in paths:
         if not path.is_file() or path.is_symlink():
             raise FileNotFoundError('Required source file missing or linked: '+str(path))
