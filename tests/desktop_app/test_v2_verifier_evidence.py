@@ -185,10 +185,24 @@ def test_perfect_synthetic_score_still_only_grants_exact_manual_preview(tmp_path
 def test_existing_target_blocks_before_executor_even_with_perfect_score(tmp_path):
     root, _ = workspace_with_file(tmp_path)
     (root / 'dest' / 'a.txt').write_text('already here')
-    svc = DesktopService(FakeModels(), {'roots': [str(root)], 'apps': build_registry([])})
-    out = svc.prepare(text='copy a.txt to dest')
+    # The destination creates a second a.txt, so bare "a.txt" is correctly
+    # ambiguous. Use the precise approved absolute path to isolate the
+    # already-existing-target preflight rule instead of the resolver's ambiguity.
+    source = str(root / 'a.txt')
+
+    class ExactSourceParser:
+        def predict(self, text):
+            return {'intent': 'COPY_FILE', 'slots': [
+                {'role': 'SOURCE', 'value': source},
+                {'role': 'DESTINATION', 'value': 'dest'}]}
+
+    models = FakeModels()
+    models.loaded['qwen'] = ExactSourceParser()
+    svc = DesktopService(models, {'roots': [str(root)], 'apps': build_registry([])})
+    out = svc.prepare(text='copy ' + source + ' to dest')
     assert out['review'] is None
     assert out['read_only_os_snapshot']['status'] == 'blocked'
+    assert out['read_only_os_snapshot']['reason_code'] == 'target_already_exists'
     assert out['trace']['execution']['status'] == 'blocked_read_only_preflight'
     assert svc.executor is None
     assert (root / 'dest' / 'a.txt').read_text() == 'already here'
