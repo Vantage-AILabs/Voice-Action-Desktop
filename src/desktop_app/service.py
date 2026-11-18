@@ -12,10 +12,14 @@ from .executor import ConfirmedExecutor
 
 
 def observe(models, workspace, asr, *, nlu_mode='primary_fallback'):
-    if 'verifier' not in models.loaded:
-        raise SafetyError('Load the V3.3 verifier release before interpreting commands')
     nlu = UnifiedNLURuntime(Resolver(workspace.registry), qwen=models.loaded.get('qwen'),
                             distilbert=models.loaded.get('distilbert'), mode=nlu_mode)
+    if nlu_mode == 'compare_no_execute':
+        # Comparison never requests a verifier, builds an executor, or returns
+        # a selected action proposal. It can run while Verifier is unloaded.
+        return DesktopDryRun(nlu, None).run_asr(asr)
+    if 'verifier' not in models.loaded:
+        raise SafetyError('Load the V3.3 verifier release before interpreting commands')
     scorer = models.scorer(workspace.registry)
     return ResearchPipelineV33(DesktopDryRun(nlu, scorer), scorer).run_asr(asr)
 
