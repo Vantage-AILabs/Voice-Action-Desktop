@@ -2,6 +2,8 @@
 from __future__ import annotations
 from dataclasses import asdict
 import uuid
+from src.integration.decision_engine import assess_dialogue, DialogueDecision
+from src.integration.dialogue_manager import DialogueManager
 from src.integration.dry_run import DesktopDryRun
 from src.nlu.unified_runtime import UnifiedNLURuntime
 from src.resolver.er_runtime import Resolver
@@ -9,6 +11,7 @@ from src.shared.contracts import ASRResult
 from v33_integration.pipeline import ResearchPipelineV33
 from .workspace import Workspace, SafetyError
 from .executor import ConfirmedExecutor
+from .clarification import complete_proposal
 
 
 def observe(models, workspace, asr, *, nlu_mode='primary_fallback'):
@@ -78,12 +81,16 @@ class DesktopService:
         self.executor_factory = executor_factory
         self.executor = None
         self.last_trace = None
+        self.dialogue = DialogueManager(ttl_seconds=60, max_attempts=2)
+        self.pending_question = None
 
     def cancel(self):
         if self.executor:
             self.executor.cancel_all()
         self.executor = None
         self.last_trace = None
+        self.dialogue.cancel()
+        self.pending_question = None
 
     def prepare(self, text=None, asr=None):
         self.cancel()
@@ -103,6 +110,43 @@ class DesktopService:
             return response
         if not proposal or proposal['intent'] in {'NO_ACTION', 'OOS'}:
             return response
+        incomplete = proposal.get('resolution_status') in {'missing_fields', 'ambiguous'}
+        destination_needed = (
+            proposal.get('intent') == 'CREATE_FOLDER'
+            and proposal.get('arguments', {}).get('destination_id') is None)
+        if incomplete or destination_needed:
+            registry = {'workspace_version': workspace.registry.workspace_version,
+                        'entities': workspace.registry.records}
+            decision = assess_dialogue(result, registry=registry)
+            if destination_needed and not incomplete:
+                fingerprint = (result.get('decision') or {}).get('proposal_fingerprint')
+                decision = DialogueDecision(
+                    proposal['request_id'], fingerprint or '', proposal['workspace_version'],
+                    'clarify', 'create_folder_destination_required',
+                    'Which approved folder should contain the new folder?',
+                    'destination_id')
+            if decision.route in {'choose', 'clarify'}:
+                reply = self.dialogue.begin(decision)
+                if reply.status == 'awaiting_reply':
+                    self.pending_question = {
+                        'asr': asr, 'mode': mode,
+                        'request_id': proposal['request_id'],
+                        'fingerprint': decision.proposal_fingerprint,
+                        'field': decision.clarification_field,
+                        'decision': decision,
+                    }
+                    response['dialogue'] = reply.to_dict()
+                    response['candidates'] = [
+                        {'number': i + 1, 'entity_id': item.entity_id,
+                         'name': item.name, 'detail': item.detail}
+                        for i, item in enumerate(decision.candidates)]
+                    trace['execution'] = {'status': 'awaiting_clarification',
+                                          'reason': decision.reason_code}
+                    return response
+            # Never run a preflight on an unresolved proposal.
+            response['clarification'] = decision.reason_code
+            trace['execution'] = {'status': 'blocked_unresolved'}
+            return response
         # No research route or numeric threshold grants authority. A separate
         # deterministic OS preflight plus exact user confirmation is mandatory.
         executor = self.executor_factory(workspace)
@@ -119,6 +163,81 @@ class DesktopService:
         trace['execution'] = {'status': 'awaiting_manual_confirmation',
                               'preview_available': True}
         return response
+
+    def answer_clarification(self, text):
+        """Consume an answer only for its original, still-current request.
+
+        An answer never calls execute(). The complete action receives a new
+        deterministic preflight and a fresh human confirmation.
+        """
+        pending = self.pending_question
+        if pending is None:
+            return {'status': 'blocked', 'reason': 'No clarification pending',
+                    'review': None}
+        if not isinstance(text, str) or len(text) > 255:
+            self.cancel()
+            return {'status': 'blocked', 'reason': 'Invalid clarification answer',
+                    'review': None}
+        try:
+            workspace = Workspace(self.config['roots'], self.config['apps'])
+            if workspace.truncated:
+                raise ValueError('workspace_too_large')
+            reply = self.dialogue.reply(
+                text, request_id=pending['request_id'],
+                proposal_fingerprint=pending['fingerprint'],
+                current_workspace_version=workspace.registry.workspace_version)
+            if reply.status == 'awaiting_reply':
+                return {'status': 'awaiting_reply', 'review': None,
+                        'dialogue': reply.to_dict(),
+                        'candidates': [
+                            {'number': i+1, 'entity_id': x.entity_id, 'name': x.name,
+                             'detail': x.detail}
+                            for i, x in enumerate(pending['decision'].candidates)]}
+            if reply.status not in {'revalidate', 'reparse'}:
+                self.cancel()
+                return {'status': reply.status, 'reason': reply.reason_code,
+                        'review': None}
+            # Re-infer against the *current* registry. Nondeterministic, changed
+            # or stale original intent/proposal -> fail closed, no preview.
+            fresh = observe(self.models, workspace, pending['asr'],
+                            nlu_mode=pending['mode'])
+            new_decision = fresh.get('decision') or {}
+            if (new_decision.get('proposal_fingerprint') != pending['fingerprint']
+                    or fresh.get('request_id') != pending['request_id']):
+                raise ValueError('original_proposal_changed_on_revalidation')
+            original = fresh.get('action_proposal')
+            if not isinstance(original, dict):
+                raise ValueError('original_proposal_unavailable')
+            revised = complete_proposal(
+                workspace, original, pending['field'],
+                selected_entity_id=reply.selected_entity_id,
+                answer_text=reply.clarified_text)
+            executor = self.executor_factory(workspace)
+            review = executor.prepare(revised)
+            self.executor = executor
+            trace = _session_trace(fresh, mode=pending['mode'])
+            trace['resolver'].update({'status': 'complete',
+                                      'arguments': revised['arguments'],
+                                      'missing_fields': [],
+                                      'ambiguities': [],
+                                      'clarification_source': 'explicit_user_answer'})
+            # Original verifier evidence cannot validate this changed proposal.
+            trace['verifier'].update({'state': 'not_scored_after_clarification',
+                                      'q_sem': None, 'q_task': None,
+                                      'task_head_validated': False})
+            trace['policy'].update({'route': 'manual_review_required',
+                                    'reason_code': 'clarified_proposal_requires_confirmation'})
+            trace['execution'] = {'status': 'awaiting_manual_confirmation',
+                                  'preview_available': True}
+            self.pending_question = None
+            self.last_trace = trace
+            return {'status': 'review_ready', 'observation': fresh,
+                    'clarified_proposal': revised, 'review': review.preview(),
+                    'trace': trace}
+        except (ValueError, OSError) as exc:
+            self.cancel()
+            return {'status': 'blocked', 'reason': str(exc),
+                    'review': None}
 
     def execute(self, token, phrase):
         if not self.executor:
