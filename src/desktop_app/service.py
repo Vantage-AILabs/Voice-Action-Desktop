@@ -13,6 +13,8 @@ from v33_integration.pipeline import ResearchPipelineV33
 from .workspace import Workspace, SafetyError
 from .executor import ConfirmedExecutor
 from .clarification import complete_proposal
+from .verifier_evidence import inspect_workspace_proposal
+from .verifier_diagnostics import explain_verifier
 
 
 def observe(models, workspace, asr, *, nlu_mode='primary_fallback'):
@@ -102,9 +104,14 @@ class DesktopService:
         mode = self.config.get('nlu_mode', 'primary_fallback')
         result = observe(self.models, workspace, asr, nlu_mode=mode)
         proposal = result.get('action_proposal')
+        snapshot = inspect_workspace_proposal(workspace, proposal)
+        verification = explain_verifier(result, snapshot)
         trace = _session_trace(result, mode=mode)
+        trace['read_only_os_snapshot'] = snapshot
+        trace['verification_diagnostics'] = verification
         self.last_trace = trace
-        response = {'observation': result, 'review': None, 'trace': trace}
+        response = {'observation': result, 'review': None, 'trace': trace,
+                    'read_only_os_snapshot': snapshot, 'verification': verification}
         # Comparison mode never produces an executable proposal, including when
         # a backend returns an apparently complete high-scoring candidate.
         if mode == 'compare_no_execute':
@@ -149,6 +156,14 @@ class DesktopService:
             # Never run a preflight on an unresolved proposal.
             response['clarification'] = decision.reason_code
             trace['execution'] = {'status': 'blocked_unresolved'}
+            return response
+        # A failed local read-only snapshot cannot advance to a review; a
+        # successful snapshot does NOT authorize execution and must be repeated
+        # under the executor's native checks and exact typed confirmation.
+        if snapshot['status'] != 'snapshot_passed':
+            response['clarification'] = snapshot['reason_code']
+            trace['execution'] = {'status': 'blocked_read_only_preflight',
+                                  'reason_code': snapshot['reason_code']}
             return response
         # No research route or numeric threshold grants authority. A separate
         # deterministic OS preflight plus exact user confirmation is mandatory.
@@ -264,6 +279,9 @@ class DesktopService:
                             {'number': i+1, 'entity_id': x.entity_id,
                              'name': x.name, 'detail': x.detail}
                             for i, x in enumerate(next_decision.candidates)]}
+            snapshot = inspect_workspace_proposal(workspace, revised)
+            if snapshot['status'] != 'snapshot_passed':
+                raise ValueError('read_only_preflight_' + snapshot['reason_code'])
             executor = self.executor_factory(workspace)
             review = executor.prepare(revised)
             self.executor = executor
@@ -279,13 +297,21 @@ class DesktopService:
                                       'task_head_validated': False})
             trace['policy'].update({'route': 'manual_review_required',
                                     'reason_code': 'clarified_proposal_requires_confirmation'})
+            diagnostic_observation = dict(fresh)
+            diagnostic_observation['action_proposal'] = revised
+            diagnostic_observation['verifier_result'] = None
+            diagnostic_observation['verifier_state'] = 'not_scored_after_clarification'
+            verification = explain_verifier(diagnostic_observation, snapshot)
+            trace['read_only_os_snapshot'] = snapshot
+            trace['verification_diagnostics'] = verification
             trace['execution'] = {'status': 'awaiting_manual_confirmation',
                                   'preview_available': True}
             self.pending_question = None
             self.last_trace = trace
             return {'status': 'review_ready', 'observation': fresh,
                     'clarified_proposal': revised, 'review': review.preview(),
-                    'trace': trace}
+                    'trace': trace, 'read_only_os_snapshot': snapshot,
+                    'verification': verification}
         except (ValueError, OSError) as exc:
             self.cancel()
             return {'status': 'blocked', 'reason': str(exc),
