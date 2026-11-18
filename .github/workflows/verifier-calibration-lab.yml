@@ -1,0 +1,51 @@
+name: V2 Verifier Calibration Lab (no execution)
+
+on:
+  push:
+    branches:
+      - feature/verifier-calibration-lab
+    paths:
+      - "scripts/calibration_lab.py"
+      - "configs/calibration_lab/**"
+      - "tests/calibration_lab/**"
+      - ".github/workflows/verifier-calibration-lab.yml"
+      - "src/resolver/**"
+      - "src/nlu/**"
+      - "src/integration/**"
+      - "src/policy/**"
+      - "src/verifier/task_labels.py"
+      - "schemas/**"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  dry-run-only:
+    name: Fixture replay; no real OS action or model weights
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Install test dependencies (no torch/model weights)
+        run: python -m pip install pytest numpy jsonschema rapidfuzz
+      - name: Verify eight-intent replay and calibration safety gates
+        run: python -m pytest -q tests/calibration_lab/test_calibration_lab.py
+      - name: Run automated five-pass fixture batch (no confirmation/execution)
+        run: python -m scripts.calibration_lab replay --repeat 5 --out artifacts/local/calibration_lab/ci-fixture
+      - name: Upload research-only JSON CSV Markdown evidence
+        uses: actions/upload-artifact@v4
+        with:
+          name: calibration-lab-${{ matrix.os }}
+          path: artifacts/local/calibration_lab/ci-fixture/
+          if-no-files-found: error
+          retention-days: 14
