@@ -75,7 +75,7 @@ def proxy_label_records(cases: list[dict], observations: list[dict], *, backend:
 def write_proxy_queue(cases_path: Path, observations_path: Path,
                       target: Path, *, backend: str):
     cases = load_jsonl(cases_path)
-    if any(c.get("provenance") != "synthetic_text_stress_v1" for c in cases):
+    if any(c.get("provenance") != "synthetic_text_stress_v2" for c in cases):
         raise ValueError("Only fresh generated synthetic text suites accepted")
     observed = load_jsonl(observations_path)
     rows = proxy_label_records(cases, observed, backend=backend)
