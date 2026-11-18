@@ -39,11 +39,13 @@
 **G2 evidence:** New `src/desktop_app/clarification.py` and bound `DesktopService.answer_clarification`; targeted questions, numbered candidate choices, exact alias answer resolution, 60-second expiry, two invalid-attempt cap, at most two distinct missing fields, explicit cancellation, fresh re-inference/workspace check and independent ConfirmedExecutor preflight. Manual answers never inherit old verifier scores and never auto-execute. Windows CI [44371411931](https://github.com/amirbeigi-dev/Whisper-Powered-Voice-to-Action-Desktop-Assistant/actions/runs/44371411931) succeeded with 102 passed / 1 GUI test skipped; model weights and manual live microphone/GUI trials remain pending in G4/G7.
 
 ### G3 — Verifier integration, real evidence and safe decision contracts
-- [ ] Expose `q_sem`, `q_task`, `task_head_validated`, missing feature flags, feature schema, calibration lineage, and explicit reasons when values are null.
-- [ ] Separate neural research score from deterministic Windows authority; make real workspace evidence available through read-only, trusted preflight.
-- [ ] No synthetic-only task score or arbitrary threshold can authorize OS execution.
-- [ ] Validate policy on independently generated upstream predictions before considering any reduction in confirmations. Until proven safe, file mutations require exact preview and explicit confirmation; `NO_ACTION`/`OOS` never execute.
+- [x] Expose `q_sem`, `q_task`, `task_head_validated`, missing feature flags/names, feature schema, calibration lineage, and explicit reasons when values are null.
+- [x] Separate neural research scores from deterministic Windows authority; inspect real local workspace through read-only **non-authorizing** snapshots, with trusted native OS rechecks remaining inside ConfirmedExecutor.
+- [x] No synthetic-only task score, a positive read-only snapshot, or arbitrary threshold can authorize OS execution.
+- [x] Keep policy promotion **disabled**: V3.2's existing 0/144 synthetic audit does not validate a live auto-accept policy. Require independent upstream-prediction evaluation under G5/G6 **before any future reduction of confirmations**. All actionable commands still require an exact preview and typed confirmation; `NO_ACTION`/`OOS` never execute.
 - **Gate:** verifier works observably and fails closed, and every accept/review/clarify/reject reason is testable.
+
+**G3 evidence:** Added `src/desktop_app/verifier_evidence.py` (read-only actual local approved-root checks) and `verifier_diagnostics.py` (explicit synthetic calibration lineage, missing features, explainable null scores); response/GUI show both, and `DesktopService` blocks invalid snapshots before any review. Clarified proposals receive fresh checks and never inherit an earlier neural score. Windows CI [44374517950](https://github.com/amirbeigi-dev/Whisper-Powered-Voice-to-Action-Desktop-Assistant/actions/runs/44374517950) succeeded: 113 passed, 1 Tk GUI skipped, Windows package built. [Detailed acceptance status](V2_VERIFIER_G3_STATUS.md). **No independent live-calibration study, real-GPU acceptance, automatic approval or training is claimed.**
 
 ### G4 — Functional product acceptance on Windows
 - [ ] Tests for `OPEN_APP`, `FIND_FILE`, `CREATE_FOLDER`, `COPY_FILE`, `MOVE_FILE`, `RENAME_FILE`, `NO_ACTION`, `OOS`.
@@ -92,10 +94,10 @@
 | G0 — V2 isolation/tracker | COMPLETE | V2 branch created from source SHA; this file committed |
 | G1 — Trace + NLU modes | COMPLETE (unit/CI) | Windows CI [run 44368768030](https://github.com/amirbeigi-dev/Whisper-Powered-Voice-to-Action-Desktop-Assistant/actions/runs/44368768030), 92 passed / 2 skipped; GUI/Tk live smoke and full weights still pending under G4/G7 |
 | G2 — Grounding + clarification | COMPLETE (unit/CI) | [Windows CI 44371411931](https://github.com/amirbeigi-dev/Whisper-Powered-Voice-to-Action-Desktop-Assistant/actions/runs/44371411931), 102 passed / 1 skipped, 2-field dialogue regression |
-| G3 — Verifier + safe policy | NOT STARTED | — |
+| G3 — Verifier + safe policy | COMPLETE (diagnostics + fail-closed CI) | [Windows CI 44374517950](https://github.com/amirbeigi-dev/Whisper-Powered-Voice-to-Action-Desktop-Assistant/actions/runs/44374517950), 113 passed / 1 GUI skipped; **live trained Q_task/auto-accept NOT validated**, deferred G6 |
 | G4 — Windows end-to-end product tests | NOT STARTED | — |
 | G5 — Dataset/run audit + baseline | NOT STARTED | — |
 | G6 — Retraining + novelty experiments | NOT STARTED | — |
 | G7 — Final GUI + packaging/report | NOT STARTED | — |
 
-**Completed: 3/8.** V1 feature branch, integration branches, `main`, original models and Drive data are unchanged.
+**Completed: 4/8.** V1 feature branch, integration branches, `main`, original models and Drive data are unchanged.
