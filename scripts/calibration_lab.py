@@ -208,6 +208,7 @@ def replay(args):
                 if isinstance(expected_ids, dict):
                     needs_question = (
                         case.get("expect_clarification", False)
+                        and policy.reason_code != "destination_required"
                         and case["intent"] not in {"NO_ACTION", "OOS", "FIND_FILE"})
                     incorrect_complete = (predicted_complete
                         and normalized["intent"] in {"OPEN_APP", "COPY_FILE",
