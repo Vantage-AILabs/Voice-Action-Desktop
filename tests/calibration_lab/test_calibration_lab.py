@@ -128,3 +128,36 @@ def test_insufficient_real_labeled_scores_block_calibration(tmp_path):
     assert audit["calibration"]["q_task"]["status"] == "blocked_insufficient_support"
     assert audit["deployment_validated"] is False
     assert audit["checkpoint_updated"] is False
+
+
+def test_optional_real_nlu_batch_path_with_stubbed_model(tmp_path, monkeypatch):
+    # CI does not download weights; the CLI uses this same interface for
+    # explicitly configured local Qwen/T36 releases on the user's Windows PC.
+    from scripts.calibration_lab import infer
+    import src.nlu.model_backends as backends
+
+    cases = load_jsonl(CASES)
+    lookup = {row["text"]: row for row in cases}
+
+    class FakeDistilBERT:
+        def __init__(self, path, device="cpu"):
+            assert device == "cpu"
+
+        def predict(self, text):
+            case = lookup[text]
+            return {"intent": case["intent"], "slots": case["slots"]}
+
+    monkeypatch.setattr(backends, "DistilBERTT36Backend", FakeDistilBERT)
+    release = tmp_path / "portable"
+    release.mkdir()
+    report = infer(SimpleNamespace(
+        backend="distilbert", model_dir=release, base_model_dir=None,
+        device="cpu", cases=CASES, registry=REGISTRY, repeat=1,
+        include_text=False, out=tmp_path / "from-local-nlu"))
+    assert report["observations"] == len(cases)
+    assert (tmp_path / "from-local-nlu" / "local_nlu_predictions.jsonl").exists()
+    manifest = json.loads((tmp_path / "from-local-nlu" / "manifest.json").read_text())
+    assert manifest["nlu_inference_executed"] is True
+    assert manifest["model_scoring_executed"] is False
+    assert manifest["asr_inference_executed"] is False
+    assert manifest["execution_authorized"] is False
