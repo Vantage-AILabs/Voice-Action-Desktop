@@ -208,7 +208,11 @@ class App:
                               for x in candidates)
             self.dialogue_question.set(
                 str(dialogue.get('question') or 'Please clarify the command.')+
+                ' (Answer within 3 minutes.)'+
                 (' Options: '+names if names else ''))
+            # A second clarification is a NEW question: do not leave the
+            # previous "option one" answer in the input box.
+            self.answer.set('')
             self.answer_button.state(['!disabled'])
         else:
             self.dialogue_question.set('')
