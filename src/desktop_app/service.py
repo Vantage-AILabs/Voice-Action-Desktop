@@ -13,6 +13,7 @@ from v33_integration.pipeline import ResearchPipelineV33
 from .workspace import Workspace, SafetyError
 from .executor import ConfirmedExecutor
 from .clarification import complete_proposal
+from .contextual_candidates import contextual_candidates
 from .verifier_evidence import inspect_workspace_proposal
 from .verifier_diagnostics import explain_verifier
 
@@ -28,6 +29,28 @@ def observe(models, workspace, asr, *, nlu_mode='primary_fallback'):
         raise SafetyError('Load the V3.3 verifier release before interpreting commands')
     scorer = models.scorer(workspace.registry)
     return ResearchPipelineV33(DesktopDryRun(nlu, scorer), scorer).run_asr(asr)
+
+
+def _with_contextual_suggestions(decision: DialogueDecision, workspace, observed):
+    """Offer approximate file/folder names ONLY as bound user choices.
+
+    Missing transcript slots and ordinary ambiguous-exact paths retain their
+    previous behavior. No ranked candidate is inserted into the proposal.
+    """
+    if (decision.route != 'clarify'
+            or decision.reason_code != 'required_field_unresolved'):
+        return decision
+    candidates = contextual_candidates(workspace, observed, decision.clarification_field)
+    if not candidates:
+        return decision
+    question = (decision.question or 'Which item did you mean?') + (
+        ' Possible names in approved folders (approximate spelling only).'
+        ' Say the option number; nothing will execute automatically.')
+    return DialogueDecision(
+        decision.request_id, decision.proposal_fingerprint,
+        decision.workspace_version, 'choose',
+        'contextual_approximate_candidates_require_selection', question,
+        decision.clarification_field, candidates)
 
 
 def _session_trace(observed, *, mode):
@@ -126,6 +149,7 @@ class DesktopService:
             registry = {'workspace_version': workspace.registry.workspace_version,
                         'entities': workspace.registry.records}
             decision = assess_dialogue(result, registry=registry)
+            decision = _with_contextual_suggestions(decision, workspace, result)
             if destination_needed and not incomplete:
                 fingerprint = (result.get('decision') or {}).get('proposal_fingerprint')
                 decision = DialogueDecision(
@@ -230,13 +254,26 @@ class DesktopService:
                 'field': pending['field'],
                 'selected_entity_id': reply.selected_entity_id,
                 'answer_text': reply.clarified_text,
+                # Candidate IDs are bound to the *original* pending dialogue;
+                # revalidate them independently against fresh contextual rank.
+                'suggested_ids': tuple(
+                    c.entity_id for c in pending['decision'].candidates)
+                    if pending['decision'].reason_code ==
+                       'contextual_approximate_candidates_require_selection' else (),
             }]
             revised = original
             for item in answers:
+                originally_offered = set(item.get('suggested_ids', ()))
+                fresh_candidates = contextual_candidates(
+                    workspace, fresh, item['field']) if originally_offered else ()
+                bound_suggestions = tuple(
+                    c.entity_id for c in fresh_candidates
+                    if c.entity_id in originally_offered)
                 revised = complete_proposal(
                     workspace, revised, item['field'],
                     selected_entity_id=item['selected_entity_id'],
-                    answer_text=item['answer_text'], allow_partial=True)
+                    answer_text=item['answer_text'],
+                    suggested_entity_ids=bound_suggestions, allow_partial=True)
             if revised['resolution_status'] in {'ambiguous', 'missing_fields'}:
                 if len(answers) >= 2:
                     raise ValueError('clarification_turn_limit_restate_complete_command')
@@ -249,6 +286,10 @@ class DesktopService:
                 reg = {'workspace_version': workspace.registry.workspace_version,
                        'entities': workspace.registry.records}
                 next_decision = assess_dialogue(revised_observation, registry=reg)
+                # The next unresolved field may also have a trusted, ranked
+                # candidate list. Use the revised proposal's bound fingerprint.
+                next_decision = _with_contextual_suggestions(
+                    next_decision, workspace, revised_observation)
                 if next_decision.route not in {'choose', 'clarify'}:
                     raise ValueError('next_field_cannot_be_clarified')
                 next_reply = self.dialogue.begin(next_decision)
