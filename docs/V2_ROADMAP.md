@@ -21,20 +21,22 @@
 - **Evidence:** V2 branch and this tracked roadmap; no V1 changes.
 
 ### G1 — Inspectable daily runtime + independently selectable NLU
-- [x] Add a stable per-request trace of ASR producer/text, active NLU backend, intent, slot values/offsets, resolver candidates, verifier status/score availability, policy reason, action review, and result; redact private content.
+- [x] Add a session-only per-request trace of ASR producer/text, NLU backend, slots/offsets, resolver, verifier, policy and execution; no disk persistence or raw exception messages (local UI still displays user-recognized text and approved paths).
 - [x] Provide `qwen_only`, `distilbert_only`, `primary_fallback`, and `compare_no_execute` modes without conflating incomparable probabilities.
 - [x] Surface load/fallback reason, latency, and errors for each backend.
 - [x] Unit tests for each mode; compare mode must not trigger OS actions.
 - **Gate:** independent Qwen/T36 paths are reproducibly testable; errors cannot be silently masked.
 
-**G1 evidence:** Commit `f98ab110db4842dc6db0401a4c8c3523fd8e89a6` (feature implementation from earlier commits); Windows CI [44368768030](https://github.com/amirbeigi-dev/Whisper-Powered-Voice-to-Action-Desktop-Assistant/actions/runs/44368768030) succeeded; 92 passed, 2 GUI tests skipped due to missing Tcl/Tk on hosted runner. No real GPU inference or manual GUI acceptance is claimed.\n\n### G2 — Robust argument grounding + complete clarification
-- [ ] Per-intent required fields and resolution states: `APP`, `SOURCE`, `DESTINATION`, `NEW_NAME`, `QUERY`; retain exact observed text and provenance.
-- [ ] Integrate `DialogueManager` into `DesktopService`, not only standalone fixtures.
-- [ ] Missing/ambiguous approved file or app -> targeted question or bounded candidates -> response -> full re-resolution and validation.
-- [ ] Enforce request/workspace binding, timeout, two-turn limit and cancellation; no "best guess" mutation target.
+**G1 evidence:** Commit `f98ab110db4842dc6db0401a4c8c3523fd8e89a6` (feature implementation from earlier commits); Windows CI [44368768030](https://github.com/amirbeigi-dev/Whisper-Powered-Voice-to-Action-Desktop-Assistant/actions/runs/44368768030) succeeded; 92 passed, 2 GUI tests skipped due to missing Tcl/Tk on hosted runner. No real GPU inference or manual GUI acceptance is claimed.
+
+### G2 — Robust argument grounding + complete clarification
+- [x] Per-intent required fields and resolution states: `APP`, `SOURCE`, `DESTINATION`, `NEW_NAME`, `QUERY`; retain exact observed text and provenance.
+- [x] Integrate `DialogueManager` into `DesktopService`, not only standalone fixtures.
+- [x] Missing/ambiguous approved file or app -> targeted question or bounded candidates -> response -> full re-resolution and validation.
+- [x] Enforce request/workspace binding, timeout, two-turn limit and cancellation; no "best guess" mutation target.
 - **Gate:** incomplete commands can be completed safely without starting a fresh unrelated request.
 
-### G3 — Verifier integration, real evidence and safe decision contracts
+**G2 evidence:** New `src/desktop_app/clarification.py` and bound `DesktopService.answer_clarification`; targeted questions, numbered candidate choices, exact alias answer resolution, 60-second expiry, two invalid-attempt cap, at most two distinct missing fields, explicit cancellation, fresh re-inference/workspace check and independent ConfirmedExecutor preflight. Manual answers never inherit old verifier scores and never auto-execute. Windows CI [44371411931](https://github.com/amirbeigi-dev/Whisper-Powered-Voice-to-Action-Desktop-Assistant/actions/runs/44371411931) succeeded with 102 passed / 1 GUI test skipped; model weights and manual live microphone/GUI trials remain pending in G4/G7.\n\n### G3 — Verifier integration, real evidence and safe decision contracts
 - [ ] Expose `q_sem`, `q_task`, `task_head_validated`, missing feature flags, feature schema, calibration lineage, and explicit reasons when values are null.
 - [ ] Separate neural research score from deterministic Windows authority; make real workspace evidence available through read-only, trusted preflight.
 - [ ] No synthetic-only task score or arbitrary threshold can authorize OS execution.
@@ -87,11 +89,11 @@
 |---|---|---|
 | G0 — V2 isolation/tracker | COMPLETE | V2 branch created from source SHA; this file committed |
 | G1 — Trace + NLU modes | COMPLETE (unit/CI) | Windows CI [run 44368768030](https://github.com/amirbeigi-dev/Whisper-Powered-Voice-to-Action-Desktop-Assistant/actions/runs/44368768030), 92 passed / 2 skipped; GUI/Tk live smoke and full weights still pending under G4/G7 |
-| G2 — Grounding + clarification | NOT STARTED | — |
+| G2 — Grounding + clarification | COMPLETE (unit/CI) | [Windows CI 44371411931](https://github.com/amirbeigi-dev/Whisper-Powered-Voice-to-Action-Desktop-Assistant/actions/runs/44371411931), 102 passed / 1 skipped, 2-field dialogue regression |
 | G3 — Verifier + safe policy | NOT STARTED | — |
 | G4 — Windows end-to-end product tests | NOT STARTED | — |
 | G5 — Dataset/run audit + baseline | NOT STARTED | — |
 | G6 — Retraining + novelty experiments | NOT STARTED | — |
 | G7 — Final GUI + packaging/report | NOT STARTED | — |
 
-**Completed: 2/8.** V1 feature branch, integration branches, `main`, original models and Drive data are unchanged.
+**Completed: 3/8.** V1 feature branch, integration branches, `main`, original models and Drive data are unchanged.
