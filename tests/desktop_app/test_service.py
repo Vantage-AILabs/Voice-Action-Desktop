@@ -66,3 +66,39 @@ def test_verifier_missing_fails_closed(tmp_path):
     models=Models()
     del models.loaded['verifier']
     with pytest.raises(SafetyError): DesktopService(models,c).prepare(text='copy a.txt to dest')
+
+
+def test_v2_compare_mode_is_in_memory_and_cannot_prepare_or_execute(tmp_path):
+    root, c = config(tmp_path)
+    c['nlu_mode'] = 'compare_no_execute'
+    models = Models()
+    models.loaded['distilbert'] = Parser('COPY_FILE')
+    # A side-by-side diagnostic should not require Verifier model weights.
+    del models.loaded['verifier']
+    service = DesktopService(models, c)
+    out = service.prepare(text='copy a.txt to dest')
+    assert out['review'] is None
+    assert service.executor is None
+    assert out['observation']['execution_authorized'] is False
+    assert out['observation']['nlu_result']['next_step'] == 'comparison_only_no_execution'
+    assert len(out['observation']['nlu_result']['comparison']) == 2
+    assert out['trace']['storage'] == 'session_memory_only'
+    assert out['trace']['nlu']['mode'] == 'compare_no_execute'
+    assert out['trace']['nlu']['selected_backend'] is None
+    assert service.execute('forged', 'CONFIRM forged')['status'] == 'blocked'
+    assert not (root/'dest'/'a.txt').exists()
+
+
+def test_v2_service_honors_distilbert_only_and_shows_trace(tmp_path):
+    root, c = config(tmp_path)
+    c['nlu_mode'] = 'distilbert_only'
+    models = Models()
+    models.loaded['distilbert'] = Parser('NO_ACTION')
+    service = DesktopService(models, c)
+    out = service.prepare(text='do nothing')
+    assert out['review'] is None
+    assert out['trace']['nlu']['selected_backend'] == 'distilbert_t36'
+    assert out['trace']['nlu']['mode'] == 'distilbert_only'
+    assert out['trace']['nlu']['attempts'][0]['status'] == 'ok'
+    assert out['trace']['policy']['execution_authorized'] is False
+    assert not (root/'dest'/'a.txt').exists()
