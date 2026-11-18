@@ -17,7 +17,8 @@ _FIELD_TYPES = {'app_id': 'app', 'source_id': 'file', 'destination_id': 'folder'
 
 def complete_proposal(workspace, original: dict, field: str, *,
                       selected_entity_id: str | None = None,
-                      answer_text: str | None = None) -> dict:
+                      answer_text: str | None = None,
+                      allow_partial: bool = False) -> dict:
     """Create a *new* proposal for a separate exact, manually confirmed preflight.
 
     The returned proposal has never been endorsed by the Verifier: do not
@@ -71,8 +72,12 @@ def complete_proposal(workspace, original: dict, field: str, *,
     revised['missing_fields'] = [x for x in missing if x != field]
     revised['ambiguities'] = [x for x in ambiguities if x.get('field') != field]
     if revised['missing_fields'] or revised['ambiguities']:
-        raise ValueError('more_clarification_required_repeat_complete_command')
-    revised['resolution_status'] = 'complete'
+        if not allow_partial:
+            raise ValueError('more_clarification_required_repeat_complete_command')
+        revised['resolution_status'] = (
+            'ambiguous' if revised['ambiguities'] else 'missing_fields')
+    else:
+        revised['resolution_status'] = 'complete'
     if not _SCHEMA.is_valid(revised):
         raise ValueError('revised_proposal_invalid')
     return revised
