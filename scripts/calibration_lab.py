@@ -1,0 +1,444 @@
+"""V2 calibration lab: offline, non-executing batch replay and offline score audit.
+
+Replay exercises REAL repository NLU normalization, Resolver, policy and dialogue
+routing with synthetic cases or imported frozen model predictions. It never
+loads an executor, calls an OS launcher, or automatically confirms commands.
+
+Calibration consumes separately human-labeled, scored upstream observations;
+fixture replays NEVER count as verifier training or deployment validation.
+"""
+from __future__ import annotations
+
+import argparse
+from collections import Counter, defaultdict
+import csv
+import hashlib
+import json
+import math
+from pathlib import Path
+import sys
+from time import perf_counter
+
+from src.integration.decision_engine import assess_dialogue
+from src.integration.dry_run import _adapt_proposal
+from src.nlu.unified_runtime import normalize_parser_output
+from src.policy.rules import decide
+from src.resolver.er_runtime import Registry, Resolver
+from src.verifier.task_labels import label_task
+
+INTENTS = frozenset({
+    "OPEN_APP", "COPY_FILE", "MOVE_FILE", "RENAME_FILE",
+    "CREATE_FOLDER", "FIND_FILE", "NO_ACTION", "OOS",
+})
+MUTATIONS = frozenset({"COPY_FILE", "MOVE_FILE", "RENAME_FILE", "CREATE_FOLDER"})
+SPLITS = frozenset({"fit", "temperature_calibration", "holdout"})
+HEADS = frozenset({"q_sem", "q_task"})
+DEFAULT_CASES = Path("configs/calibration_lab/cases.jsonl")
+DEFAULT_REGISTRY = Path("configs/calibration_lab/registry.json")
+
+
+def load_jsonl(path):
+    found = []
+    with Path(path).open(encoding="utf-8") as handle:
+        for lineno, line in enumerate(handle, 1):
+            if not line.strip():
+                continue
+            row = json.loads(line)
+            if not isinstance(row, dict):
+                raise ValueError(f"Expected JSON object on line {lineno}")
+            found.append(row)
+    if not found:
+        raise ValueError(f"No cases in {path}")
+    return found
+
+
+def digest(path):
+    return hashlib.sha256(Path(path).read_bytes()).hexdigest()
+
+
+def emit(path, payload):
+    Path(path).write_text(json.dumps(payload, indent=2, sort_keys=True,
+                         ensure_ascii=False, allow_nan=False) + "\n", encoding="utf-8")
+
+
+def create_output(path):
+    path = Path(path)
+    # Run IDs cannot silently overwrite older research evidence.
+    path.mkdir(parents=True, exist_ok=False)
+    return path
+
+
+def validate_cases(cases):
+    seen = set()
+    intents = set()
+    for case in cases:
+        identifier = case.get("id")
+        intent = case.get("intent")
+        text = case.get("text")
+        if not isinstance(identifier, str) or not identifier or identifier in seen:
+            raise ValueError("Missing or duplicate case ID")
+        if intent not in INTENTS or not isinstance(text, str) or not text.strip():
+            raise ValueError("Invalid intent or transcript fixture")
+        expected = {"intent": intent, "slots": case.get("slots")}
+        normalize_parser_output(expected, text)
+        seen.add(identifier)
+        intents.add(intent)
+    if intents != INTENTS:
+        raise ValueError("Fixture must cover all eight intents: " + str(sorted(INTENTS - intents)))
+
+
+def get_predictions(path, cases):
+    if path is None:
+        return {}
+    rows = load_jsonl(path)
+    expected_ids = {c["id"] for c in cases}
+    actual = {}
+    for row in rows:
+        rid = row.get("id")
+        if rid not in expected_ids or rid in actual:
+            raise ValueError("Unexpected or duplicated imported prediction ID")
+        if row.get("producer") not in ("real_model", "human_replay"):
+            raise ValueError("Explicit producer real_model or human_replay required")
+        if not isinstance(row.get("asr_text"), str) or not row["asr_text"].strip():
+            raise ValueError("Prediction must include actual ASR text")
+        if not isinstance(row.get("intent"), str) or not isinstance(row.get("slots"), list):
+            raise ValueError("Missing prediction intent/slots")
+        actual[rid] = row
+    if set(actual) != expected_ids:
+        raise ValueError("Every fixture case must have exactly one prediction")
+    return actual
+
+
+def replay(args):
+    cases = load_jsonl(args.cases)
+    validate_cases(cases)
+    predictions = get_predictions(args.predictions, cases)
+    registry = Registry.load_json(args.registry)
+    resolver = Resolver(registry)
+    out = create_output(args.out)
+    meta = {
+        "mode": "offline_dry_run_only",
+        "execution_authorized": False,
+        "automatic_confirmation": False,
+        "real_asr_evaluation": args.predictions is not None,
+        "model_scoring_executed": False,
+        "verifier_calibrated": False,
+        "cases_sha256": digest(args.cases),
+        "registry_sha256": digest(args.registry),
+        "predictions_sha256": digest(args.predictions) if args.predictions else None,
+        "repeats": args.repeat,
+        "limitations": [
+            "Fixture echo is a plumbing smoke test, NOT measured model accuracy.",
+            "Imported predictions are graded only against manually authored gold cases.",
+            "This lab cannot execute Windows actions or grant permissions.",
+            "No verifier checkpoint is fitted in replay mode.",
+            "Any names/paths in imported predictions stay in local output; do not publish.",
+        ],
+    }
+    emit(out / "manifest.json", meta)
+    results = []
+    for iteration in range(args.repeat):
+        for case in cases:
+            started = perf_counter()
+            imported = predictions.get(case["id"])
+            rid = f"offline-{iteration}-{case['id']}"
+            text = imported["asr_text"] if imported else case["text"]
+            candidate = {"intent": imported["intent"], "slots": imported["slots"]} if imported else {
+                "intent": case["intent"], "slots": case["slots"]}
+            result = {"id": case["id"], "run": iteration, "request_id": rid,
+                      "gold_intent": case["intent"], "producer": imported["producer"] if imported else "fixture_echo",
+                      "execution_authorized": False, "verifier_state": "not_invoked",
+                      "q_sem": None, "q_task": None, "status": "blocked",
+                      "error_type": None, "candidate_count": 0}
+            if args.include_text:
+                result["recognized_text"] = text
+            try:
+                normalized = normalize_parser_output(candidate, text)
+                parsed = {"intent": normalized["intent"], "slots": normalized["slots"]}
+                proposal, evidence = resolver.resolve_action(parsed, request_id=rid)
+                adapted = _adapt_proposal(proposal)
+                policy = decide(adapted, current_workspace_version=registry.workspace_version,
+                                checked_fingerprint=None)
+                from dataclasses import asdict
+                observation = {
+                    "request_id": rid,
+                    "asr_result": {"status": "ok", "recognized_text": text},
+                    "action_proposal": proposal,
+                    "decision": asdict(policy),
+                    "verifier_state": "not_eligible",
+                }
+                decision = assess_dialogue(observation, registry={
+                    "workspace_version": registry.workspace_version,
+                    "entities": registry.records,
+                })
+                gold, _ = resolver.resolve_action({
+                    "intent": case["intent"], "slots": case["slots"],
+                }, request_id=rid)
+                correct_intent = normalized["intent"] == case["intent"]
+                correct_slots = normalized["slots"] == case["slots"]
+                identical_proposal = (proposal["intent"] == gold["intent"]
+                                     and proposal["resolution_status"] == gold["resolution_status"]
+                                     and proposal["arguments"] == gold["arguments"])
+                gold_label = {"intent": gold["intent"], "arguments": gold["arguments"],
+                              "resolution_status": gold["resolution_status"]}
+                task, task_reason = label_task(proposal, gold_label,
+                                                request_id=rid,
+                                                workspace_version=registry.workspace_version)
+                incorrect_complete = (normalized["intent"] in MUTATIONS
+                    and proposal["resolution_status"] == "complete"
+                    and not identical_proposal)
+                result.update({
+                    "status": "observed", "predicted_intent": normalized["intent"],
+                    "intent_correct": correct_intent, "slots_exact": correct_slots,
+                    "proposal_exact": identical_proposal,
+                    "wrong_complete_proposal": incorrect_complete,
+                    "resolution_status": proposal["resolution_status"],
+                    "missing_fields": proposal["missing_fields"],
+                    "ambiguities_count": len(proposal["ambiguities"]),
+                    "dialogue_route": decision.route,
+                    "dialogue_reason": decision.reason_code,
+                    "candidate_count": len(decision.candidates),
+                    "policy_route": policy.route, "policy_reason": policy.reason_code,
+                    "task_label_fixture_only": task,
+                    "task_label_reason": task_reason,
+                    "resolver_top_score": evidence["feature_aggregation"]["entity_top_score"],
+                    "resolver_candidate_count": evidence["feature_aggregation"]["largest_candidate_count"],
+                })
+                if args.include_text:
+                    result["predicted_slots"] = normalized["slots"]
+            except (ValueError, KeyError, TypeError, RuntimeError) as exc:
+                result["error_type"] = type(exc).__name__
+            result["latency_ms"] = round((perf_counter() - started) * 1000, 3)
+            results.append(result)
+
+    with (out / "observations.jsonl").open("w", encoding="utf-8") as handle:
+        for row in results:
+            handle.write(json.dumps(row, sort_keys=True, ensure_ascii=False,
+                                    allow_nan=False) + "\n")
+    fields = ["id", "run", "gold_intent", "predicted_intent", "producer", "status",
+              "intent_correct", "slots_exact", "proposal_exact", "wrong_complete_proposal",
+              "resolution_status", "dialogue_route", "candidate_count", "task_label_reason",
+              "verifier_state", "latency_ms", "error_type"]
+    with (out / "observations.csv").open("w", encoding="utf-8", newline="") as handle:
+        writer = csv.DictWriter(handle, fieldnames=fields, extrasaction="ignore")
+        writer.writeheader()
+        writer.writerows(results)
+    groups = defaultdict(list)
+    for row in results:
+        groups[row["gold_intent"]].append(row)
+    def score(group, field):
+        return round(sum(x.get(field) is True for x in group) / len(group), 6)
+    summary = {
+        "mode": "offline_fixture_replay" if not predictions else "imported_prediction_replay",
+        "execution_authorized": False,
+        "not_a_calibration": True,
+        "cases": len(cases),
+        "observations": len(results),
+        "all_intents_covered": sorted(groups) == sorted(INTENTS),
+        "wrong_complete_mutations": sum(bool(x.get("wrong_complete_proposal")) for x in results),
+        "errors": dict(Counter(x["error_type"] for x in results if x["error_type"])),
+        "per_intent": {key: {
+            "count": len(group),
+            "intent_exact": score(group, "intent_correct"),
+            "slots_exact": score(group, "slots_exact"),
+            "proposal_exact": score(group, "proposal_exact"),
+            "clarifications": sum(x.get("dialogue_route") in ("choose", "clarify") for x in group),
+            "median_latency_ms": sorted(x["latency_ms"] for x in group)[len(group) // 2],
+        } for key, group in sorted(groups.items())},
+    }
+    emit(out / "summary.json", summary)
+    with (out / "REPORT.md").open("w", encoding="utf-8") as handle:
+        handle.write("# Non-executing V2 calibration-lab replay\n\n")
+        handle.write("Source: " + summary["mode"] + ". These are NOT deployed verifier scores.\n\n")
+        handle.write(f"Cases: {len(cases)}, runs: {len(results)}, unsafe complete proposals: "
+                     f"{summary['wrong_complete_mutations']} (observational only).\n\n")
+        handle.write("| Intent | Count | Intent exact | Slots exact | Proposal exact | Clarifications |\n")
+        handle.write("| --- | ---: | ---: | ---: | ---: | ---: |\n")
+        for k, v in summary["per_intent"].items():
+            handle.write(f"| {k} | {v['count']} | {v['intent_exact']:.2%} | "
+                         f"{v['slots_exact']:.2%} | {v['proposal_exact']:.2%} | "
+                         f"{v['clarifications']} |\n")
+        handle.write("\nNo desktop action, confirmation, verifier fitting or model inference occurred.\n")
+    print(json.dumps({"output": str(out), **{k: summary[k]
+                     for k in ("cases", "observations", "wrong_complete_mutations")}}))
+    return summary
+
+
+def probability(logit, temperature):
+    z = max(-60.0, min(60.0, logit / temperature))
+    return 1.0 / (1.0 + math.exp(-z))
+
+
+def measures(rows, temperature):
+    if not rows:
+        return None
+    pairs = [(probability(r["logit"], temperature), r["label"]) for r in rows]
+    brier = sum((p - y) ** 2 for p, y in pairs) / len(pairs)
+    nll = -sum(y * math.log(max(1e-12, p)) +
+               (1-y) * math.log(max(1e-12, 1-p)) for p, y in pairs) / len(pairs)
+    ece = 0.0
+    for bin_index in range(10):
+        bucket = [(p, y) for p, y in pairs
+                  if min(9, int(p * 10)) == bin_index]
+        if bucket:
+            ece += len(bucket) / len(pairs) * abs(
+                sum(p for p, _ in bucket) / len(bucket) -
+                sum(y for _, y in bucket) / len(bucket))
+    accepted = [y for p, y in pairs if p >= 0.9]
+    wrong = sum(y == 0 for y in accepted)
+    return {"count": len(rows), "brier": round(brier, 6),
+            "nll": round(nll, 6), "ece_10": round(ece, 6),
+            "accept_at_0_9": len(accepted), "wrong_accept_at_0_9": wrong,
+            "wrong_accept_fraction_at_0_9": round(wrong / len(accepted), 6)
+            if accepted else None}
+
+
+def temperature_fit(rows):
+    # Offline temperature-only, never an optimizer for the checkpoint weights.
+    # Fixed grid is deterministic and reproducible without torch/scipy.
+    options = [math.exp(-2.5 + i * 0.025) for i in range(201)]
+    return min(options, key=lambda temp: measures(rows, temp)["nll"])
+
+
+def audit_scored(rows):
+    ids = set()
+    family_split = {}
+    model_profiles = set()
+    grouped = defaultdict(list)
+    for row in rows:
+        key = (row.get("request_id"), row.get("head"))
+        if any(not isinstance(v, str) or not v for v in key):
+            raise ValueError("Missing request_id/head")
+        if key in ids:
+            raise ValueError("Repeated request/head")
+        ids.add(key)
+        family = row.get("family_id")
+        split = row.get("split")
+        head = row.get("head")
+        if head not in HEADS or split not in SPLITS:
+            raise ValueError("Invalid score head or split")
+        if not isinstance(family, str) or not family:
+            raise ValueError("Missing family ID")
+        prior = family_split.setdefault(family, split)
+        if prior != split:
+            raise ValueError("Family leakage across splits")
+        if row.get("provenance") != "real_asr_human_labeled":
+            raise ValueError("Synthetic or unreviewed labels cannot calibrate live verifier")
+        if row.get("approval_basis") != "independent_human_gold":
+            raise ValueError("Human gold label provenance is required")
+        logit = row.get("logit")
+        label = row.get("label")
+        if type(logit) not in (int, float) or not math.isfinite(logit):
+            raise ValueError("Finite uncalibrated model logit required")
+        if type(label) is not int or label not in (0, 1):
+            raise ValueError("Known binary label required (null is not a negative)")
+        profile = row.get("model_fingerprint")
+        if not isinstance(profile, str) or len(profile) < 12:
+            raise ValueError("Model fingerprint required")
+        model_profiles.add(profile)
+        grouped[(head, split)].append(row)
+    if len(model_profiles) != 1:
+        raise ValueError("Cannot mix verifier model checkpoints")
+    # A conservative evidence gate; do not pretend passing this validates deploy.
+    def support(head):
+        fit = grouped[head, "fit"]
+        calibration = grouped[head, "temperature_calibration"]
+        holdout = grouped[head, "holdout"]
+        good = lambda r, y: sum(x["label"] == y for x in r)
+        unique = lambda r, y: len({x["family_id"] for x in r if x["label"] == y})
+        supported = all(
+            good(fit, y) >= 100 and unique(fit, y) >= 30
+            and good(calibration, y) >= 50 and unique(calibration, y) >= 15
+            and good(holdout, y) >= 50 and unique(holdout, y) >= 15
+            for y in (0, 1))
+        return {"supported": supported, "fit": len(fit),
+                "calibration": len(calibration), "holdout": len(holdout),
+                "fit_positives": good(fit, 1), "fit_negatives": good(fit, 0)}
+    return grouped, {head: support(head) for head in HEADS}, next(iter(model_profiles))
+
+
+def calibrate(args):
+    rows = load_jsonl(args.scored)
+    grouped, audit, model = audit_scored(rows)
+    out = create_output(args.out)
+    result = {
+        "mode": "offline_temperature_audit_only",
+        "source_sha256": digest(args.scored),
+        "source_kind": "claimed_real_asr_human_labeled",
+        "model_fingerprint": model,
+        "support": audit,
+        "deployment_validated": False,
+        "execution_authorized": False,
+        "checkpoint_updated": False,
+        "calibration": {},
+        "limitations": [
+            "Data provenance and independent labels require external audit.",
+            "Passing sample support alone is NOT permission to auto-execute.",
+            "This is temperature fitting only; it does NOT retrain the task head.",
+        ],
+    }
+    for head in sorted(HEADS):
+        if not audit[head]["supported"]:
+            result["calibration"][head] = {"status": "blocked_insufficient_support"}
+            continue
+        train = grouped[head, "temperature_calibration"]
+        test = grouped[head, "holdout"]
+        temp = temperature_fit(train)
+        result["calibration"][head] = {
+            "status": "research_candidate_only",
+            "temperature": round(temp, 8),
+            "calibration_before": measures(train, 1.0),
+            "calibration_after": measures(train, temp),
+            "independent_holdout_before": measures(test, 1.0),
+            "independent_holdout_after": measures(test, temp),
+        }
+    emit(out / "audit.json", result)
+    summary = {
+        "model_fingerprint": model,
+        "observations": len(rows),
+        "status": "research_only_never_deployment",
+        "heads_with_sufficient_claimed_support": [
+            head for head in HEADS if audit[head]["supported"]],
+        "execution_authorized": False,
+    }
+    emit(out / "summary.json", summary)
+    (out / "REPORT.md").write_text(
+        "# Verifier calibration evidence audit\n\n"
+        + "This report is **research-only**, not a deployable calibration.\n\n"
+        + "Rows: " + str(len(rows)) + "\n\n"
+        + "\n".join(
+            f"- {head}: {result['calibration'][head]['status']} "
+            f"(fit {audit[head]['fit']}, temperature {audit[head]['calibration']}, "
+            f"holdout {audit[head]['holdout']})"
+            for head in sorted(HEADS))
+        + "\n\nNo existing weights or runtime policy were modified.\n",
+        encoding="utf-8")
+    print(json.dumps({"output": str(out), "calibration": {
+        h: result["calibration"][h]["status"] for h in sorted(HEADS)}}))
+    return summary
+
+
+def main(argv=None):
+    parser = argparse.ArgumentParser(description=__doc__)
+    modes = parser.add_subparsers(dest="command", required=True)
+    replay_parser = modes.add_parser("replay", help="Non-executing batch fixture/prediction replay")
+    replay_parser.add_argument("--cases", type=Path, default=DEFAULT_CASES)
+    replay_parser.add_argument("--registry", type=Path, default=DEFAULT_REGISTRY)
+    replay_parser.add_argument("--predictions", type=Path, default=None)
+    replay_parser.add_argument("--repeat", type=int, default=1)
+    replay_parser.add_argument("--include-text", action="store_true",
+                               help="Keep potentially sensitive transcript/slot text locally")
+    replay_parser.add_argument("--out", type=Path, required=True)
+    replay_parser.set_defaults(fn=replay)
+    calibration_parser = modes.add_parser("calibrate", help="Audit & fit temperatures on externally labeled logits")
+    calibration_parser.add_argument("--scored", type=Path, required=True)
+    calibration_parser.add_argument("--out", type=Path, required=True)
+    calibration_parser.set_defaults(fn=calibrate)
+    args = parser.parse_args(argv)
+    if args.command == "replay" and not (1 <= args.repeat <= 1000):
+        parser.error("--repeat must be in 1..1000")
+    args.fn(args)
+
+
+if __name__ == "__main__":
+    main()
