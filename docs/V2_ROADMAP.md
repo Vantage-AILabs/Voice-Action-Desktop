@@ -21,13 +21,13 @@
 - **Evidence:** V2 branch and this tracked roadmap; no V1 changes.
 
 ### G1 — Inspectable daily runtime + independently selectable NLU
-- [ ] Add a stable per-request trace of ASR producer/text, active NLU backend, intent, slot values/offsets, resolver candidates, verifier status/score availability, policy reason, action review, and result; redact private content.
-- [ ] Provide `qwen_only`, `distilbert_only`, `primary_fallback`, and `compare_no_execute` modes without conflating incomparable probabilities.
-- [ ] Surface load/fallback reason, latency, and errors for each backend.
-- [ ] Unit tests for each mode; compare mode must not trigger OS actions.
+- [x] Add a stable per-request trace of ASR producer/text, active NLU backend, intent, slot values/offsets, resolver candidates, verifier status/score availability, policy reason, action review, and result; redact private content.
+- [x] Provide `qwen_only`, `distilbert_only`, `primary_fallback`, and `compare_no_execute` modes without conflating incomparable probabilities.
+- [x] Surface load/fallback reason, latency, and errors for each backend.
+- [x] Unit tests for each mode; compare mode must not trigger OS actions.
 - **Gate:** independent Qwen/T36 paths are reproducibly testable; errors cannot be silently masked.
 
-### G2 — Robust argument grounding + complete clarification
+**G1 evidence:** Commit `f98ab110db4842dc6db0401a4c8c3523fd8e89a6` (feature implementation from earlier commits); Windows CI [44368768030](https://github.com/amirbeigi-dev/Whisper-Powered-Voice-to-Action-Desktop-Assistant/actions/runs/44368768030) succeeded; 92 passed, 2 GUI tests skipped due to missing Tcl/Tk on hosted runner. No real GPU inference or manual GUI acceptance is claimed.\n\n### G2 — Robust argument grounding + complete clarification
 - [ ] Per-intent required fields and resolution states: `APP`, `SOURCE`, `DESTINATION`, `NEW_NAME`, `QUERY`; retain exact observed text and provenance.
 - [ ] Integrate `DialogueManager` into `DesktopService`, not only standalone fixtures.
 - [ ] Missing/ambiguous approved file or app -> targeted question or bounded candidates -> response -> full re-resolution and validation.
@@ -86,7 +86,7 @@
 | Goal | State | Verified evidence |
 |---|---|---|
 | G0 — V2 isolation/tracker | COMPLETE | V2 branch created from source SHA; this file committed |
-| G1 — Trace + NLU modes | NOT STARTED | — |
+| G1 — Trace + NLU modes | COMPLETE (unit/CI) | Windows CI [run 44368768030](https://github.com/amirbeigi-dev/Whisper-Powered-Voice-to-Action-Desktop-Assistant/actions/runs/44368768030), 92 passed / 2 skipped; GUI/Tk live smoke and full weights still pending under G4/G7 |
 | G2 — Grounding + clarification | NOT STARTED | — |
 | G3 — Verifier + safe policy | NOT STARTED | — |
 | G4 — Windows end-to-end product tests | NOT STARTED | — |
@@ -94,4 +94,4 @@
 | G6 — Retraining + novelty experiments | NOT STARTED | — |
 | G7 — Final GUI + packaging/report | NOT STARTED | — |
 
-**Completed: 1/8.** V1 feature branch, integration branches, `main`, original models and Drive data are unchanged.
+**Completed: 2/8.** V1 feature branch, integration branches, `main`, original models and Drive data are unchanged.
