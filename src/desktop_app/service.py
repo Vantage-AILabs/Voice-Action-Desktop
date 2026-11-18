@@ -4,7 +4,8 @@ from dataclasses import asdict
 import uuid
 from src.integration.decision_engine import assess_dialogue, DialogueDecision
 from src.integration.dialogue_manager import DialogueManager
-from src.integration.dry_run import DesktopDryRun
+from src.integration.dry_run import DesktopDryRun, _adapt_proposal
+from src.policy.rules import decide
 from src.nlu.unified_runtime import UnifiedNLURuntime
 from src.resolver.er_runtime import Resolver
 from src.shared.contracts import ASRResult
@@ -132,6 +133,8 @@ class DesktopService:
                         'asr': asr, 'mode': mode,
                         'request_id': proposal['request_id'],
                         'fingerprint': decision.proposal_fingerprint,
+                        'original_fingerprint': decision.proposal_fingerprint,
+                        'answers': [],
                         'field': decision.clarification_field,
                         'decision': decision,
                     }
@@ -202,16 +205,65 @@ class DesktopService:
             fresh = observe(self.models, workspace, pending['asr'],
                             nlu_mode=pending['mode'])
             new_decision = fresh.get('decision') or {}
-            if (new_decision.get('proposal_fingerprint') != pending['fingerprint']
+            if (new_decision.get('proposal_fingerprint') != pending['original_fingerprint']
                     or fresh.get('request_id') != pending['request_id']):
                 raise ValueError('original_proposal_changed_on_revalidation')
             original = fresh.get('action_proposal')
             if not isinstance(original, dict):
                 raise ValueError('original_proposal_unavailable')
-            revised = complete_proposal(
-                workspace, original, pending['field'],
-                selected_entity_id=reply.selected_entity_id,
-                answer_text=reply.clarified_text)
+            answers = [*pending['answers'], {
+                'field': pending['field'],
+                'selected_entity_id': reply.selected_entity_id,
+                'answer_text': reply.clarified_text,
+            }]
+            revised = original
+            for item in answers:
+                revised = complete_proposal(
+                    workspace, revised, item['field'],
+                    selected_entity_id=item['selected_entity_id'],
+                    answer_text=item['answer_text'], allow_partial=True)
+            if revised['resolution_status'] in {'ambiguous', 'missing_fields'}:
+                if len(answers) >= 2:
+                    raise ValueError('clarification_turn_limit_restate_complete_command')
+                revised_observation = dict(fresh)
+                revised_observation['action_proposal'] = revised
+                revised_observation['decision'] = asdict(decide(
+                    _adapt_proposal(revised),
+                    current_workspace_version=workspace.registry.workspace_version,
+                    checked_fingerprint=None))
+                reg = {'workspace_version': workspace.registry.workspace_version,
+                       'entities': workspace.registry.records}
+                next_decision = assess_dialogue(revised_observation, registry=reg)
+                if next_decision.route not in {'choose', 'clarify'}:
+                    raise ValueError('next_field_cannot_be_clarified')
+                next_reply = self.dialogue.begin(next_decision)
+                if next_reply.status != 'awaiting_reply':
+                    raise ValueError('cannot_continue_clarification')
+                self.pending_question = {
+                    **pending, 'fingerprint': next_decision.proposal_fingerprint,
+                    'field': next_decision.clarification_field,
+                    'decision': next_decision, 'answers': answers,
+                }
+                trace = _session_trace(fresh, mode=pending['mode'])
+                trace['resolver'].update({
+                    'status': revised['resolution_status'],
+                    'arguments': revised['arguments'],
+                    'missing_fields': revised['missing_fields'],
+                    'ambiguities': revised['ambiguities'],
+                    'clarification_source': 'explicit_user_answer'})
+                trace['verifier'].update({
+                    'state': 'not_scored_after_clarification',
+                    'q_sem': None, 'q_task': None, 'task_head_validated': False})
+                trace['execution'] = {'status': 'awaiting_clarification',
+                                      'reason': next_decision.reason_code}
+                self.last_trace = trace
+                return {'status': 'awaiting_reply', 'observation': fresh,
+                        'review': None, 'trace': trace,
+                        'dialogue': next_reply.to_dict(),
+                        'candidates': [
+                            {'number': i+1, 'entity_id': x.entity_id,
+                             'name': x.name, 'detail': x.detail}
+                            for i, x in enumerate(next_decision.candidates)]}
             executor = self.executor_factory(workspace)
             review = executor.prepare(revised)
             self.executor = executor
