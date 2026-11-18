@@ -27,6 +27,7 @@ REQUIRED = {
                  "tokenizer/tokenizer_config.json"),
 }
 CORE_FILES = ("scripts/calibration_lab.py", "scripts/calibration_lab_batch.py",
+              "scripts/calibration_lab_suites.py",
               "configs/calibration_lab/cases.jsonl",
               "configs/calibration_lab/registry.json")
 DARK = "#142435"
