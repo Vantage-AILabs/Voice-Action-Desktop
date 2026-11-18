@@ -64,6 +64,8 @@
 - [ ] Record exact-match, WER, intent/slot/entity, wrong-action, risk-coverage, missing/reject, p50/p95 latency; include uncertainty/limitations.
 - **Gate:** baseline metrics are auditable, matched, and explicitly separated from training/dev results.
 
+**Calibration Lab GUI evidence (separate non-executing research app; does not finish G5/G7):** Windows x64 self-checked GUI EXE with saved-model import from the old Assistant, bounded known-directory release discovery, persistent independent config, one-click 8-intent fixture + optional real local text NLU batch, reports tab, and opt-in human-labeled verifier temperature audit. CI [44408412551](https://github.com/amirbeigi-dev/Whisper-Powered-Voice-to-Action-Desktop-Assistant/actions/runs/44408412551): 18/18 headless safety/UI helper tests passed on Windows and Linux; 90 fixture observations per OS, packaged Windows bundle smoke 18 observations without OS action; Windows EXE/ZIP published. **Interactive GUI on a real user's machine and real model-weight inference still require validation.** [GUI use guide](CALIBRATION_LAB_GUI.md).
+
 ### G6 — Targeted retraining, ablations and paper contribution
 - [ ] Diagnose benchmark errors **before** committing GPU time or changing model choices.
 - [ ] Controlled matched ASR ordinary-LoRA vs critical-span weighted; track noise and command-sensitive WER; retain negative results.
@@ -102,4 +104,4 @@
 | G6 — Retraining + novelty experiments | NOT STARTED | — |
 | G7 — Final GUI + packaging/report | NOT STARTED | — |
 
-**Completed: 4/8.** G4 and G5 have open work; G6/G7 not complete. Calibration-lab smoke fixtures must not be cited as real-model accuracy or successful deployment calibration. V1 feature branch, integration branches, `main`, original models and Drive data are unchanged.
+**Completed: 4/8.** G4 and G5 have open work; G6/G7 not complete. Calibration Lab GUI is built/CI tested, but production Verifier model retraining, live after-clarification re-scoring and final Assistant GUI are still outstanding. Calibration-lab smoke fixtures must not be cited as real-model accuracy or successful deployment calibration. V1 feature branch, integration branches, `main`, original models and Drive data are unchanged.
