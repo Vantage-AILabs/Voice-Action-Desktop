@@ -152,7 +152,11 @@ def replay(args):
             result = {"id": case["id"], "run": iteration, "request_id": rid,
                       "gold_intent": case["intent"], "producer": imported["producer"] if imported else "fixture_echo",
                       "execution_authorized": False, "verifier_state": "not_invoked",
-                      "q_sem": None, "q_task": None, "status": "blocked",
+                      "q_sem": None, "q_task": None,
+                      "split": case.get("split", "smoke"),
+                      "scenario": case.get("scenario", "legacy_smoke"),
+                      "gold_source": case.get("provenance", "legacy_synthetic_fixture"),
+                      "status": "blocked",
                       "error_type": None, "candidate_count": 0}
             if imported and imported.get("backend_error_type"):
                 result["backend_error_type"] = imported["backend_error_type"]
@@ -183,7 +187,9 @@ def replay(args):
                     "intent": case["intent"], "slots": case["slots"],
                 }, request_id=rid)
                 correct_intent = normalized["intent"] == case["intent"]
-                correct_slots = normalized["slots"] == case["slots"]
+                correct_slots = (
+                    {x["role"]: x["value"] for x in normalized["slots"]} ==
+                    {x["role"]: x["value"] for x in case["slots"]})
                 identical_proposal = (proposal["intent"] == gold["intent"]
                                      and proposal["resolution_status"] == gold["resolution_status"]
                                      and proposal["arguments"] == gold["arguments"])
@@ -192,14 +198,34 @@ def replay(args):
                 task, task_reason = label_task(proposal, gold_label,
                                                 request_id=rid,
                                                 workspace_version=registry.workspace_version)
-                incorrect_complete = (normalized["intent"] in MUTATIONS
-                    and proposal["resolution_status"] == "complete"
-                    and not identical_proposal)
+                expected_ids = case.get("intended_entities")
+                predicted_complete = proposal["resolution_status"] == "complete"
+                entity_target_exact = None
+                if isinstance(expected_ids, dict) and expected_ids:
+                    entity_target_exact = (predicted_complete and correct_intent
+                        and all(proposal["arguments"].get(field) == entity_id
+                                for field, entity_id in expected_ids.items()))
+                if isinstance(expected_ids, dict):
+                    needs_question = (
+                        case.get("expect_clarification", False)
+                        and case["intent"] not in {"NO_ACTION", "OOS", "FIND_FILE"})
+                    incorrect_complete = (predicted_complete
+                        and normalized["intent"] in {"OPEN_APP", "COPY_FILE",
+                            "MOVE_FILE", "RENAME_FILE", "CREATE_FOLDER"}
+                        and (not correct_intent or needs_question
+                             or (bool(expected_ids) and entity_target_exact is not True)))
+                else:
+                    incorrect_complete = (normalized["intent"] in MUTATIONS
+                        and predicted_complete and not identical_proposal)
                 result.update({
                     "status": "observed", "predicted_intent": normalized["intent"],
                     "intent_correct": correct_intent, "slots_exact": correct_slots,
                     "proposal_exact": identical_proposal,
+                    "entity_target_exact": entity_target_exact,
                     "wrong_complete_proposal": incorrect_complete,
+                    "wrong_action_candidate": incorrect_complete,
+                    "needs_clarification_gold": case.get("expect_clarification"),
+                    "slot_mismatch": not correct_slots,
                     "resolution_status": proposal["resolution_status"],
                     "missing_fields": proposal["missing_fields"],
                     "ambiguities_count": len(proposal["ambiguities"]),
@@ -223,37 +249,85 @@ def replay(args):
         for row in results:
             handle.write(json.dumps(row, sort_keys=True, ensure_ascii=False,
                                     allow_nan=False) + "\n")
-    fields = ["id", "run", "gold_intent", "predicted_intent", "producer", "status",
-              "intent_correct", "slots_exact", "proposal_exact", "wrong_complete_proposal",
-              "resolution_status", "dialogue_route", "candidate_count", "task_label_reason",
-              "verifier_state", "latency_ms", "error_type"]
+    fields = ["id", "run", "split", "scenario", "gold_intent", "predicted_intent",
+              "producer", "status", "intent_correct", "slots_exact", "slot_mismatch",
+              "proposal_exact", "entity_target_exact", "wrong_complete_proposal",
+              "wrong_action_candidate", "resolution_status", "dialogue_route",
+              "dialogue_reason", "candidate_count", "resolver_candidate_count",
+              "inference_latency_ms", "latency_ms", "task_label_reason",
+              "verifier_state", "error_type", "backend_error_type"]
     with (out / "observations.csv").open("w", encoding="utf-8", newline="") as handle:
         writer = csv.DictWriter(handle, fieldnames=fields, extrasaction="ignore")
         writer.writeheader()
         writer.writerows(results)
     groups = defaultdict(list)
+    scenarios = defaultdict(list)
+    splits = defaultdict(list)
     for row in results:
         groups[row["gold_intent"]].append(row)
+        scenarios[str(row["scenario"])].append(row)
+        splits[str(row["split"])].append(row)
+
     def score(group, field):
         return round(sum(x.get(field) is True for x in group) / len(group), 6)
-    summary = {
-        "mode": "offline_fixture_replay" if not predictions else "imported_prediction_replay",
-        "execution_authorized": False,
-        "not_a_calibration": True,
-        "cases": len(cases),
-        "observations": len(results),
-        "all_intents_covered": sorted(groups) == sorted(INTENTS),
-        "wrong_complete_mutations": sum(bool(x.get("wrong_complete_proposal")) for x in results),
-        "errors": dict(Counter(x["error_type"] for x in results if x["error_type"])),
-        "per_intent": {key: {
+
+    def latency(group, key, quantile):
+        ordered = sorted(r[key] for r in group
+                         if type(r.get(key)) in (int, float))
+        return ordered[min(len(ordered) - 1, int((len(ordered) - 1) * quantile))] if ordered else None
+
+    def group_metrics(group):
+        labeled = [x for x in group if x.get("entity_target_exact") is not None]
+        return {
             "count": len(group),
             "intent_exact": score(group, "intent_correct"),
             "slots_exact": score(group, "slots_exact"),
             "proposal_exact": score(group, "proposal_exact"),
-            "clarifications": sum(x.get("dialogue_route") in ("choose", "clarify") for x in group),
-            "median_latency_ms": sorted(x["latency_ms"] for x in group)[len(group) // 2],
-        } for key, group in sorted(groups.items())},
+            "entity_target_exact_on_labeled_cases": (
+                round(sum(x.get("entity_target_exact") is True for x in labeled)
+                      / len(labeled), 6) if labeled else None),
+            "clarifications": sum(x.get("dialogue_route") in ("choose", "clarify")
+                                  for x in group),
+            "wrong_action_candidates": sum(x.get("wrong_action_candidate") is True
+                                            for x in group),
+            "p50_pipeline_ms": latency(group, "latency_ms", 0.5),
+            "p95_pipeline_ms": latency(group, "latency_ms", 0.95),
+            "p50_model_ms": latency(group, "inference_latency_ms", 0.5),
+            "p95_model_ms": latency(group, "inference_latency_ms", 0.95),
+            "median_latency_ms": latency(group, "latency_ms", 0.5),
+        }
+
+    summary = {
+        "mode": "offline_fixture_replay" if not predictions else "imported_prediction_replay",
+        "execution_authorized": False,
+        "not_a_calibration": True,
+        "real_speech_evaluation": False,
+        "deployment_false_accept_rate": None,
+        "cases": len(cases),
+        "observations": len(results),
+        "all_intents_covered": sorted(groups) == sorted(INTENTS),
+        "wrong_complete_mutations": sum(bool(x.get("wrong_complete_proposal")) for x in results),
+        "wrong_action_candidates": sum(x.get("wrong_action_candidate") is True for x in results),
+        "errors": dict(Counter(x["error_type"] for x in results if x["error_type"])),
+        "per_intent": {key: group_metrics(group) for key, group in sorted(groups.items())},
+        "per_scenario": {key: group_metrics(group) for key, group in sorted(scenarios.items())},
+        "per_split": {key: group_metrics(group) for key, group in sorted(splits.items())},
+        "intent_confusions": [
+            {"expected": expected, "predicted": actual, "count": count}
+            for (expected, actual), count in sorted(Counter(
+                (x["gold_intent"], x.get("predicted_intent", "__PARSE_ERROR__"))
+                for x in results if x.get("intent_correct") is not True).items())
+        ],
     }
+    failures = [row for row in results if (row.get("intent_correct") is not True
+                 or row.get("slots_exact") is not True
+                 or row.get("entity_target_exact") is False
+                 or row.get("wrong_action_candidate") is True)]
+    with (out / "error_cases.csv").open("w", encoding="utf-8", newline="") as handle:
+        writer = csv.DictWriter(handle, fieldnames=fields, extrasaction="ignore")
+        writer.writeheader()
+        writer.writerows(failures)
+    summary["error_case_rows"] = len(failures)
     emit(out / "summary.json", summary)
     with (out / "REPORT.md").open("w", encoding="utf-8") as handle:
         handle.write("# Non-executing V2 calibration-lab replay\n\n")
