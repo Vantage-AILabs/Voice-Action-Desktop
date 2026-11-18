@@ -131,3 +131,37 @@ re-labeled with model self-judgment and presented as truth.
 Verifier overlay training and post-clarification re-scoring are NOT
 automatically enabled by selecting balanced/stress; this is the G5
 data/diagnostics phase feeding the later G6 controlled experiment.
+
+
+## Verifier training preparation without personal voice recording
+
+When a real local Qwen/T36 model runs on the generated balanced/stress
+suite, the lab automatically writes:
+
+    qwen/verifier_proxy_queue.jsonl
+    distilbert/verifier_proxy_queue.jsonl
+
+This file joins the model's observed parsing errors to the generator's
+reference intent, slots, family IDs, intended entities and split. It
+prioritizes potential wrong-action proposals for review, and includes
+synthetic proxy semantic/task labels only when the outcome is grounded.
+
+IMPORTANT: This is **a research training-candidate queue**, NOT a new
+Verifier checkpoint, NOT actual semantic/task model scores, and NOT an
+independent real speech calibration. Proxy labels are marked
+human_reviewed=false, real_asr=false, calibration_eligible=false.
+Unresolved/ambiguous proposals have unknown task labels (null), not 0.
+The existing calibration gate refuses these rows.
+
+The planned G6 Verifier experiment may use synthetic proxy labels for
+controlled *synthetic-domain* fit/ablation, but must remain in a new run
+and compare against a separate real, consented, human-reviewed holdout
+before claiming live confidence or enabling any reduced confirmation.
+No automatic permission to execute Windows commands is added.
+
+Possible future low-effort real data sources: previously consented
+recordings + existing ASR logs (if explicitly permitted), or a
+properly licensed speech corpus aligned with this task. TTS can add
+ASR-noise augmentation but stays synthetic. No need to personally
+record hundreds of new clips; an independent human-reviewed subset
+remains necessary for credible deployment calibration.
