@@ -15,6 +15,9 @@ import csv
 import hashlib
 import json
 import math
+import shutil
+import tempfile
+from types import SimpleNamespace
 from pathlib import Path
 import sys
 from time import perf_counter
@@ -120,7 +123,8 @@ def replay(args):
         "mode": "offline_dry_run_only",
         "execution_authorized": False,
         "automatic_confirmation": False,
-        "real_asr_evaluation": args.predictions is not None,
+        "real_asr_evaluation": False,  # imported text alone does not prove real ASR
+        "imported_predictions": args.predictions is not None,
         "model_scoring_executed": False,
         "verifier_calibrated": False,
         "cases_sha256": digest(args.cases),
@@ -150,6 +154,10 @@ def replay(args):
                       "execution_authorized": False, "verifier_state": "not_invoked",
                       "q_sem": None, "q_task": None, "status": "blocked",
                       "error_type": None, "candidate_count": 0}
+            if imported and imported.get("backend_error_type"):
+                result["backend_error_type"] = imported["backend_error_type"]
+            if imported and imported.get("inference_latency_ms") is not None:
+                result["inference_latency_ms"] = imported["inference_latency_ms"]
             if args.include_text:
                 result["recognized_text"] = text
             try:
@@ -261,6 +269,65 @@ def replay(args):
         handle.write("\nNo desktop action, confirmation, verifier fitting or model inference occurred.\n")
     print(json.dumps({"output": str(out), **{k: summary[k]
                      for k in ("cases", "observations", "wrong_complete_mutations")}}))
+    return summary
+
+
+def infer(args):
+    """Predict every case with ONE locally loaded NLU model, then run safe replay.
+
+    Does not transcribe microphone audio; caller can instead import real Whisper
+    output via --predictions to replay. Never creates a desktop executor.
+    """
+    from src.nlu.model_backends import Qwen4BQLoRABackend, DistilBERTT36Backend
+    cases = load_jsonl(args.cases)
+    validate_cases(cases)
+    release = Path(args.model_dir).expanduser().resolve(strict=True)
+    if args.backend == "qwen":
+        model = Qwen4BQLoRABackend(release, local_files_only=True,
+                      base_model_dir=args.base_model_dir)
+    elif args.backend == "distilbert":
+        model = DistilBERTT36Backend(release, device=args.device)
+    else:
+        raise ValueError("Unknown NLU model backend")
+    predictions = []
+    for number, case in enumerate(cases, 1):
+        started = perf_counter()
+        try:
+            raw = model.predict(case["text"])
+            parsed = normalize_parser_output(raw, case["text"])
+            prediction = {"intent": parsed["intent"], "slots": parsed["slots"]}
+        except Exception as exc:
+            # Keep exception *type*, never messages that might expose paths.
+            prediction = {"intent": "__INVALID__", "slots": [],
+                          "backend_error_type": type(exc).__name__}
+        predictions.append({
+            "id": case["id"], "producer": "real_model",
+            "asr_text": case["text"], "backend": args.backend,
+            "inference_latency_ms": round((perf_counter() - started) * 1000, 3),
+            **prediction,
+        })
+        print(f"[NLU {args.backend}] {number}/{len(cases)}", flush=True)
+    with tempfile.TemporaryDirectory(prefix="calibration-lab-nlu-") as temp:
+        prediction_file = Path(temp) / "predictions.jsonl"
+        prediction_file.write_text("".join(json.dumps(p, ensure_ascii=False) + "\n"
+                          for p in predictions), encoding="utf-8")
+        summary = replay(SimpleNamespace(
+            cases=args.cases, registry=args.registry, predictions=prediction_file,
+            repeat=args.repeat, include_text=args.include_text, out=args.out))
+        # Reproducible private raw predictions; never put into public CI artifacts.
+        shutil.copyfile(prediction_file, Path(args.out) / "local_nlu_predictions.jsonl")
+    info_file = Path(args.out) / "manifest.json"
+    info = json.loads(info_file.read_text(encoding="utf-8"))
+    info.update({
+        "nlu_inference_executed": True, "nlu_backend": args.backend,
+        "asr_inference_executed": False, "model_scoring_executed": False,
+        "local_model_dir_sha256_label": "user_selected_local_release",
+    })
+    emit(info_file, info)
+    report_path = Path(args.out) / "REPORT.md"
+    with report_path.open("a", encoding="utf-8") as handle:
+        handle.write("\nActual " + args.backend + " NLU inference was run on synthetic text "
+                     "inputs. No live microphone, verifier fit or desktop execution.\n")
     return summary
 
 
@@ -430,12 +497,23 @@ def main(argv=None):
                                help="Keep potentially sensitive transcript/slot text locally")
     replay_parser.add_argument("--out", type=Path, required=True)
     replay_parser.set_defaults(fn=replay)
+    infer_parser = modes.add_parser("infer", help="Local model NLU inference for all fixture cases, then safe replay")
+    infer_parser.add_argument("--backend", required=True, choices=("qwen", "distilbert"))
+    infer_parser.add_argument("--model-dir", type=Path, required=True)
+    infer_parser.add_argument("--base-model-dir", type=Path, default=None)
+    infer_parser.add_argument("--device", default="cpu", choices=("cpu", "cuda"))
+    infer_parser.add_argument("--cases", type=Path, default=DEFAULT_CASES)
+    infer_parser.add_argument("--registry", type=Path, default=DEFAULT_REGISTRY)
+    infer_parser.add_argument("--repeat", type=int, default=1)
+    infer_parser.add_argument("--include-text", action="store_true")
+    infer_parser.add_argument("--out", type=Path, required=True)
+    infer_parser.set_defaults(fn=infer)
     calibration_parser = modes.add_parser("calibrate", help="Audit & fit temperatures on externally labeled logits")
     calibration_parser.add_argument("--scored", type=Path, required=True)
     calibration_parser.add_argument("--out", type=Path, required=True)
     calibration_parser.set_defaults(fn=calibrate)
     args = parser.parse_args(argv)
-    if args.command == "replay" and not (1 <= args.repeat <= 1000):
+    if args.command in ("replay", "infer") and not (1 <= args.repeat <= 1000):
         parser.error("--repeat must be in 1..1000")
     args.fn(args)
 
