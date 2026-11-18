@@ -16,6 +16,7 @@ from uuid import uuid4
 
 from scripts.calibration_lab import calibrate, emit, infer, replay
 from scripts.calibration_lab_suites import SUITES, write_suite
+from scripts.verifier_candidate_queue import write_proxy_queue
 
 DEFAULT_CONFIG = Path("artifacts/local/calibration_lab/local_config.json")
 DEFAULT_ROOT = Path("artifacts/local/calibration_lab/runs")
@@ -106,6 +107,11 @@ def batch(args):
                 results["local_nlu"][backend] = {
                     "status": "completed", "observations": output["observations"],
                     "wrong_complete_mutations": output["wrong_complete_mutations"]}
+                if suite != "smoke":
+                    proxy = write_proxy_queue(
+                        cases, out / backend / "observations.jsonl",
+                        out / backend / "verifier_proxy_queue.jsonl", backend=backend)
+                    results["local_nlu"][backend]["verifier_proxy_queue"] = proxy
             except Exception as exc:
                 # Log error type only; no private model paths in reports.
                 results["local_nlu"][backend] = {"status": "error",
