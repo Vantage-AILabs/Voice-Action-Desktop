@@ -48,6 +48,7 @@
 **G3 evidence:** Added `src/desktop_app/verifier_evidence.py` (read-only actual local approved-root checks) and `verifier_diagnostics.py` (explicit synthetic calibration lineage, missing features, explainable null scores); response/GUI show both, and `DesktopService` blocks invalid snapshots before any review. Clarified proposals receive fresh checks and never inherit an earlier neural score. Windows CI [44374517950](https://github.com/amirbeigi-dev/Whisper-Powered-Voice-to-Action-Desktop-Assistant/actions/runs/44374517950) succeeded: 113 passed, 1 Tk GUI skipped, Windows package built. [Detailed acceptance status](V2_VERIFIER_G3_STATUS.md). **No independent live-calibration study, real-GPU acceptance, automatic approval or training is claimed.**
 
 ### G4 — Functional product acceptance on Windows
+- [ ] **Context-aware entity suggestions**: use only approved, version-bound workspace file/folder names after ASR/NLU, without changing Whisper; rank the top 1–5 near matches for unresolved SOURCE/DESTINATION, show names and paths as explicitly uncertain options, and accept only a user-selected candidate followed by fresh resolver/workspace checks, separate OS preflight and typed confirmation. Never fuzzy-auto-resolve mutation targets. Acceptance example: spoken `loca` heard as `loka`; if `loca` is inside the approved workspace it is suggested, otherwise the system asks for a file name. Require bounded suggestions, duplicate-name, wrong selection, stale registry, NO_ACTION/OOS and no-execute regression tests.
 - [ ] Tests for `OPEN_APP`, `FIND_FILE`, `CREATE_FOLDER`, `COPY_FILE`, `MOVE_FILE`, `RENAME_FILE`, `NO_ACTION`, `OOS`.
 - [ ] Disposable approved workspace; missing/duplicate identities, no-clobber, stale proposals, cancellation, wrong confirmation, expired tokens, symlinks/junctions and path traversal.
 - [ ] Windows CI plus actual user-machine trials with real models; store independent evidence for each (do not claim CI tests are real GPU tests).
@@ -95,7 +96,7 @@
 | G1 — Trace + NLU modes | COMPLETE (unit/CI) | Windows CI [run 44368768030](https://github.com/amirbeigi-dev/Whisper-Powered-Voice-to-Action-Desktop-Assistant/actions/runs/44368768030), 92 passed / 2 skipped; GUI/Tk live smoke and full weights still pending under G4/G7 |
 | G2 — Grounding + clarification | COMPLETE (unit/CI) | [Windows CI 44371411931](https://github.com/amirbeigi-dev/Whisper-Powered-Voice-to-Action-Desktop-Assistant/actions/runs/44371411931), 102 passed / 1 skipped, 2-field dialogue regression |
 | G3 — Verifier + safe policy | COMPLETE (diagnostics + fail-closed CI) | [Windows CI 44374517950](https://github.com/amirbeigi-dev/Whisper-Powered-Voice-to-Action-Desktop-Assistant/actions/runs/44374517950), 113 passed / 1 GUI skipped; **live trained Q_task/auto-accept NOT validated**, deferred G6 |
-| G4 — Windows end-to-end product tests | NOT STARTED | — |
+| G4 — Windows end-to-end product tests | IN PROGRESS — contextual suggestions implemented; acceptance pending CI/live trial | Case: ASR `loka` vs approved file `loca`; only user-selected suggestions, no fuzzy auto-actions; verify regression run |
 | G5 — Dataset/run audit + baseline | NOT STARTED | — |
 | G6 — Retraining + novelty experiments | NOT STARTED | — |
 | G7 — Final GUI + packaging/report | NOT STARTED | — |
