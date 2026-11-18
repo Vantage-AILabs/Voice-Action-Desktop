@@ -7,6 +7,7 @@ from src.desktop_app.service import DesktopService
 from src.desktop_app.workspace import Workspace
 from src.desktop_app.contextual_candidates import contextual_candidates
 from src.desktop_app.clarification import complete_proposal
+from src.integration.dialogue_manager import DialogueManager
 from src.integration.windows_apps import build_registry
 
 
@@ -181,3 +182,95 @@ def test_approved_workspace_excludes_external_file_even_if_name_matches(tmp_path
     assert first['candidates'] == []
     assert first['review'] is None
     assert not (root / 'dist' / 'loca').exists()
+
+
+def test_spoken_loka_suggests_real_loca_txt_using_filename_stem(tmp_path):
+    root, svc = setup_service(tmp_path, source='loca.txt')
+    first = svc.prepare(text='copy file loka to dist')
+    assert first['observation']['nlu_result']['nlu']['slots'][0]['value'] == 'loka'
+    assert first['observation']['action_proposal']['arguments']['source_id'] is None
+    assert first['dialogue']['field'] == 'source_id'
+    assert first['dialogue']['reason_code'] == 'contextual_approximate_candidates_require_selection'
+    assert [c['name'] for c in first['candidates']] == ['loca.txt']
+    assert first['review'] is None
+    assert svc.executor is None
+    assert not (root / 'dist' / 'loca.txt').exists()
+    answer = svc.answer_clarification('option one')
+    assert answer['status'] == 'review_ready'
+    assert answer['review']['phrase'].startswith('CONFIRM ')
+    assert answer['read_only_os_snapshot']['status'] == 'snapshot_passed'
+    assert answer['trace']['resolver']['clarification_source'] == 'explicit_user_answer'
+    assert not (root / 'dist' / 'loca.txt').exists()
+    assert svc.execute(answer['review']['token'], 'yes')['status'] == 'blocked'
+    assert not (root / 'dist' / 'loca.txt').exists()
+
+
+def test_two_real_dist_folders_then_auto_suggest_loca_txt(tmp_path):
+    # Reproduces the exact 2026-11-18 microphone trace: two exact dist
+    # destinations + missing 'loka' source + actual approved 'loca.txt'.
+    root, svc = setup_service(tmp_path, source='loca.txt')
+    (root / 'other').mkdir()
+    (root / 'other' / 'dist').mkdir()
+    first = svc.prepare(text='copy file loka to dist')
+    assert first['dialogue']['field'] == 'destination_id'
+    assert len(first['candidates']) == 2
+    assert [c['name'] for c in first['candidates']] == ['dist', 'dist']
+    assert first['review'] is None
+    second = svc.answer_clarification('option one')
+    assert second['status'] == 'awaiting_reply'
+    assert second['dialogue']['field'] == 'source_id'
+    assert second['dialogue']['reason_code'] == 'contextual_approximate_candidates_require_selection'
+    assert [c['name'] for c in second['candidates']] == ['loca.txt']
+    assert svc.executor is None
+    third = svc.answer_clarification('option one')
+    assert third['status'] == 'review_ready'
+    assert third['clarified_proposal']['resolution_status'] == 'complete'
+    assert third['review']['phrase'].startswith('CONFIRM ')
+    assert not (root / 'dist' / 'loca.txt').exists()
+    assert not (root / 'other' / 'dist' / 'loca.txt').exists()
+
+
+def test_second_question_has_fresh_three_minute_window(tmp_path):
+    root, svc = setup_service(tmp_path, source='loca.txt')
+    (root / 'other').mkdir()
+    (root / 'other' / 'dist').mkdir()
+    now = [0.0]
+    svc.dialogue = DialogueManager(
+        ttl_seconds=180, max_attempts=2, clock=lambda: now[0])
+    first = svc.prepare(text='copy file loka to dist')
+    assert first['dialogue']['field'] == 'destination_id'
+    now[0] = 130.0  # still inside first question's bounded window
+    second = svc.answer_clarification('option one')
+    assert second['status'] == 'awaiting_reply'
+    assert second['dialogue']['field'] == 'source_id'
+    assert second['candidates'][0]['name'] == 'loca.txt'
+    now[0] = 290.0  # 160 seconds into second question, 290 since original
+    third = svc.answer_clarification('option one')
+    assert third['status'] == 'review_ready'
+    assert third['review']['phrase'].startswith('CONFIRM ')
+    assert not (root / 'dist' / 'loca.txt').exists()
+
+
+def test_three_minute_expiry_still_fails_closed(tmp_path):
+    root, svc = setup_service(tmp_path, source='loca.txt')
+    now = [0.0]
+    svc.dialogue = DialogueManager(
+        ttl_seconds=180, max_attempts=2, clock=lambda: now[0])
+    first = svc.prepare(text='copy file loka to dist')
+    assert first['dialogue']['field'] == 'source_id'
+    now[0] = 181.0
+    outcome = svc.answer_clarification('option one')
+    assert outcome['status'] == 'expired'
+    assert outcome['reason'] == 'dialogue_timeout'
+    assert outcome['review'] is None
+    assert svc.executor is None
+
+
+def test_two_same_stem_files_remain_separate_user_choices(tmp_path):
+    root, svc = setup_service(tmp_path, source='loca.txt')
+    (root / 'loca.pdf').write_text('different contents')
+    first = svc.prepare(text='copy file loka to dist')
+    assert first['dialogue']['field'] == 'source_id'
+    assert {c['name'] for c in first['candidates']} == {'loca.txt', 'loca.pdf'}
+    assert first['review'] is None
+    assert svc.executor is None
