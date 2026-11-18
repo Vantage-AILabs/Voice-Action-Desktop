@@ -6,6 +6,10 @@ on:
       - feature/verifier-calibration-lab
     paths:
       - "scripts/calibration_lab.py"
+      - "scripts/calibration_lab_gui.py"
+      - "packaging/calibration_lab/**"
+      - "START_CALIBRATION_LAB.cmd"
+      - "docs/CALIBRATION_LAB_GUI.md"
       - "scripts/calibration_lab_batch.py"
       - "RUN_CALIBRATION_LAB.cmd"
       - "configs/calibration_lab/**"
@@ -46,6 +50,22 @@ jobs:
         run: python -m scripts.calibration_lab replay --repeat 5 --out artifacts/local/calibration_lab/ci-fixture
       - name: Run one-click batch orchestrator on frozen fixtures
         run: python -m scripts.calibration_lab_batch --repeat 2 --out-root artifacts/local/calibration_lab/ci-batches
+      - name: Install PyInstaller (Windows GUI only)
+        if: runner.os == 'Windows'
+        run: python -m pip install pyinstaller==6.22.3
+      - name: Build and self-check standalone Calibration Lab Windows GUI
+        if: runner.os == 'Windows'
+        run: python packaging/calibration_lab/build_windows.py
+      - name: Upload Windows GUI EXE and full portable source bundle
+        if: runner.os == 'Windows'
+        uses: actions/upload-artifact@v4
+        with:
+          name: VoiceAssistant-CalibrationLab-Windows-x64
+          path: |
+            dist/VoiceAssistant-CalibrationLab-Windows-x64.zip
+            dist/VoiceAssistant-CalibrationLab-Windows-x64.zip.sha256
+          if-no-files-found: error
+          retention-days: 14
       - name: Upload research-only JSON CSV Markdown evidence
         uses: actions/upload-artifact@v4
         with:
