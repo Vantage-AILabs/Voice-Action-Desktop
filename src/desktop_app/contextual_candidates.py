@@ -7,6 +7,9 @@ fresh proposal/workspace checks, and a separate typed action confirmation.
 """
 from __future__ import annotations
 
+from difflib import SequenceMatcher
+from pathlib import Path
+
 from src.integration.decision_engine import Candidate
 from src.resolver.er_runtime import Resolver, normalize
 
@@ -41,13 +44,35 @@ def contextual_candidates(workspace, observation: dict, field: str) -> tuple[Can
     mention = normalize(mentions[0])
     if len(mention) < 3:
         return ()
+    # Consider lexical aliases and, for extension-less spoken file names,
+    # the filename *stem* independently from its .txt/.pdf/etc extension.
+    # Example: Whisper "loka", actual filename "loca.txt":
+    # WRatio(full name) = 0.675, but stem similarity is 0.75.
+    # This is suggestion-only: neither score is an acceptance probability.
+    scores = {
+        item['entity_id']: item['score']
+        for item in Resolver(workspace.registry).rank(mention, entity_type, k=5)
+        if not item['exact_alias']
+    }
+    if entity_type == 'file' and '.' not in mention:
+        for record in workspace.registry.records:
+            if record.get('entity_type') != 'file':
+                continue
+            filename = record['name']
+            stem = normalize(Path(filename).stem)
+            if len(stem) < 3 or stem == normalize(filename):
+                continue
+            similarity = SequenceMatcher(None, mention, stem).ratio()
+            if similarity >= _MIN_LEXICAL_SIMILARITY:
+                eid = record['entity_id']
+                scores[eid] = max(scores.get(eid, 0.0), similarity)
+
     candidates = []
-    # The existing rapidfuzz-backed Resolver ranks both canonical names and
-    # explicitly registered aliases; its scores are not probabilities.
-    for item in Resolver(workspace.registry).rank(mention, entity_type, k=5):
-        if item['exact_alias'] or item['score'] < _MIN_LEXICAL_SIMILARITY:
+    for entity_id, similarity in sorted(
+            scores.items(), key=lambda pair: (-pair[1], pair[0])):
+        if similarity < _MIN_LEXICAL_SIMILARITY:
             continue
-        record = workspace.registry.by_id.get(item['entity_id'])
+        record = workspace.registry.by_id.get(entity_id)
         if not record or record.get('entity_type') != entity_type:
             continue
         # A registry alias alone is not proof of filesystem presence. Recheck
@@ -55,8 +80,10 @@ def contextual_candidates(workspace, observation: dict, field: str) -> tuple[Can
         # Reject any injected or deleted candidate rather than displaying it
         # as a real available file/folder.
         try:
-            path = workspace.entity_path(item['entity_id'], entity_type)
+            path = workspace.entity_path(entity_id, entity_type)
         except (ValueError, OSError, KeyError, TypeError):
             continue
-        candidates.append(Candidate(item['entity_id'], record['name'], str(path)))
+        candidates.append(Candidate(entity_id, record['name'], str(path)))
+        if len(candidates) == 5:
+            break
     return tuple(candidates)
