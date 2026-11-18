@@ -13,8 +13,8 @@ _bundle_spec.loader.exec_module(_bundle)
 stage, archive = _bundle.stage, _bundle.archive
 from scripts.calibration_lab_gui import (
     blank_config, candidate_python, check_bundle, command_for_python,
-    merge_previous_config, read_json, report_folders, runtime_summary,
-    validate_model,
+    discover_model_folders, merge_previous_config, read_json, report_folders,
+    runtime_summary, validate_model,
 )
 
 
@@ -125,3 +125,19 @@ def test_package_stages_safe_source_without_weights(tmp_path):
 def test_gui_headless_check_on_source():
     from scripts.calibration_lab_gui import main
     assert main(["--check"]) == 0
+
+
+def test_bounded_model_detection_preserves_multiple_options(tmp_path):
+    root = tmp_path / "previous-app"
+    for name in ("qwen-old", "qwen-new"):
+        touch(root / name, "adapter_config.json")
+        touch(root / name, "adapter_model.safetensors")
+    touch(root / "T36", "portable_inference.py")
+    touch(root / "T36", "model/model.pt")
+    detected = discover_model_folders([root])
+    assert len(detected["qwen"]) == 2
+    assert detected["distilbert"] == [str(root / "T36")]
+    assert discover_model_folders([tmp_path / "nonexistent"]) == {
+        "qwen": [], "distilbert": []}
+    assert discover_model_folders([root], max_depth=0) == {
+        "qwen": [], "distilbert": []}
