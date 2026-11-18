@@ -1,0 +1,20 @@
+{
+  "schema_version": "calibration-lab-local-1",
+  "nlu": {
+    "distilbert": {
+      "enabled": false,
+      "model_dir": "C:\\path\\to\\extracted\\T36",
+      "device": "cpu"
+    },
+    "qwen": {
+      "enabled": false,
+      "model_dir": "C:\\path\\to\\qwen_adapter",
+      "base_model_dir": "C:\\path\\to\\cached_Qwen_base",
+      "device": "cuda"
+    }
+  },
+  "verifier_calibration": {
+    "enabled": false,
+    "scored_jsonl": "C:\\path\\to\\human_labeled_scored_upstream_predictions.jsonl"
+  }
+}
