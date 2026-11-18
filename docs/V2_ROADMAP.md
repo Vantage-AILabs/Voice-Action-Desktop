@@ -1,0 +1,97 @@
+# Voice Assistant V2 — Product First, Research Second, Final GUI Last
+
+**Created:** 2026-11-18 (Europe/Istanbul)  
+**V2 branch:** `feature/voice-assistant-v2-product-research`  
+**Frozen V1 source:** `feature/windows-voice-assistant-app` at `09f973aef45b8c1d76bfa6dc90a144828b311549`  
+**Purpose:** implement and validate improvements without modifying V1, integration branches, `main`, or original teammates' experimental records.
+
+## Single source of truth for progress
+
+- Change `[ ]` to `[x]` **only after evidence exists**, and record the commit/run/evidence link next to the completed acceptance gate.
+- Each future project update must report `G0–G7 completed: N/8`, `Current`, `Next`, and `Blockers`.
+- "Implemented", "unit-tested", "Windows-tested", "trained", and "independently evaluated" are distinct claims.
+- Existing checkpoints, data splits, manifests and experiment archives remain immutable. Changes to training require a new run ID, config and data manifest.
+- All new application source commits target this branch; no merges to original branches or `main` without explicit separate instruction.
+
+## Goals and acceptance gates (the intended sequence)
+
+### G0 — Isolate and anchor V2 (complete)
+- [x] Create `feature/voice-assistant-v2-product-research` at the exact checked V1 source commit above.
+- [x] Commit a permanent, version-controlled V2 roadmap and acceptance checklist.
+- **Evidence:** V2 branch and this tracked roadmap; no V1 changes.
+
+### G1 — Inspectable daily runtime + independently selectable NLU
+- [ ] Add a stable per-request trace of ASR producer/text, active NLU backend, intent, slot values/offsets, resolver candidates, verifier status/score availability, policy reason, action review, and result; redact private content.
+- [ ] Provide `qwen_only`, `distilbert_only`, `primary_fallback`, and `compare_no_execute` modes without conflating incomparable probabilities.
+- [ ] Surface load/fallback reason, latency, and errors for each backend.
+- [ ] Unit tests for each mode; compare mode must not trigger OS actions.
+- **Gate:** independent Qwen/T36 paths are reproducibly testable; errors cannot be silently masked.
+
+### G2 — Robust argument grounding + complete clarification
+- [ ] Per-intent required fields and resolution states: `APP`, `SOURCE`, `DESTINATION`, `NEW_NAME`, `QUERY`; retain exact observed text and provenance.
+- [ ] Integrate `DialogueManager` into `DesktopService`, not only standalone fixtures.
+- [ ] Missing/ambiguous approved file or app -> targeted question or bounded candidates -> response -> full re-resolution and validation.
+- [ ] Enforce request/workspace binding, timeout, two-turn limit and cancellation; no "best guess" mutation target.
+- **Gate:** incomplete commands can be completed safely without starting a fresh unrelated request.
+
+### G3 — Verifier integration, real evidence and safe decision contracts
+- [ ] Expose `q_sem`, `q_task`, `task_head_validated`, missing feature flags, feature schema, calibration lineage, and explicit reasons when values are null.
+- [ ] Separate neural research score from deterministic Windows authority; make real workspace evidence available through read-only, trusted preflight.
+- [ ] No synthetic-only task score or arbitrary threshold can authorize OS execution.
+- [ ] Validate policy on independently generated upstream predictions before considering any reduction in confirmations. Until proven safe, file mutations require exact preview and explicit confirmation; `NO_ACTION`/`OOS` never execute.
+- **Gate:** verifier works observably and fails closed, and every accept/review/clarify/reject reason is testable.
+
+### G4 — Functional product acceptance on Windows
+- [ ] Tests for `OPEN_APP`, `FIND_FILE`, `CREATE_FOLDER`, `COPY_FILE`, `MOVE_FILE`, `RENAME_FILE`, `NO_ACTION`, `OOS`.
+- [ ] Disposable approved workspace; missing/duplicate identities, no-clobber, stale proposals, cancellation, wrong confirmation, expired tokens, symlinks/junctions and path traversal.
+- [ ] Windows CI plus actual user-machine trials with real models; store independent evidence for each (do not claim CI tests are real GPU tests).
+- [ ] Validate full trace and measured local latency by stage; preserve V1 working model paths and approvals.
+- **Gate:** a working, testable V2 core without reliance on a polished GUI.
+
+### G5 — Research data audit and honest benchmark baseline
+- [ ] Inventory each existing ASR/NLU/Verifier training run with repo commit, data manifest/split hashes, producer fingerprint, config/seed, checkpoint SHA, and evaluation provenance.
+- [ ] Confirm real vs synthetic, reference vs ASR observed text, independent holdout vs reused model-selection sets, and family leakage.
+- [ ] Freeze common input sets, approved workspace snapshots and evaluation code for Qwen, T36, resolver, verifier, and the V1 baseline.
+- [ ] Compare **versions/branches by a frozen commit and matching checkpoints on the same test**, not by training "on a branch".
+- [ ] Record exact-match, WER, intent/slot/entity, wrong-action, risk-coverage, missing/reject, p50/p95 latency; include uncertainty/limitations.
+- **Gate:** baseline metrics are auditable, matched, and explicitly separated from training/dev results.
+
+### G6 — Targeted retraining, ablations and paper contribution
+- [ ] Diagnose benchmark errors **before** committing GPU time or changing model choices.
+- [ ] Controlled matched ASR ordinary-LoRA vs critical-span weighted; track noise and command-sensitive WER; retain negative results.
+- [ ] Joint DistilBERT reference-only vs checked-ASR mixture; compare to Qwen-only, T36-only, and adaptive routing under matched splits.
+- [ ] Build a task-verifier fit from frozen upstream predictions and trusted read-only workspace evidence; calibrate on separate splits; do not promote if support/risk gates fail.
+- [ ] Ablate numeric features, workspace features, task head, and routing; report effect size and cost/latency.
+- [ ] Draft paper claim based on verified evidence, without asserting unproven first-ever novelty.
+- **Gate:** reproducible experiment tables, ablations and failure analysis adequate for a defensible paper draft.
+
+### G7 — Final GUI matching product/report promises + release
+- [ ] Design clean Assistant screen showing recognized text, Intent, editable/clarifiable fields, candidate selection, exact preview, verification reason and execution outcome; keep Advanced JSON trace optional.
+- [ ] Reconcile promised UI functionality (including Model Lab path/device/overlay/calibration, approvals, microphone input, no-action and errors) with existing Tkinter implementation and document any intentional design differences.
+- [ ] Preserve unambiguous confirmation for file mutations; never visually imply research confidence equals permission.
+- [ ] Regression-test UI, native Windows installer, fresh install/reinstall, model cache reuse/manual fallback, accessibility/layout.
+- [ ] Update screenshots, user guide, implementation report, and benchmark limitations based on actual results.
+- **Gate:** installable, usable V2 and evidence-backed final documentation.
+
+## Start-of-work rules
+
+1. Work G1 -> G4 **product first**; do not start new training just to make an output look better.
+2. After G4, freeze input/output behavior before G5/G6 benchmarks and training.
+3. Save final GUI polish for G7; minimal diagnostic/clarification controls needed for functional tests may precede it.
+4. Use branch-specific commits and focused tests with each change; review all failures before calling a gate complete.
+5. V1 and `main` stay untouched unless the user explicitly requests a reviewed merge.
+
+## Progress snapshot
+
+| Goal | State | Verified evidence |
+|---|---|---|
+| G0 — V2 isolation/tracker | COMPLETE | V2 branch created from source SHA; this file committed |
+| G1 — Trace + NLU modes | NOT STARTED | — |
+| G2 — Grounding + clarification | NOT STARTED | — |
+| G3 — Verifier + safe policy | NOT STARTED | — |
+| G4 — Windows end-to-end product tests | NOT STARTED | — |
+| G5 — Dataset/run audit + baseline | NOT STARTED | — |
+| G6 — Retraining + novelty experiments | NOT STARTED | — |
+| G7 — Final GUI + packaging/report | NOT STARTED | — |
+
+**Completed: 1/8.** V1 feature branch, integration branches, `main`, original models and Drive data are unchanged.
