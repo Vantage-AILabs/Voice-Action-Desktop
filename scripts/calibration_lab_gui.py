@@ -254,6 +254,14 @@ def runtime_summary(value: dict) -> str:
         lines.append(component.upper() + ": " + str(item.get("status", "not_enabled")))
         if item.get("error_type"):
             lines.append("  Error class: " + str(item["error_type"]))
+        proxy = item.get("verifier_proxy_queue") or {}
+        if proxy:
+            lines.append("  Verifier synthetic proxy candidates: " +
+                         str(proxy.get("count")) + " rows; task proxy +" +
+                         str(proxy.get("synthetic_positive_task_proxy")) + " / -" +
+                         str(proxy.get("synthetic_negative_task_proxy")) +
+                         " / unknown " + str(proxy.get("unknown_task_proxy")))
+            lines.append("  NOT trained, NOT human-reviewed, NOT live calibration")
     calibration = value.get("verifier_calibration", "not_requested")
     lines += ["", "Verifier calibration: " + str(calibration),
               "", "Fixture scores are NOT real NLU accuracy or calibrated Q_task.",
@@ -737,7 +745,16 @@ class CalibrationLabGUI:
                     body += (f"{intent}: intent={row['intent_exact']:.1%} "
                              f"slots={row['slots_exact']:.1%} "
                              f"proposal={row['proposal_exact']:.1%} "
+                             f"entity={row.get('entity_target_exact_on_labeled_cases')} "
+                             f"wrong-actions={row.get('wrong_action_candidates', 0)} "
+                             f"p95-model-ms={row.get('p95_model_ms')} "
                              f"count={row['count']}\n")
+                body += ("  Detailed failures: " + backend +
+                         "/error_cases.csv (local reports folder)\n")
+                for scenario, row in sorted(model_summary.get("per_scenario", {}).items()):
+                    if row.get("wrong_action_candidates") or row.get("slots_exact", 1) < 1:
+                        body += (f"  {scenario}: slots={row['slots_exact']:.1%}"
+                                 f" wrong-actions={row['wrong_action_candidates']}\n")
         cal_report = read_json(folder / "verifier" / "audit.json")
         if cal_report.get("calibration"):
             body += "\n\nOFFLINE VERIFIER TEMPERATURE AUDIT · RESEARCH ONLY\n"
