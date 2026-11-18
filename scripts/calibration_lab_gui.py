@@ -710,6 +710,26 @@ class CalibrationLabGUI:
             body += "\n\nPER-INTENT FIXTURE ROUTES (not model accuracy)\n"
             for intent, row in sorted(fixture["per_intent"].items()):
                 body += f"{intent}: cases={row['count']}  clarification={row['clarifications']}\n"
+        for backend in ("qwen", "distilbert"):
+            model_summary = read_json(folder / backend / "summary.json")
+            if model_summary.get("per_intent"):
+                body += "\n\n" + backend.upper() + " ACTUAL MODEL INFERENCE ON SYNTHETIC TEXT\n"
+                body += "These are local model scores, NOT microphone accuracy.\n"
+                for intent, row in sorted(model_summary["per_intent"].items()):
+                    body += (f"{intent}: intent={row['intent_exact']:.1%} "
+                             f"slots={row['slots_exact']:.1%} "
+                             f"proposal={row['proposal_exact']:.1%} "
+                             f"count={row['count']}\n")
+        cal_report = read_json(folder / "verifier" / "audit.json")
+        if cal_report.get("calibration"):
+            body += "\n\nOFFLINE VERIFIER TEMPERATURE AUDIT · RESEARCH ONLY\n"
+            for head, detail in sorted(cal_report["calibration"].items()):
+                body += head + ": " + str(detail.get("status", "unavailable")) + "\n"
+                if detail.get("temperature") is not None:
+                    body += "  Fitted temperature: " + str(detail["temperature"]) + "\n"
+                    metrics = detail.get("independent_holdout_after") or {}
+                    body += ("  Holdout Brier: " + str(metrics.get("brier")) +
+                             "  ECE: " + str(metrics.get("ece_10")) + "\n")
         self.report_text.delete("1.0", "end")
         self.report_text.insert("end", body)
 
