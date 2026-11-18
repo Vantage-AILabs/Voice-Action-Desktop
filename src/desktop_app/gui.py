@@ -117,6 +117,9 @@ class App:
         self.service.cancel()
         self.phrase.set('')
         self.confirm.state(['disabled'])
+        if hasattr(self, 'answer_button'):
+            self.answer_button.state(['disabled'])
+            self.dialogue_question.set('')
 
     def _mode_changed(self, *_):
         if self.mode.get() not in MODES:
@@ -148,6 +151,15 @@ class App:
         ttk.Button(row, text='Interpret text / preview', command=self.prepare).pack(side='left')
         ttk.Button(row, text='Record 5 seconds / preview', command=self.microphone).pack(side='left', padx=8)
         ttk.Button(row, text='Cancel pending action', command=self.invalidate).pack(side='left')
+        self.dialogue_question = tk.StringVar(value='')
+        ttk.Label(self.run_tab, textvariable=self.dialogue_question, wraplength=1040).pack(anchor='w', pady=4)
+        answer_row = ttk.Frame(self.run_tab)
+        answer_row.pack(fill='x', pady=2)
+        self.answer = tk.StringVar()
+        ttk.Entry(answer_row, textvariable=self.answer, width=70).pack(side='left', fill='x', expand=True)
+        self.answer_button = ttk.Button(answer_row, text='Answer clarification',
+                                        command=self.answer_clarification, state='disabled')
+        self.answer_button.pack(side='left', padx=8)
         self.result = tk.Text(self.run_tab, height=26, wrap='word')
         self.result.pack(fill='both', expand=True, pady=10)
         ttk.Label(self.run_tab, text='Type the exact CONFIRM phrase shown in the review, then execute:').pack(anchor='w')
@@ -184,6 +196,19 @@ class App:
 
     def prepared(self, response):
         self.output(self.result, response)
+        dialogue = response.get('dialogue') or {}
+        if dialogue.get('status') == 'awaiting_reply':
+            candidates = response.get('candidates') or []
+            names = '; '.join(str(x.get('number'))+': '+str(x.get('name'))+
+                              (' ('+str(x['detail'])+')' if x.get('detail') else '')
+                              for x in candidates)
+            self.dialogue_question.set(
+                str(dialogue.get('question') or 'Please clarify the command.')+
+                (' Options: '+names if names else ''))
+            self.answer_button.state(['!disabled'])
+        else:
+            self.dialogue_question.set('')
+            self.answer_button.state(['disabled'])
         trace = response.get('trace') or {}
         nlu, verifier, resolver = (trace.get('nlu') or {}), (trace.get('verifier') or {}), (trace.get('resolver') or {})
         attempts = ', '.join(a.get('backend','?')+':'+a.get('status','?')+
@@ -215,6 +240,16 @@ class App:
                 return self.service.prepare(asr=asr)
             self.job('Recording for 5 seconds, then transcribing…', run,
                      lambda r: self.prepared(r) if generation == self.generation else self.invalidate())
+
+    def answer_clarification(self):
+        if self.busy or not self.answer_button.instate(['!disabled']):
+            return
+        answer = self.answer.get()
+        self.answer_button.state(['disabled'])
+        generation = self.generation
+        self.job('Rechecking your answer against the current workspace…',
+                 lambda: self.service.answer_clarification(answer),
+                 lambda r: self.prepared(r) if generation == self.generation else self.invalidate())
 
     def execute(self):
         if not self.pending or self.busy:
