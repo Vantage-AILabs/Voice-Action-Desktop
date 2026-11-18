@@ -3,7 +3,14 @@ import json
 from pathlib import Path
 import sys
 
-from packaging.calibration_lab.build_windows import stage, archive
+# The repository directory "packaging" must not shadow the PyPI packaging module.
+import importlib.util
+_bundle_spec = importlib.util.spec_from_file_location(
+    "_calibration_lab_bundle", Path("packaging/calibration_lab/build_windows.py"))
+_bundle = importlib.util.module_from_spec(_bundle_spec)
+assert _bundle_spec.loader is not None
+_bundle_spec.loader.exec_module(_bundle)
+stage, archive = _bundle.stage, _bundle.archive
 from scripts.calibration_lab_gui import (
     blank_config, candidate_python, check_bundle, command_for_python,
     merge_previous_config, read_json, report_folders, runtime_summary,
