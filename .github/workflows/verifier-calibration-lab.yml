@@ -6,6 +6,7 @@ on:
       - feature/verifier-calibration-lab
     paths:
       - "scripts/calibration_lab.py"
+      - "scripts/calibration_lab_suites.py"
       - "scripts/calibration_lab_gui.py"
       - "packaging/calibration_lab/**"
       - "START_CALIBRATION_LAB.cmd"
