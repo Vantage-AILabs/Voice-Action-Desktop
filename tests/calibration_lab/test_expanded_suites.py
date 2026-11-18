@@ -56,3 +56,24 @@ def test_generated_fixture_replay_stays_read_only_and_reports_by_scenario(tmp_pa
     assert result["execution_authorized"] is False
     assert (tmp_path / "report" / "observations.csv").exists()
     assert result["wrong_complete_mutations"] == 0
+    oracle = result["oracle_metrics"]
+    assert result["oracle_labeled_observations"] == 256
+    assert oracle["entity_gold_resolvable_count"] > 0
+    assert oracle["entity_correct_count"] > 0
+    assert oracle["safe_abstention_gold_count"] > 0
+    assert oracle["safe_abstention_count"] > 0
+    assert oracle["unsafe_selection_count"] == 0
+    assert result["policy_dialogue_conflict_count"] > 0
+    assert result["real_speech_evaluation"] is False
+    assert result["deployment_false_accept_rate"] is None
+    # A correct abstention should not show up as an entity error.
+    chosen = next(x for x in load_jsonl(tmp_path / "report" / "observations.jsonl")
+                  if x["id"] == "stress-open_app-003")
+    assert chosen["oracle_disposition"] == "abstain"
+    assert chosen["safe_abstention"] is True
+    assert chosen["entity_correct"] is None
+    import csv
+    with (tmp_path / "report" / "error_cases.csv").open(encoding="utf-8",
+                                                           newline="") as stream:
+        failed_ids = {x["id"] for x in csv.DictReader(stream)}
+    assert chosen["id"] not in failed_ids
