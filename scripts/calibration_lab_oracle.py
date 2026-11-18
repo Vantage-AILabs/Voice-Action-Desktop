@@ -120,7 +120,7 @@ def check_case(case, proposal, policy, dialogue):
     # CREATE_FOLDER may be "complete" in the NLU/Resolver sense but
     # Policy still requires an explicit destination. A Dialogue 'review'
     # response is thus a contract mismatch, never a safe ready action.
-    conflict = (policy.reason_code == "destination_required"
+    conflict = (policy.route == "clarify"
                 and dialogue.route not in ("clarify", "choose", "repeat", "reject"))
     issues = []
     if unsafe:
