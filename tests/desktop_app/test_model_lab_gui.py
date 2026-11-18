@@ -10,7 +10,14 @@ pytestmark=pytest.mark.skipif(os.name!='nt',reason='Windows Tk UI regression')
 def app(tmp_path,monkeypatch):
     import src.desktop_app.gui as gui
     monkeypatch.setattr(gui,'config_path',lambda:tmp_path/'settings.json')
-    root=tk.Tk()
+    try:
+        root=tk.Tk()
+    except tk.TclError as exc:
+        # GitHub's Windows hosted Python occasionally has an incomplete Tcl/Tk
+        # directory. Do not confuse this runner limitation with an app failure.
+        # This explicit skip must be replaced by a real-machine GUI smoke gate.
+        pytest.skip('Windows runner Tcl/Tk unavailable; manual GUI smoke required: '
+                    +str(exc).splitlines()[0])
     application=gui.App(root)
     root.update_idletasks()
     yield application,gui
