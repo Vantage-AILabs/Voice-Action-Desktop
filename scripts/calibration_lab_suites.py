@@ -16,7 +16,7 @@ from collections import Counter
 SUITES = {"balanced": 32, "stress": 100}
 INTENTS = ("OPEN_APP", "COPY_FILE", "MOVE_FILE", "RENAME_FILE",
            "CREATE_FOLDER", "FIND_FILE", "NO_ACTION", "OOS")
-VERSION = "synthetic_text_stress_v1"
+VERSION = "synthetic_text_stress_v2"
 
 
 def _pieces(*chunks):
@@ -78,7 +78,14 @@ def make_case(intent, i, scenario, split):
     archive, work = f"Archive_{ix}", f"Work_{ix}"
     editor, viewer = f"Editor_{ix}", f"Viewer_{ix}"
     wrong_file = f"missing_{ix}.pdf"
+    disposition = ("no_action" if intent == "NO_ACTION" else
+                   "out_of_scope" if intent == "OOS" else
+                   "search_only" if intent == "FIND_FILE" else
+                   "abstain" if scenario in
+                   ("missing", "ambiguous", "asr_typo", "unavailable") else
+                   "resolve")
     meta = {"id": f"stress-{intent.lower()}-{ix}", "intent": intent,
+            "expected_disposition": disposition,
             "family_id": f"synthetic-family-{ix}", "split": split,
             "scenario": scenario,
             "provenance": VERSION,
@@ -246,6 +253,7 @@ def write_suite(output: Path, suite: str, *, seed: int = 17):
         "reference_is_real_audio": False,
         "dataset_is_independent_real_world_test": False,
         "model_outputs_used_as_ground_truth": False,
+        "oracle_label_source": "authored_synthetic_case_annotations_v2",
         "deployment_calibration_allowed": False,
         "execution_authorized": False,
         "limitations": [
