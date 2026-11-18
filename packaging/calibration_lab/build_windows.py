@@ -129,6 +129,22 @@ def main():
             or report.get("fixture_replay", {}).get("observations") != 18
             or report.get("errors")):
         raise RuntimeError("Packaged batch smoke unsafe or incomplete")
+    # Also verify the new generated balanced suite from the staged source.
+    smoke_balanced = temp / "bundle-balanced"
+    subprocess.run([
+        sys.executable, "-m", "scripts.calibration_lab_batch",
+        "--suite", "balanced", "--repeat", "1",
+        "--out-root", str(smoke_balanced)], cwd=output,
+        timeout=120, check=True)
+    balanced_reports = list(smoke_balanced.glob("*/BATCH_SUMMARY.json"))
+    if len(balanced_reports) != 1:
+        raise RuntimeError("Packaged balanced benchmark missing")
+    balanced_report = json.loads(balanced_reports[0].read_text(encoding="utf-8"))
+    if (balanced_report.get("execution_authorized") is not False
+            or balanced_report.get("case_count") != 256
+            or balanced_report.get("errors")
+            or balanced_report.get("fixture_replay", {}).get("observations") != 256):
+        raise RuntimeError("Packaged balanced benchmark unsafe or incomplete")
     print("Built package:", archive(output))
 
 
