@@ -1,15 +1,14 @@
 name: Windows desktop package
 on:
   push:
-    branches: [feature/windows-voice-assistant-app]
+    branches: [feature/voice-assistant-v2-product-research]
     paths:
       - 'src/**'
       - 'v33_integration/**'
       - 'schemas/**'
       - 'configs/**'
       - 'packaging/**'
-      - 'tests/desktop_app/**'
-      - 'tests/packaging/**'
+      - 'tests/**'
       - '*.cmd'
       - 'requirements-desktop-app.txt'
       - 'docs/WINDOWS*'
