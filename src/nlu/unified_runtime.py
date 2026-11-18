@@ -1,13 +1,14 @@
 """Safe text-to-ActionProposal integration; does NOT execute desktop commands.
 
-The Qwen 4B QLoRA parser is preferred; the portable DistilBERT T36 parser
-is used only if Qwen is unavailable, throws, or produces invalid data.
-Model probabilities from these different families are NOT compared.
+V2 supports four explicit modes: primary/fallback, Qwen-only, T36-only,
+and read-only side-by-side comparison. Neither confidence scores nor output
+from the research-only comparison authorize desktop actions.
 """
 from __future__ import annotations
 
 import json
 import re
+from time import perf_counter
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any, Protocol
@@ -15,6 +16,7 @@ from typing import Any, Protocol
 from src.resolver.er_runtime import Registry, Resolver
 
 _SCHEMA = Path(__file__).resolve().parents[2] / 'configs' / 'nlu' / 'schema.json'
+MODES = ('primary_fallback', 'qwen_only', 'distilbert_only', 'compare_no_execute')
 
 
 class ParserBackend(Protocol):
@@ -96,10 +98,13 @@ class UnifiedNLURuntime:
     distilbert: ParserBackend | None = None
     schema_path: str | Path | None = None
     resolution_method: str = 'lexical'
+    mode: str = 'primary_fallback'
 
     def __post_init__(self):
         if self.resolution_method not in {'lexical', 'minilm'}:
             raise ValueError('Unsupported entity ranking method')
+        if self.mode not in MODES:
+            raise ValueError('Unknown NLU mode')
         _load_contract(self.schema_path)
 
     @classmethod
@@ -112,41 +117,80 @@ class UnifiedNLURuntime:
         if not isinstance(text, str) or not text.strip() or len(text) > 4096:
             raise ValueError('Transcript must be nonempty and at most 4096 characters')
 
-        errors = []
-        for name, backend in [('qwen_4b_qlora', self.qwen), ('distilbert_t36', self.distilbert)]:
+        available = {'qwen_4b_qlora': self.qwen is not None,
+                     'distilbert_t36': self.distilbert is not None}
+        choices = {
+            'primary_fallback': [('qwen_4b_qlora', self.qwen),
+                                 ('distilbert_t36', self.distilbert)],
+            'qwen_only': [('qwen_4b_qlora', self.qwen)],
+            'distilbert_only': [('distilbert_t36', self.distilbert)],
+            'compare_no_execute': [('qwen_4b_qlora', self.qwen),
+                                   ('distilbert_t36', self.distilbert)],
+        }[self.mode]
+        attempts, errors, comparisons = [], [], []
+
+        for name, backend in choices:
             if backend is None:
+                attempts.append({'backend': name, 'status': 'not_loaded',
+                                 'latency_ms': 0.0})
                 continue
+            started = perf_counter()
             try:
-                canonical = normalize_parser_output(backend.predict(text), text, schema_path=self.schema_path)
+                canonical = normalize_parser_output(
+                    backend.predict(text), text, schema_path=self.schema_path)
                 proposal, evidence = self.resolver.resolve_action(
                     canonical, method=self.resolution_method, request_id=request_id,
                     expected_workspace_version=self.resolver.registry.workspace_version,
                 )
                 if proposal['resolution_status'] == 'invalid':
                     raise ValueError('Entity resolver rejected parser output')
-                # Resolution completeness is not a safety/verifier decision.
-                location_needed = canonical['intent'] == 'CREATE_FOLDER' and proposal['arguments']['destination_id'] is None
-                next_step = 'verifier_required' if proposal['resolution_status'] == 'complete' else proposal['resolution_status']
+                elapsed = round((perf_counter() - started) * 1000, 3)
+                attempts.append({'backend': name, 'status': 'ok',
+                                 'latency_ms': elapsed})
+                if self.mode == 'compare_no_execute':
+                    # Comparison is strictly observational: never select a proposal
+                    # and never make one available to DesktopService's executor.
+                    comparisons.append({'backend': name, 'nlu': canonical,
+                                        'action_proposal': proposal,
+                                        'resolver_evidence': evidence})
+                    continue
+                location_needed = (canonical['intent'] == 'CREATE_FOLDER'
+                                   and proposal['arguments']['destination_id'] is None)
+                next_step = ('verifier_required'
+                             if proposal['resolution_status'] == 'complete'
+                             else proposal['resolution_status'])
                 if location_needed and proposal['resolution_status'] == 'complete':
                     next_step = 'location_policy_or_confirmation_required'
                 elif canonical['intent'] in {'NO_ACTION', 'OOS'}:
                     next_step = 'no_execution'
                 return {
                     'schema_version': '0.1', 'request_id': request_id,
-                    'text': text, 'backend': name, 'nlu': canonical,
-                    'action_proposal': proposal, 'resolver_evidence': evidence,
-                    'next_step': next_step, 'execution_authorized': False,
-                    'fallback_used': name == 'distilbert_t36',
+                    'text': text, 'mode': self.mode, 'backend': name,
+                    'backend_availability': available, 'backend_attempts': attempts,
+                    'nlu': canonical, 'action_proposal': proposal,
+                    'resolver_evidence': evidence, 'next_step': next_step,
+                    'execution_authorized': False,
+                    'fallback_used': self.mode == 'primary_fallback' and name == 'distilbert_t36',
                     'previous_backend_errors': errors,
                 }
             except Exception as exc:
-                # Failover must not conceal why Qwen failed. Do not expose raw model
-                # prompts, file paths, or other private details to the caller.
-                errors.append({'backend': name, 'error_type': type(exc).__name__})
-        return {
+                # Error *types* only; do not leak exception text containing paths.
+                error_type = type(exc).__name__
+                errors.append({'backend': name, 'error_type': error_type})
+                attempts.append({'backend': name, 'status': 'error',
+                                 'error_type': error_type,
+                                 'latency_ms': round((perf_counter()-started)*1000, 3)})
+
+        result = {
             'schema_version': '0.1', 'request_id': request_id,
-            'text': text, 'backend': None, 'nlu': None,
-            'action_proposal': None, 'resolver_evidence': None,
-            'next_step': 'nlu_unavailable', 'execution_authorized': False,
-            'fallback_used': False, 'previous_backend_errors': errors,
+            'text': text, 'mode': self.mode, 'backend': None,
+            'backend_availability': available, 'backend_attempts': attempts,
+            'nlu': None, 'action_proposal': None, 'resolver_evidence': None,
+            'next_step': 'nlu_unavailable',
+            'execution_authorized': False, 'fallback_used': False,
+            'previous_backend_errors': errors,
         }
+        if self.mode == 'compare_no_execute':
+            result['next_step'] = 'comparison_only_no_execution'
+            result['comparison'] = comparisons
+        return result
