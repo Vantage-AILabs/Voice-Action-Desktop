@@ -171,3 +171,30 @@ def test_bound_completion_rejects_injected_entity(tmp_path):
     with pytest.raises(ValueError, match='selection_not_grounded'):
         complete_proposal(workspace, proposal, 'source_id',
                           selected_entity_id='attacker_forged_id')
+
+
+def test_two_missing_fields_can_be_clarified_in_order_without_execution(tmp_path):
+    parser = Parser('COPY_FILE', [])
+    root, service = service_for(tmp_path, parser)
+    (root / 'a.txt').write_text('source')
+    (root / 'dest').mkdir()
+    first = service.prepare(text='copy the file into the folder')
+    assert first['review'] is None
+    assert first['dialogue']['field'] == 'source_id'
+
+    second = service.answer_clarification('a.txt')
+    assert second['status'] == 'awaiting_reply'
+    assert second['review'] is None
+    assert second['dialogue']['field'] == 'destination_id'
+    assert second['trace']['resolver']['status'] == 'missing_fields'
+    assert second['trace']['resolver']['arguments']['source_id'] is not None
+    assert service.executor is None
+
+    final = service.answer_clarification('dest')
+    assert final['status'] == 'review_ready'
+    assert final['review']['token']
+    assert final['clarified_proposal']['resolution_status'] == 'complete'
+    assert final['clarified_proposal']['arguments']['source_id']
+    assert final['clarified_proposal']['arguments']['destination_id']
+    assert final['trace']['verifier']['q_task'] is None
+    assert not (root / 'dest' / 'a.txt').exists()
