@@ -16,7 +16,7 @@ def test_negative_command_wrongly_parsed_as_copy_is_flagged(tmp_path):
     for case in original:
         pred = {"id": case["id"], "producer": "real_model", "asr_text": case["text"],
                 "intent": case["intent"], "slots": case["slots"]}
-        if case["intent"] == "NO_ACTION" and case["text"].startswith("Do not copy "):
+        if case["id"] == "stress-no_action-000":
             pred["intent"] = "COPY_FILE"
             pred["slots"] = [
                 {"role": "SOURCE", "value": "report_000.pdf"},
