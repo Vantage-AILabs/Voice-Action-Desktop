@@ -58,3 +58,19 @@ def test_loaded_and_unloaded_status_is_always_visible(app):
     assert a.model_summary.item('qwen','values')[1]=='Not loaded'
     a.daily.loaded.clear();a.refresh_model_status()
     assert a.model_summary.item('whisper','values')[2]=='Not loaded'
+
+
+def test_v2_nlu_mode_selector_is_saved_and_invalidate_review(app):
+    import json
+    a,_ = app
+    assert a.mode.get() == 'primary_fallback'
+    a.mode.set('distilbert_only')
+    a._mode_changed()
+    assert a.config['nlu_mode'] == 'distilbert_only'
+    assert json.loads(a.path.read_text(encoding='utf-8'))['nlu_mode'] == 'distilbert_only'
+    a.mode.set('compare_no_execute')
+    a._mode_changed()
+    assert a.config['nlu_mode'] == 'compare_no_execute'
+    assert a.pending is None
+    assert a.confirm.instate(['disabled'])
+    assert 'never executes' in a.trace_summary.get()
