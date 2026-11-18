@@ -39,6 +39,7 @@ jobs:
           tests/desktop_app/test_service.py tests/desktop_app/test_app_verification.py
           tests/desktop_app/test_model_setup.py tests/desktop_app/test_model_lab_gui.py
           tests/packaging tests/integration/test_unified_nlu_runtime.py
+          tests/integration/test_v2_nlu_modes.py
           tests/integration/test_windows_app_registry.py tests/integration/test_windows_preflight.py
           tests/executor/test_manual_windows_open_app.py
           --junitxml=windows-test-results.xml
