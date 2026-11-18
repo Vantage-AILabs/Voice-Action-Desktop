@@ -29,7 +29,7 @@ def proposal(intent="COPY_FILE", status="complete", **updated):
 
 def result(row, *, policy_reason="hard_checks_required",
            policy_route="reject", dialogue_route="review_required"):
-    return check_case(row, proposal(**{}) if False else row["prediction"],
+    return check_case(row, row["prediction"],
                       SimpleNamespace(reason_code=policy_reason, route=policy_route),
                       SimpleNamespace(route=dialogue_route))
 
