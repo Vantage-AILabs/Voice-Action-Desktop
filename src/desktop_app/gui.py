@@ -115,6 +115,8 @@ class App:
         self.generation += 1
         self.pending = None
         self.service.cancel()
+        if hasattr(self, 'verifier_summary'):
+            self.verifier_summary.set('Verifier: previous observation invalidated; preview again.')
         self.phrase.set('')
         self.confirm.state(['disabled'])
         if hasattr(self, 'answer_button'):
@@ -143,6 +145,8 @@ class App:
         ttk.Label(mode_row, text='compare_no_execute: both models, read-only').pack(side='left')
         self.trace_summary = tk.StringVar(value='No command inspected yet.')
         ttk.Label(self.run_tab, textvariable=self.trace_summary, wraplength=1060).pack(anchor='w', pady=3)
+        self.verifier_summary = tk.StringVar(value='Verifier: no new observation. Research scores cannot authorize file actions.')
+        ttk.Label(self.run_tab, textvariable=self.verifier_summary, wraplength=1060).pack(anchor='w', pady=3)
         self.text = tk.StringVar()
         ttk.Entry(self.run_tab, textvariable=self.text, width=100).pack(fill='x', pady=8)
         self.text.trace_add('write', lambda *_: self.invalidate())
@@ -219,6 +223,16 @@ class App:
             ' | Resolver: '+str(resolver.get('status'))+
             ' | Verifier: '+str(verifier.get('state'))+
             ' | Backends: '+attempts)
+        diagnostic = response.get('verification') or trace.get('verification_diagnostics') or {}
+        snapshot = response.get('read_only_os_snapshot') or trace.get('read_only_os_snapshot') or {}
+        def score_label(value):
+            return ('unavailable' if value is None else f'{value:.3f}')
+        self.verifier_summary.set(
+            'Verifier [research only]: Q_sem '+score_label(diagnostic.get('q_sem'))+
+            ' | Q_task '+score_label(diagnostic.get('q_task'))+
+            ' | Why: '+str(diagnostic.get('reason_code','not_checked'))+
+            ' | Filesystem snapshot: '+str(snapshot.get('status','not_checked'))+
+            ' | Explicit review still required.')
         self.pending = response.get('review')
         if self.pending:
             self.confirm.state(['!disabled'])
