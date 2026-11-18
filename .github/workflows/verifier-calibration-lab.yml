@@ -6,6 +6,8 @@ on:
       - feature/verifier-calibration-lab
     paths:
       - "scripts/calibration_lab.py"
+      - "scripts/calibration_lab_batch.py"
+      - "RUN_CALIBRATION_LAB.cmd"
       - "configs/calibration_lab/**"
       - "tests/calibration_lab/**"
       - ".github/workflows/verifier-calibration-lab.yml"
@@ -39,13 +41,17 @@ jobs:
       - name: Install test dependencies (no torch/model weights)
         run: python -m pip install pytest numpy jsonschema rapidfuzz
       - name: Verify eight-intent replay and calibration safety gates
-        run: python -m pytest -q tests/calibration_lab/test_calibration_lab.py
+        run: python -m pytest -q tests/calibration_lab
       - name: Run automated five-pass fixture batch (no confirmation/execution)
         run: python -m scripts.calibration_lab replay --repeat 5 --out artifacts/local/calibration_lab/ci-fixture
+      - name: Run one-click batch orchestrator on frozen fixtures
+        run: python -m scripts.calibration_lab_batch --repeat 2 --out-root artifacts/local/calibration_lab/ci-batches
       - name: Upload research-only JSON CSV Markdown evidence
         uses: actions/upload-artifact@v4
         with:
           name: calibration-lab-${{ matrix.os }}
-          path: artifacts/local/calibration_lab/ci-fixture/
+          path: |
+            artifacts/local/calibration_lab/ci-fixture/
+            artifacts/local/calibration_lab/ci-batches/
           if-no-files-found: error
           retention-days: 14
