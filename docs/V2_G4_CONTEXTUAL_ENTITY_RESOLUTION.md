@@ -36,12 +36,20 @@ OS action (never automatic based on fuzzy/phonetic similarity)
 
 ## Implementation contract
 
-- `src/desktop_app/contextual_candidates.py` wraps the existing
-  `Resolver.rank` over the current **approved Workspace registry**, not a
-  general search across the user's drives. The first five entries are filtered
-  by a **suggestion-only** minimum normalized lexical score of **0.72**,
-  verified entity type and a current no-link approved path. The threshold is
-  a heuristic, *not* confidence or an authorization criterion.
+- `src/desktop_app/contextual_candidates.py` ranks candidates from the
+  current **approved Workspace registry**, not from other drives. Alongside
+  `Resolver.rank`, file mentions without an extension are also compared with
+  the file's **stem** (basename before `.txt`, `.pdf`, etc.). The suggestion-only
+  threshold stays at **0.72**; for `loka` versus `loca.txt`, full-name lexical
+  score was **0.675** in the real user trace, while `loka` vs `loca` stem
+  similarity by SequenceMatcher is **0.75**. Top five suggestions require a
+  current typed, no-link approved path. A similarity score is not a calibrated
+  probability and NEVER authorizes an action.
+- A clarification question now has a **180-second deadline** (previously 60
+  seconds); a subsequent source/destination question receives its own fresh
+  180-second window. When the time expires, the request still fails closed;
+  the user must prepare it again. The GUI clears the previous option input
+  when a new clarification question appears.
 - A source/destination **spoken mention must exist** in the parser output;
   otherwise no random filenames are suggested. `NO_ACTION` and `OOS`
   continue to have no execution path. The original ASR transcript and Qwen
@@ -67,9 +75,11 @@ OS action (never automatic based on fuzzy/phonetic similarity)
 ## Acceptance evidence and remaining limits
 
 Focused tests: `tests/desktop_app/test_v2_contextual_candidates.py` cover
-`loka -> loca`, two sequential spelling corrections, wrong option, stale
-workspace, missing spoken mention, unapproved path, manual-review-only and
-comparison-mode no-execution. They run in the same Windows CI as existing
+`loka -> loca`, `loka -> loca.txt`, two identical `dist` destinations followed
+by a suggested source, new per-question 180s timeout, identical stems/different
+extensions, two sequential spelling corrections, wrong option, stale workspace,
+missing spoken mention, unapproved path, manual-review-only and comparison-mode
+no-execution. They run in the same Windows CI as existing
 native executor and NLU tests.
 
 These are disposable-workspace tests with fake parsers, **not** a live-ASR
