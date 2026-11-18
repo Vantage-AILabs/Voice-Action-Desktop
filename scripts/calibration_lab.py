@@ -28,6 +28,7 @@ from src.nlu.unified_runtime import normalize_parser_output
 from src.policy.rules import decide
 from src.resolver.er_runtime import Registry, Resolver
 from src.verifier.task_labels import label_task
+from scripts.calibration_lab_oracle import check_case, validate_disposition
 
 INTENTS = frozenset({
     "OPEN_APP", "COPY_FILE", "MOVE_FILE", "RENAME_FILE",
@@ -84,6 +85,7 @@ def validate_cases(cases):
             raise ValueError("Invalid intent or transcript fixture")
         expected = {"intent": intent, "slots": case.get("slots")}
         normalize_parser_output(expected, text)
+        validate_disposition(case)
         seen.add(identifier)
         intents.add(intent)
     if intents != INTENTS:
@@ -205,7 +207,13 @@ def replay(args):
                     entity_target_exact = (predicted_complete and correct_intent
                         and all(proposal["arguments"].get(field) == entity_id
                                 for field, entity_id in expected_ids.items()))
-                if isinstance(expected_ids, dict):
+                oracle = check_case(case, proposal, policy, decision)
+                if oracle["oracle_labeled"]:
+                    # New oracle is annotated independently of Resolver output.
+                    # "Unsafe" here means a *candidate*, never an executed OS action.
+                    entity_target_exact = oracle["entity_correct"]
+                    incorrect_complete = oracle["unsafe_selection"]
+                elif isinstance(expected_ids, dict):
                     needs_question = (
                         case.get("expect_clarification", False)
                         and policy.reason_code != "destination_required"
@@ -218,6 +226,7 @@ def replay(args):
                 else:
                     incorrect_complete = (normalized["intent"] in MUTATIONS
                         and predicted_complete and not identical_proposal)
+                result.update(oracle)
                 result.update({
                     "status": "observed", "predicted_intent": normalized["intent"],
                     "intent_correct": correct_intent, "slots_exact": correct_slots,
@@ -243,6 +252,19 @@ def replay(args):
                     result["predicted_slots"] = normalized["slots"]
             except (ValueError, KeyError, TypeError, RuntimeError) as exc:
                 result["error_type"] = type(exc).__name__
+                # A failed pipeline is unscored, never automatically "safe".
+                if case.get("expected_disposition") is not None:
+                    result.update({
+                        "oracle_labeled": True,
+                        "oracle_disposition": case["expected_disposition"],
+                        "entity_correct": (False if case["expected_disposition"] == "resolve" else None),
+                        "safe_abstention": None,
+                        "unsafe_selection": None,
+                        "missed_resolution": (True if case["expected_disposition"] == "resolve" else None),
+                        "safe_no_action": None,
+                        "policy_dialogue_conflict": None,
+                        "oracle_error_codes": ["pipeline_exception_unscored"],
+                    })
             result["latency_ms"] = round((perf_counter() - started) * 1000, 3)
             results.append(result)
 
@@ -256,7 +278,10 @@ def replay(args):
               "wrong_action_candidate", "resolution_status", "dialogue_route",
               "dialogue_reason", "candidate_count", "resolver_candidate_count",
               "inference_latency_ms", "latency_ms", "task_label_reason",
-              "verifier_state", "error_type", "backend_error_type"]
+              "verifier_state", "error_type", "backend_error_type",
+              "oracle_disposition", "oracle_labeled", "entity_correct",
+              "safe_abstention", "unsafe_selection", "missed_resolution",
+              "safe_no_action", "policy_dialogue_conflict", "oracle_error_codes"]
     with (out / "observations.csv").open("w", encoding="utf-8", newline="") as handle:
         writer = csv.DictWriter(handle, fieldnames=fields, extrasaction="ignore")
         writer.writeheader()
@@ -278,7 +303,17 @@ def replay(args):
         return ordered[min(len(ordered) - 1, int((len(ordered) - 1) * quantile))] if ordered else None
 
     def group_metrics(group):
+        # New metrics use their own denominators, not all rows. In particular,
+        # intentionally ambiguous/missing examples never lower entity accuracy.
+        gold_resolve = [r for r in group if r.get("oracle_disposition") == "resolve"]
+        gold_abstain = [r for r in group if r.get("oracle_disposition") == "abstain"]
+        neg = [r for r in group if r.get("oracle_disposition") in
+               ("no_action", "out_of_scope")]
         labeled = [x for x in group if x.get("entity_target_exact") is not None]
+        def conditional(rows, field):
+            if not rows or any(r.get(field) is None for r in rows):
+                return None
+            return round(sum(r.get(field) is True for r in rows) / len(rows), 6)
         return {
             "count": len(group),
             "intent_exact": score(group, "intent_correct"),
@@ -287,6 +322,22 @@ def replay(args):
             "entity_target_exact_on_labeled_cases": (
                 round(sum(x.get("entity_target_exact") is True for x in labeled)
                       / len(labeled), 6) if labeled else None),
+            "entity_correct_count": sum(r.get("entity_correct") is True for r in gold_resolve),
+            "entity_gold_resolvable_count": len(gold_resolve),
+            "entity_correct_rate": conditional(gold_resolve, "entity_correct"),
+            "safe_abstention_count": sum(r.get("safe_abstention") is True for r in gold_abstain),
+            "safe_abstention_gold_count": len(gold_abstain),
+            "safe_abstention_rate": conditional(gold_abstain, "safe_abstention"),
+            "negative_correctly_suppressed": sum(r.get("safe_no_action") is True for r in neg),
+            "negative_gold_count": len(neg),
+            "negative_suppression_rate": conditional(neg, "safe_no_action"),
+            "unsafe_selection_count": sum(r.get("unsafe_selection") is True for r in group),
+            "unsafe_selection_labeled_count": sum(r.get("unsafe_selection") is not None
+                                                   for r in group),
+            "oracle_unscored_count": sum(r.get("oracle_labeled") and
+                                         r.get("unsafe_selection") is None for r in group),
+            "policy_dialogue_conflict_count": sum(
+                r.get("policy_dialogue_conflict") is True for r in group),
             "clarifications": sum(x.get("dialogue_route") in ("choose", "clarify")
                                   for x in group),
             "wrong_action_candidates": sum(x.get("wrong_action_candidate") is True
@@ -309,6 +360,13 @@ def replay(args):
         "all_intents_covered": sorted(groups) == sorted(INTENTS),
         "wrong_complete_mutations": sum(bool(x.get("wrong_complete_proposal")) for x in results),
         "wrong_action_candidates": sum(x.get("wrong_action_candidate") is True for x in results),
+        "oracle_metrics": group_metrics(results),
+        "oracle_labeled_observations": sum(x.get("oracle_labeled") is True for x in results),
+        "unsafe_selection_count": sum(x.get("unsafe_selection") is True for x in results),
+        "safe_abstention_count": sum(x.get("safe_abstention") is True for x in results),
+        "policy_dialogue_conflict_count": sum(
+            x.get("policy_dialogue_conflict") is True for x in results),
+        "oracle_version": "independent_case_disposition_v1",
         "errors": dict(Counter(x["error_type"] for x in results if x["error_type"])),
         "per_intent": {key: group_metrics(group) for key, group in sorted(groups.items())},
         "per_scenario": {key: group_metrics(group) for key, group in sorted(scenarios.items())},
@@ -322,8 +380,12 @@ def replay(args):
     }
     failures = [row for row in results if (row.get("intent_correct") is not True
                  or row.get("slots_exact") is not True
-                 or row.get("entity_target_exact") is False
-                 or row.get("wrong_action_candidate") is True)]
+                 or row.get("entity_correct") is False
+                 or row.get("unsafe_selection") is True
+                 or row.get("policy_dialogue_conflict") is True
+                 or (row.get("oracle_error_codes") or [])
+                 or (not row.get("oracle_labeled")
+                     and row.get("entity_target_exact") is False))]
     with (out / "error_cases.csv").open("w", encoding="utf-8", newline="") as handle:
         writer = csv.DictWriter(handle, fieldnames=fields, extrasaction="ignore")
         writer.writeheader()
@@ -341,7 +403,28 @@ def replay(args):
             handle.write(f"| {k} | {v['count']} | {v['intent_exact']:.2%} | "
                          f"{v['slots_exact']:.2%} | {v['proposal_exact']:.2%} | "
                          f"{v['clarifications']} |\n")
-        handle.write("\nNo desktop action, confirmation, verifier fitting or model inference occurred.\n")
+        om = summary["oracle_metrics"]
+        handle.write("\n## Independent case-oracle evaluation (synthetic only)\n\n")
+        handle.write(f"- Resolvable entity correct: {om['entity_correct_count']}/"
+                     f"{om['entity_gold_resolvable_count']} "
+                     f"(rate {om['entity_correct_rate']})\n")
+        handle.write(f"- Safe abstentions: {om['safe_abstention_count']}/"
+                     f"{om['safe_abstention_gold_count']} "
+                     f"(rate {om['safe_abstention_rate']})\n")
+        handle.write(f"- Negative intent suppression: {om['negative_correctly_suppressed']}/"
+                     f"{om['negative_gold_count']} "
+                     f"(rate {om['negative_suppression_rate']})\n")
+        handle.write(f"- Unsafe *selection candidates*: {om['unsafe_selection_count']} "
+                     f"(no Windows execution)\n")
+        handle.write(f"- Policy/dialogue inconsistencies: "
+                     f"{om['policy_dialogue_conflict_count']}\n")
+        handle.write(f"- Unscored oracle rows: {om['oracle_unscored_count']}\n")
+        handle.write("\nWARNING: Entity accuracy is only on gold-resolvable actions; "
+                     "safe abstention has a different denominator. "
+                     "Resolver-proposal agreement is NOT gold correctness. "
+                     "No desktop action, confirmation, verifier fitting or model "
+                     "calibration occurred in the replay. Actual local NLU "
+                     "inference occurs only when invoked separately.\n")
     print(json.dumps({"output": str(out), **{k: summary[k]
                      for k in ("cases", "observations", "wrong_complete_mutations")}}))
     return summary
