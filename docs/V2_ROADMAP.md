@@ -36,7 +36,9 @@
 - [x] Enforce request/workspace binding, timeout, two-turn limit and cancellation; no "best guess" mutation target.
 - **Gate:** incomplete commands can be completed safely without starting a fresh unrelated request.
 
-**G2 evidence:** New `src/desktop_app/clarification.py` and bound `DesktopService.answer_clarification`; targeted questions, numbered candidate choices, exact alias answer resolution, 60-second expiry, two invalid-attempt cap, at most two distinct missing fields, explicit cancellation, fresh re-inference/workspace check and independent ConfirmedExecutor preflight. Manual answers never inherit old verifier scores and never auto-execute. Windows CI [44371411931](https://github.com/amirbeigi-dev/Whisper-Powered-Voice-to-Action-Desktop-Assistant/actions/runs/44371411931) succeeded with 102 passed / 1 GUI test skipped; model weights and manual live microphone/GUI trials remain pending in G4/G7.\n\n### G3 — Verifier integration, real evidence and safe decision contracts
+**G2 evidence:** New `src/desktop_app/clarification.py` and bound `DesktopService.answer_clarification`; targeted questions, numbered candidate choices, exact alias answer resolution, 60-second expiry, two invalid-attempt cap, at most two distinct missing fields, explicit cancellation, fresh re-inference/workspace check and independent ConfirmedExecutor preflight. Manual answers never inherit old verifier scores and never auto-execute. Windows CI [44371411931](https://github.com/amirbeigi-dev/Whisper-Powered-Voice-to-Action-Desktop-Assistant/actions/runs/44371411931) succeeded with 102 passed / 1 GUI test skipped; model weights and manual live microphone/GUI trials remain pending in G4/G7.
+
+### G3 — Verifier integration, real evidence and safe decision contracts
 - [ ] Expose `q_sem`, `q_task`, `task_head_validated`, missing feature flags, feature schema, calibration lineage, and explicit reasons when values are null.
 - [ ] Separate neural research score from deterministic Windows authority; make real workspace evidence available through read-only, trusted preflight.
 - [ ] No synthetic-only task score or arbitrary threshold can authorize OS execution.
