@@ -24,9 +24,12 @@ class Models:
 
     def scorer(self, registry):
         class NoUnresolvedScoring:
+            def __init__(self, bound_registry):
+                self.registry = bound_registry
+
             def score(self, *args, **kwargs):
                 raise AssertionError('Incomplete proposal must not be scored')
-        return NoUnresolvedScoring()
+        return NoUnresolvedScoring(registry)
 
 
 def setup_service(tmp_path, *, source='loca', target='dist', qsource='loka', qtarget='dist'):
