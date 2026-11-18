@@ -74,3 +74,60 @@ For source-only usage:
     py -3.11 -m scripts.calibration_lab_gui
 
 The older RUN_CALIBRATION_LAB.cmd CLI remains available in the source repo.
+
+
+## Expanded benchmark suites (G5 automated milestone)
+
+On **Run All**, choose one of:
+
+| Suite | Cases | Purpose |
+|---|---:|---|
+| smoke | 18 | Quick historical regression, same 18 existing samples |
+| balanced | 256 | 32 cases per each of eight intents; mixed paraphrase and failure cases |
+| stress | 800 | 100 cases per intent; broader synthetic text stress |
+
+These benchmarks are generated deterministically with seed 17 and a family-split
+manifest. The generated cases contain ordinary, paraphrased, missing-field,
+ambiguous duplicate-entity, simulated ASR typo, unavailable entity and other
+styles. Generated registries use fictional synthetic:// identifiers.
+
+For **real local Qwen or DistilBERT inference**, each model runs once over
+every case in the selected suite. Increasing fixture Repeat only repeats
+deterministic pipeline checks and DOES NOT add independent model samples.
+A larger suite can be more computationally demanding on limited hardware.
+Choose balanced before stress; use smoke to debug model paths.
+
+Each new run stores the dataset under its own private run directory:
+
+    dataset/cases.jsonl
+    dataset/registry.json
+    dataset/manifest.json
+
+And each model's separate results include:
+
+    qwen/summary.json
+    qwen/error_cases.csv
+    distilbert/summary.json
+    distilbert/error_cases.csv
+
+Reports separate intent accuracy, slot exactness, entity-target correctness
+on labeled generated cases, proposed wrong action candidates, clarification
+routing and p50/p95 parser time. NO real Windows action or confidence-calibrated
+decision occurs. Wrong-action metrics are about **proposals** only, not
+executed actions. The generator compares intended entity IDs separately
+from a matching resolution status; an unresolved wrong slot is not treated
+as a correctly extracted slot.
+
+**No new microphone recordings are required.** These are simulated typed
+commands and synthetic ASR-like corruptions. They do NOT measure genuine
+Whisper WER or independent spoken-command generalization. To calibrate Verifier
+for live actions, later work must incorporate legitimately obtained real ASR
+observations and independent human-reviewed correctness labels. A public
+licensed speech corpus (if applicable) or previously consented recordings
+can reduce repeated personal voice collection; TTS-generated speech must
+remain separately labeled synthetic. Benchmark predictions cannot simply be
+re-labeled with model self-judgment and presented as truth.
+
+Verifier overlay training and post-clarification re-scoring are NOT
+automatically enabled by selecting balanced/stress; this is the G5
+data/diagnostics phase feeding the later G6 controlled experiment.
