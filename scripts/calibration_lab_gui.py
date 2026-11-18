@@ -247,7 +247,7 @@ def runtime_summary(value: dict) -> str:
         "",
         f"Fixture: {fixture.get('status', 'unknown')}",
         f"Observations: {fixture.get('observations', '?')}",
-        f"Wrong complete mutations (fixture): {fixture.get('wrong_complete_mutations', '?')}",
+        f"Potential unsafe selection candidates (fixture): {fixture.get('wrong_complete_mutations', '?')}",
         "",
     ]
     for component in ("distilbert", "qwen"):
@@ -742,11 +742,25 @@ class CalibrationLabGUI:
             if model_summary.get("per_intent"):
                 body += "\n\n" + backend.upper() + " ACTUAL MODEL INFERENCE ON SYNTHETIC TEXT\n"
                 body += "These are local model scores, NOT microphone accuracy.\n"
+                gold = model_summary.get("oracle_metrics") or {}
+                if gold.get("entity_gold_resolvable_count"):
+                    body += (
+                        f"  Correct Entity: {gold['entity_correct_count']}/"
+                        f"{gold['entity_gold_resolvable_count']} | "
+                        f"Safe Abstention: {gold['safe_abstention_count']}/"
+                        f"{gold['safe_abstention_gold_count']} | "
+                        f"Unsafe selections: {gold['unsafe_selection_count']} | "
+                        f"Policy/Dialogue mismatches: {gold['policy_dialogue_conflict_count']}\n"
+                    )
+                    body += ("  Different denominators; safe abstentions do NOT "
+                             "lower entity correctness. No desktop action executed.\n")
                 for intent, row in sorted(model_summary["per_intent"].items()):
                     body += (f"{intent}: intent={row['intent_exact']:.1%} "
                              f"slots={row['slots_exact']:.1%} "
                              f"proposal={row['proposal_exact']:.1%} "
-                             f"entity={row.get('entity_target_exact_on_labeled_cases')} "
+                             f"entity-correct={row.get('entity_correct_rate')} "
+                             f"safe-abstention={row.get('safe_abstention_rate')} "
+                             f"policy-dialogue={row.get('policy_dialogue_conflict_count')} "
                              f"wrong-actions={row.get('wrong_action_candidates', 0)} "
                              f"p95-model-ms={row.get('p95_model_ms')} "
                              f"count={row['count']}\n")
