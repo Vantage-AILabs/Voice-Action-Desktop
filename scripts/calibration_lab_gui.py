@@ -151,6 +151,52 @@ def candidate_python(cfg: dict, root: Path, home: Path) -> list[str]:
     return result
 
 
+def discover_model_folders(roots, *, max_dirs=250, max_depth=4) -> dict:
+    """Read-only bounded search under known old-app directories, never entire drives.
+
+    An ambiguous discovery is NOT silently chosen; the GUI asks the user to
+    Browse if more than one valid version is found.
+    """
+    found = {"distilbert": set(), "qwen": set()}
+    seen = set()
+    traversed = 0
+    for base in roots:
+        base = Path(base)
+        if not base.is_dir() or base.is_symlink():
+            continue
+        for current, dirs, _ in os.walk(base, followlinks=False):
+            path = Path(current)
+            try:
+                relative_depth = len(path.relative_to(base).parts)
+            except ValueError:
+                dirs.clear()
+                continue
+            traversed += 1
+            if traversed > max_dirs:
+                return {k: sorted(v) for k, v in found.items()}
+            for kind in ("qwen", "distilbert"):
+                if validate_model(kind, str(path))[0]:
+                    found[kind].add(str(path))
+            if relative_depth >= max_depth:
+                dirs.clear()
+            else:
+                safe_dirs = []
+                for directory in dirs:
+                    sub = path / directory
+                    try:
+                        st = sub.lstat()
+                        if (sub.is_symlink() or getattr(st, "st_file_attributes", 0) & 0x400
+                                or directory.startswith(".") or
+                                directory.lower() in {"node_modules", "site-packages",
+                                                      "__pycache__", ".git", "build"}):
+                            continue
+                        safe_dirs.append(directory)
+                    except OSError:
+                        continue
+                dirs[:] = safe_dirs
+    return {key: sorted(paths) for key, paths in found.items()}
+
+
 def command_for_python(value: str) -> list[str]:
     if value == "py -3.11":
         return ["py", "-3.11"]
@@ -257,6 +303,7 @@ class CalibrationLabGUI:
         self._render()
         self._load_model_fields()
         self.import_desktop(silent=True)
+        self.auto_discover(silent=True)
         self.auto_python(silent=True)
         self.update_statuses()
         self.refresh_reports()
@@ -329,6 +376,8 @@ class CalibrationLabGUI:
         top.pack(fill="x", pady=(0, 10))
         ttk.Button(top, text="Import from old Voice Assistant",
                    command=self.import_desktop).pack(side="left")
+        ttk.Button(top, text="Find nearby model folders",
+                   command=self.auto_discover).pack(side="left", padx=8)
         ttk.Button(top, text="Check model files",
                    command=self.update_statuses).pack(side="left", padx=8)
         ttk.Button(top, text="Save paths",
@@ -461,6 +510,42 @@ class CalibrationLabGUI:
             messagebox.showinfo("Import models",
                                 "Imported: " + (", ".join(found) if found else
                                  "none. Browse once if models were moved."))
+        self.update_statuses()
+
+    def auto_discover(self, silent=False):
+        # Only scan a few known application/package locations; never a drive.
+        self._capture()
+        previous = read_json(app_home() / "desktop-config.json")
+        prior = previous.get("models") if isinstance(previous.get("models"), dict) else {}
+        roots = [app_home() / "models", self.base.parent / "models", self.base.parent]
+        for entry in prior.values():
+            if isinstance(entry, dict) and entry.get("path"):
+                old_folder = Path(entry["path"])
+                if old_folder.parent.is_dir():
+                    roots.append(old_folder.parent)
+        candidates = discover_model_folders(roots)
+        recovered = []
+        ambiguous = []
+        for kind in ("qwen", "distilbert"):
+            entry = self.cfg["nlu"][kind]
+            if validate_model(kind, entry.get("model_dir", ""))[0]:
+                continue
+            choices = candidates[kind]
+            if len(choices) == 1:
+                entry["model_dir"] = choices[0]
+                entry["enabled"] = True
+                recovered.append(kind)
+            elif len(choices) > 1:
+                ambiguous.append(kind)
+        if recovered:
+            self._load_model_fields()
+            self.save_settings()
+        if not silent:
+            summary = ("Found: " + (", ".join(recovered) or "no unique releases") +
+                       "\nMultiple matching releases (Browse manually): " +
+                       (", ".join(ambiguous) or "none") +
+                       "\nOnly known nearby app folders were scanned.")
+            messagebox.showinfo("Local model search", summary)
         self.update_statuses()
 
     def auto_python(self, silent=False):
