@@ -107,7 +107,11 @@ class DesktopService:
         self.executor_factory = executor_factory
         self.executor = None
         self.last_trace = None
-        self.dialogue = DialogueManager(ttl_seconds=60, max_attempts=2)
+        # Bounded time per clarification question; manual Windows review and
+        # reading long candidate paths need more than the original 60 seconds.
+        # Each follow-up question starts a fresh timer, and the proposal is
+        # still revalidated against current workspace before any preview.
+        self.dialogue = DialogueManager(ttl_seconds=180, max_attempts=2)
         self.pending_question = None
 
     def cancel(self):
