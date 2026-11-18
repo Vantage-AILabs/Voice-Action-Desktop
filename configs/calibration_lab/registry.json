@@ -1,0 +1,93 @@
+{
+  "workspace_version": "lab-synthetic-v1-NOT-APPROVED",
+  "registry_kind": "synthetic_fixture_no_operating_system",
+  "entities": [
+    {
+      "entity_id": "lab-app-notepad",
+      "entity_type": "app",
+      "name": "Notepad",
+      "aliases": [
+        "notepad"
+      ],
+      "canonical_location": "synthetic://calibration-fixture/app-notepad",
+      "active": true
+    },
+    {
+      "entity_id": "lab-app-calc",
+      "entity_type": "app",
+      "name": "Calculator",
+      "aliases": [
+        "calculator",
+        "calc"
+      ],
+      "canonical_location": "synthetic://calibration-fixture/app-calc",
+      "active": true
+    },
+    {
+      "entity_id": "lab-file-report",
+      "entity_type": "file",
+      "name": "report.pdf",
+      "aliases": [
+        "report dot pdf"
+      ],
+      "canonical_location": "synthetic://calibration-fixture/file-report",
+      "active": true
+    },
+    {
+      "entity_id": "lab-file-a",
+      "entity_type": "file",
+      "name": "a.txt",
+      "aliases": [
+        "a dot txt"
+      ],
+      "canonical_location": "synthetic://calibration-fixture/file-a",
+      "active": true
+    },
+    {
+      "entity_id": "lab-file-loca",
+      "entity_type": "file",
+      "name": "loca.txt",
+      "aliases": [
+        "loca dot txt"
+      ],
+      "canonical_location": "synthetic://calibration-fixture/file-loca",
+      "active": true
+    },
+    {
+      "entity_id": "lab-folder-archive",
+      "entity_type": "folder",
+      "name": "Archive",
+      "aliases": [
+        "archive"
+      ],
+      "canonical_location": "synthetic://calibration-fixture/folder-archive",
+      "active": true
+    },
+    {
+      "entity_id": "lab-folder-work",
+      "entity_type": "folder",
+      "name": "Work",
+      "aliases": [
+        "work"
+      ],
+      "canonical_location": "synthetic://calibration-fixture/folder-work",
+      "active": true
+    },
+    {
+      "entity_id": "lab-folder-dist-one",
+      "entity_type": "folder",
+      "name": "dist",
+      "aliases": [],
+      "canonical_location": "synthetic://calibration-fixture/folder-dist-one",
+      "active": true
+    },
+    {
+      "entity_id": "lab-folder-dist-two",
+      "entity_type": "folder",
+      "name": "dist",
+      "aliases": [],
+      "canonical_location": "synthetic://calibration-fixture/folder-dist-two",
+      "active": true
+    }
+  ]
+}
