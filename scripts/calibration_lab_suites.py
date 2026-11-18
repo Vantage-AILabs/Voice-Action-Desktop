@@ -51,6 +51,8 @@ def make_registry(families: int):
         _record("folder", "lab-duplicate-dist-2", "dist"),
         _record("app", "lab-duplicate-notes-1", "NoteSpace"),
         _record("app", "lab-duplicate-notes-2", "NoteSpace"),
+        _record("file", "lab-duplicate-shared-1", "shared_note.txt"),
+        _record("file", "lab-duplicate-shared-2", "shared_note.txt"),
     ]
     for i in range(families):
         prefix = f"{i:03d}"
@@ -83,8 +85,9 @@ def make_case(intent, i, scenario, split):
             "generator_reference_only": True,
             "real_speech": False, "human_labeled": False,
             "asr_observation_source": "synthetic_text_only",
-            "expect_clarification": scenario in {
-                "missing", "ambiguous", "asr_typo", "unavailable"},
+            "expect_clarification": (
+                scenario in {"missing", "ambiguous", "asr_typo", "unavailable"}
+                and intent not in {"NO_ACTION", "OOS", "FIND_FILE"}),
             "intended_entities": {}}
     ent = meta["intended_entities"]
     ref = None
@@ -141,10 +144,12 @@ def make_case(intent, i, scenario, split):
         if scenario == "missing":
             text, slots = _pieces("Rename ", _slot("SOURCE", original))
         else:
+            if scenario == "ambiguous":
+                observed = "shared_note.txt"
             text, slots = _pieces("Change the name of " if scenario == "other"
                                   else "Rename ", _slot("SOURCE", observed),
                                   " to ", _slot("NEW_NAME", new))
-        if scenario not in ("unavailable",):
+        if scenario not in ("unavailable", "ambiguous"):
             ent["source_id"] = (f"file-loca-{ix}" if scenario == "asr_typo" else
                                 f"file-notes-{ix}" if scenario == "paraphrase" else
                                 f"file-report-{ix}")
