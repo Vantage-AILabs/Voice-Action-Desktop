@@ -10,6 +10,7 @@ from tkinter import ttk, filedialog, messagebox
 
 from src.integration.windows_apps import discover_start_apps, build_registry, save_registry
 from src.shared.contracts import ASRResult
+from src.nlu.unified_runtime import MODES
 from .models import Models, COMPONENTS, DEVICE_OPTIONS, inspect_release, validate_spec
 from .service import DesktopService, observe
 from .workspace import Workspace, approved_root
@@ -34,6 +35,8 @@ class App:
         self.config = {'roots': [], 'apps': build_registry([]), 'models': {}}
         if self.path.is_file():
             self.config.update(json.loads(self.path.read_text(encoding='utf-8')))
+        if self.config.get('nlu_mode') not in MODES:
+            self.config['nlu_mode'] = 'primary_fallback'
         self.daily, self.lab = Models(), Models()
         self.service = DesktopService(self.daily, self.config)
         self.pool = ThreadPoolExecutor(max_workers=1)
@@ -115,9 +118,28 @@ class App:
         self.phrase.set('')
         self.confirm.state(['disabled'])
 
+    def _mode_changed(self, *_):
+        if self.mode.get() not in MODES:
+            return
+        self.invalidate()
+        self.config['nlu_mode'] = self.mode.get()
+        self.save()
+        self.trace_summary.set('Selected '+self.mode.get()+'; old review cancelled. Compare mode never executes.')
+
     def _assistant(self):
         ttk.Label(self.run_tab, text='Every action requires a fresh preview and typed confirmation. Research scores never enable execution.').pack(anchor='w')
         ttk.Button(self.run_tab, text='Load configured models for daily use', command=self.load_daily).pack(anchor='w', pady=8)
+        mode_row = ttk.Frame(self.run_tab)
+        mode_row.pack(fill='x', pady=4)
+        ttk.Label(mode_row, text='NLU routing mode:').pack(side='left')
+        self.mode = tk.StringVar(value=self.config['nlu_mode'])
+        self.mode_select = ttk.Combobox(mode_row, textvariable=self.mode,
+                                        state='readonly', width=28, values=MODES)
+        self.mode_select.pack(side='left', padx=8)
+        self.mode_select.bind('<<ComboboxSelected>>', self._mode_changed)
+        ttk.Label(mode_row, text='compare_no_execute: both models, read-only').pack(side='left')
+        self.trace_summary = tk.StringVar(value='No command inspected yet.')
+        ttk.Label(self.run_tab, textvariable=self.trace_summary, wraplength=1060).pack(anchor='w', pady=3)
         self.text = tk.StringVar()
         ttk.Entry(self.run_tab, textvariable=self.text, width=100).pack(fill='x', pady=8)
         self.text.trace_add('write', lambda *_: self.invalidate())
@@ -162,6 +184,16 @@ class App:
 
     def prepared(self, response):
         self.output(self.result, response)
+        trace = response.get('trace') or {}
+        nlu, verifier, resolver = (trace.get('nlu') or {}), (trace.get('verifier') or {}), (trace.get('resolver') or {})
+        attempts = ', '.join(a.get('backend','?')+':'+a.get('status','?')+
+                             ' '+str(a.get('latency_ms','?'))+'ms' for a in nlu.get('attempts', []))
+        self.trace_summary.set(
+            'Mode: '+str(nlu.get('mode'))+' | Selected: '+str(nlu.get('selected_backend'))+
+            ' | Intent: '+str(nlu.get('intent'))+
+            ' | Resolver: '+str(resolver.get('status'))+
+            ' | Verifier: '+str(verifier.get('state'))+
+            ' | Backends: '+attempts)
         self.pending = response.get('review')
         if self.pending:
             self.confirm.state(['!disabled'])
