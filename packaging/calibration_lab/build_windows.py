@@ -23,6 +23,7 @@ MODULES = (
 DATA = (
     "scripts/calibration_lab.py",
     "scripts/calibration_lab_batch.py",
+    "scripts/calibration_lab_suites.py",
     "scripts/calibration_lab_gui.py",
     "configs/calibration_lab/cases.jsonl",
     "configs/calibration_lab/registry.json",
