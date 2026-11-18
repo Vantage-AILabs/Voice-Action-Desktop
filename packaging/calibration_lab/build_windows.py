@@ -110,6 +110,23 @@ def main():
     stage(output, exe)
     subprocess.run([str(output / "VoiceAssistantCalibrationLab.exe"), "--check"],
                    cwd=output, timeout=40, check=True)
+    # Integration smoke FROM STAGED BUNDLE, not the repository checkout.
+    # Use disposable output outside the ZIP. No executable Windows actions,
+    # no local real model loading or calibration.
+    smoke = temp / "bundle-smoke"
+    subprocess.run([
+        sys.executable, "-m", "scripts.calibration_lab_batch",
+        "--repeat", "1", "--out-root", str(smoke)], cwd=output,
+        timeout=60, check=True)
+    report_paths = list(smoke.glob("*/BATCH_SUMMARY.json"))
+    if len(report_paths) != 1:
+        raise RuntimeError("Packaged batch smoke report missing")
+    import json
+    report = json.loads(report_paths[0].read_text(encoding="utf-8"))
+    if (report.get("execution_authorized") is not False
+            or report.get("fixture_replay", {}).get("observations") != 18
+            or report.get("errors")):
+        raise RuntimeError("Packaged batch smoke unsafe or incomplete")
     print("Built package:", archive(output))
 
 
