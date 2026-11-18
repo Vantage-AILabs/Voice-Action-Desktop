@@ -115,7 +115,12 @@ class DesktopDryRun:
         output["nlu_result"] = nlu_output
         raw = nlu_output["action_proposal"]
         if raw is None or nlu_output["nlu"] is None:
-            output["pipeline_status"] = "nlu_unavailable"
+            # Read-only model comparison deliberately has no selected NLU
+            # proposal; that is not the same as an unavailable NLU model.
+            output["pipeline_status"] = (
+                "observed_comparison_no_execution"
+                if nlu_output.get("next_step") == "comparison_only_no_execution"
+                else "nlu_unavailable")
             return output
         try:
             proposal = _adapt_proposal(raw)
