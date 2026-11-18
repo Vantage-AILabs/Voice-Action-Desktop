@@ -50,8 +50,13 @@ def contextual_candidates(workspace, observation: dict, field: str) -> tuple[Can
         record = workspace.registry.by_id.get(item['entity_id'])
         if not record or record.get('entity_type') != entity_type:
             continue
-        # Keep details inspectable, but only within approved registry.
-        detail = record.get('canonical_location')
-        candidates.append(Candidate(item['entity_id'], record['name'],
-                                    str(detail) if isinstance(detail, str) else ''))
+        # A registry alias alone is not proof of filesystem presence. Recheck
+        # the lexical path against approved roots, link rules and current type.
+        # Reject any injected or deleted candidate rather than displaying it
+        # as a real available file/folder.
+        try:
+            path = workspace.entity_path(item['entity_id'], entity_type)
+        except (ValueError, OSError, KeyError, TypeError):
+            continue
+        candidates.append(Candidate(item['entity_id'], record['name'], str(path)))
     return tuple(candidates)
