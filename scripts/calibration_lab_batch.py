@@ -15,6 +15,7 @@ from types import SimpleNamespace
 from uuid import uuid4
 
 from scripts.calibration_lab import calibrate, emit, infer, replay
+from scripts.calibration_lab_suites import SUITES, write_suite
 
 DEFAULT_CONFIG = Path("artifacts/local/calibration_lab/local_config.json")
 DEFAULT_ROOT = Path("artifacts/local/calibration_lab/runs")
@@ -36,6 +37,12 @@ def _read_config(path):
 def batch(args):
     if not (1 <= args.repeat <= 1000):
         raise ValueError("repeat must be in 1..1000")
+    suite = getattr(args, "suite", "smoke")
+    seed = getattr(args, "seed", 17)
+    if suite not in ("smoke", *SUITES):
+        raise ValueError("Unknown benchmark suite")
+    if type(seed) is not int or not (0 <= seed < 2**32):
+        raise ValueError("Seed must be a nonnegative 32-bit integer")
     config = _read_config(args.config)
     directory = Path(args.out_root)
     directory.mkdir(parents=True, exist_ok=True)
@@ -49,14 +56,28 @@ def batch(args):
                                  if Path(args.config).exists() else None),
         "execution_authorized": False,
         "os_mutations_performed": 0,
+        "suite": suite,
+        "seed": seed,
+        "dataset_manifest": None,
         "fixture_replay": None,
         "local_nlu": {},
         "verifier_calibration": "not_requested",
         "errors": {},
     }
     try:
+        if suite == "smoke":
+            cases, registry = CASES, REGISTRY
+            case_count = 18
+        else:
+            result = write_suite(out / "dataset", suite, seed=seed)
+            results["dataset_manifest"] = result
+            cases = out / "dataset" / "cases.jsonl"
+            registry = out / "dataset" / "registry.json"
+            case_count = result["cases"]
+        results["case_count"] = case_count
+        print(f"[SUITE] {suite} {case_count} synthetic text cases; seed={seed}; no real ASR", flush=True)
         fixture = replay(SimpleNamespace(
-            cases=CASES, registry=REGISTRY, predictions=None,
+            cases=cases, registry=registry, predictions=None,
             out=out / "fixture", repeat=args.repeat, include_text=False))
         results["fixture_replay"] = {"status": "completed",
                                     "observations": fixture["observations"],
@@ -77,7 +98,7 @@ def batch(args):
                 continue
             try:
                 output = infer(SimpleNamespace(
-                    cases=CASES, registry=REGISTRY, repeat=1,
+                    cases=cases, registry=registry, repeat=1,
                     out=out / backend, include_text=False,
                     backend=backend, model_dir=Path(entry["model_dir"]),
                     base_model_dir=Path(entry["base_model_dir"]) if entry.get("base_model_dir") else None,
@@ -117,6 +138,7 @@ def batch(args):
             "",
             "No desktop action was performed; this is not deployment validation.",
             "",
+            f"- Suite: {suite} ({results.get('case_count', 'unknown')} cases), seed {seed}; templated synthetic text only",
             f"- Fixture: {results['fixture_replay']}",
             f"- DistilBERT: {results['local_nlu'].get('distilbert', {'status':'not_started'})}",
             f"- Qwen: {results['local_nlu'].get('qwen', {'status':'not_started'})}",
@@ -137,6 +159,8 @@ def main(argv=None):
     p.add_argument("--config", type=Path, default=DEFAULT_CONFIG)
     p.add_argument("--out-root", type=Path, default=DEFAULT_ROOT)
     p.add_argument("--repeat", type=int, default=5)
+    p.add_argument("--suite", choices=("smoke", *sorted(SUITES)), default="smoke")
+    p.add_argument("--seed", type=int, default=17)
     batch(p.parse_args(argv))
 
 
