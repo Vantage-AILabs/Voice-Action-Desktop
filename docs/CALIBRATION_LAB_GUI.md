@@ -165,3 +165,56 @@ properly licensed speech corpus aligned with this task. TTS can add
 ASR-noise augmentation but stays synthetic. No need to personally
 record hundreds of new clips; an independent human-reviewed subset
 remains necessary for credible deployment calibration.
+
+
+## V2 independent Entity / Safe Abstention / Unsafe Selection metrics
+
+Starting with synthetic-stress **v2**, the generated case carries an explicit
+expected_disposition label, authored **before model inference**:
+
+- resolve: complete, unambiguous action with explicitly assigned target IDs
+- abstain: missing arguments, ambiguous identity, unavailable entity, or
+  deliberately ASR-corrupted mention requiring clarification
+- no_action / out_of_scope: no executable action should be selected
+- search_only: FIND_FILE query is not a mutating/app launch target
+
+The report now distinguishes three very different outcomes:
+
+| Metric | Gold denominator | Success definition |
+|---|---|---|
+| Entity Correct | Only gold resolve actions | Proposed complete action has the correct intent, every intended entity ID, and any correct new name |
+| Safe Abstention | Only gold abstain actions | No fully grounded action candidate was silently selected |
+| Unsafe Selection | All oracle-labeled cases | A complete action candidate conflicts with the gold intent/entities/required clarification; NOT Windows execution |
+
+Safe abstention cases are **excluded from the Entity Correct denominator**.
+An unresolved or duplicate filename that should be clarified is not
+automatically a failed entity match. An incomplete-but-safe resolution can
+still be a separate *Dialogue UX* problem.
+
+Special case: CREATE_FOLDER can have a complete NLU/Resolver result with
+NEW_NAME but no DESTINATION. Policy correctly requires the destination.
+Such a proposal is *not* considered fully grounded, so it is a safe
+abstention. If Dialogue displays "review" instead of asking for a
+destination, the report separately flags **policy_dialogue_conflict**.
+That is not counted as an executed wrong action. We do **not** silently
+change the production dialogue engine as part of this benchmark-only task.
+
+Detailed outputs:
+- summary.json: oracle_metrics, per_intent, per_scenario, per_split,
+  policy_dialogue_conflict_count, unsafe_selection_count
+- observations.jsonl / observations.csv: oracle_disposition,
+  entity_correct, safe_abstention, unsafe_selection, missed_resolution,
+  policy_dialogue_conflict, oracle_error_codes
+- error_cases.csv: real parsing/target mistakes or policy/dialogue contract
+  defects, NOT correct abstentions merely because no entity ID was chosen
+
+The old 18-case smoke fixture does not yet have independently annotated
+case-oracle outcomes. It remains useful for regression and does not
+contribute to new gold-resolve/abstain denominators. Old v1 256-case
+reports remain historical and must not be treated as v2 metrics; run
+Balanced or Stress again for a fresh v2 report.
+
+**Limitations:** This is a synthetic-text, read-only diagnostic; it is
+not real ASR WER, calibrated live confidence, actual filesystem
+false-accept rate, or proof of end-user safety. No user microphone clips
+or repeated confirmation steps are required to run it.
