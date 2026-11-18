@@ -81,6 +81,7 @@ def test_v2_compare_mode_is_in_memory_and_cannot_prepare_or_execute(tmp_path):
     assert service.executor is None
     assert out['observation']['execution_authorized'] is False
     assert out['observation']['nlu_result']['next_step'] == 'comparison_only_no_execution'
+    assert out['observation']['pipeline_status'] == 'observed_comparison_no_execution'
     assert len(out['observation']['nlu_result']['comparison']) == 2
     assert out['trace']['storage'] == 'session_memory_only'
     assert out['trace']['nlu']['mode'] == 'compare_no_execute'
