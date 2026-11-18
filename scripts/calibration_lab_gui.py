@@ -297,6 +297,7 @@ class CalibrationLabGUI:
         self.model_values = {}
         self.model_status = {}
         self.repeat = tk.IntVar(value=5)
+        self.suite_choice = tk.StringVar(value="smoke")
         self.do_calibration = tk.BooleanVar(value=bool(
             self.cfg["verifier_calibration"].get("enabled", False)))
         self.score_path = tk.StringVar(value=self.cfg["verifier_calibration"].get("scored_jsonl", ""))
@@ -342,11 +343,17 @@ class CalibrationLabGUI:
                   wraplength=900, foreground=MUTED).pack(anchor="w", pady=(0, 13))
         row = ttk.Frame(self.overview)
         row.pack(fill="x", pady=7)
-        ttk.Label(row, text="Repeat fixture suite:").pack(side="left")
+        ttk.Label(row, text="Suite:").pack(side="left")
+        ttk.Combobox(row, textvariable=self.suite_choice, state="readonly", width=16,
+                     values=("smoke", "balanced", "stress")).pack(side="left", padx=(6, 16))
+        ttk.Label(row, text="Repeat:").pack(side="left")
         ttk.Spinbox(row, from_=1, to=1000, width=6, textvariable=self.repeat).pack(
             side="left", padx=10)
-        ttk.Label(row, text="18 fixture cases per repeat · optional Qwen/T36 runs once per model",
-                  foreground=MUTED).pack(side="left")
+        ttk.Label(self.overview,
+                  text="Smoke: 18 · Balanced: 256 · Stress: 800 text cases. "
+                       "Qwen/T36 run once per selected case; repeats only exercise fixture logic. "
+                       "Simulated ASR errors are NOT recordings.",
+                  wraplength=930, foreground=MUTED).pack(anchor="w", pady=(8, 0))
         self.run_button = ttk.Button(self.overview, text="▶  Run All Benchmarks",
                                      command=self.run_all, style="Accent.TButton")
         self.run_button.pack(anchor="w", pady=(16, 7))
@@ -586,7 +593,8 @@ class CalibrationLabGUI:
                 reason += (" · Qwen base selected" if base and Path(base).is_dir()
                            else " · requires locally cached or selected Qwen base")
             self.model_status[kind].set(("✓ " if valid else "⚠ ") + reason)
-        self.progress.set("Model paths inspected · 18 test cases / repeat · no desktop execution")
+        count = {"smoke": 18, "balanced": 256, "stress": 800}.get(self.suite_choice.get(), 18)
+        self.progress.set(f"Model paths inspected · {count} text cases / repeat · no desktop execution")
 
     def _log(self, line):
         self.console.configure(state="normal")
@@ -621,20 +629,25 @@ class CalibrationLabGUI:
         self.run_button.state(["disabled"])
         self.cancel_button.state(["!disabled"])
         self.bar.start(9)
-        self.progress.set(f"Running {18 * times} fixture observations + enabled model inference…")
+        suite = self.suite_choice.get()
+        if suite not in ("smoke", "balanced", "stress"):
+            messagebox.showerror("Unknown suite", "Select a supported suite.")
+            return
+        count = {"smoke": 18, "balanced": 256, "stress": 800}[suite]
+        self.progress.set(f"Running {count * times} fixture observations; {suite} suite. Local NLU once per case…")
         self.status.set("Running unattended benchmark — no OS actions")
         self._log("---- NEW RESEARCH-ONLY BATCH ----")
         self._job_thread = threading.Thread(
-            target=self._run_worker, args=(python, times), daemon=True)
+            target=self._run_worker, args=(python, times, suite), daemon=True)
         self._job_thread.start()
 
-    def _run_worker(self, python: str, times: int):
+    def _run_worker(self, python: str, times: int, suite: str):
         try:
             command = (command_for_python(python) + [
                 "-u", "-m", "scripts.calibration_lab_batch",
                 "--config", str(self.settings),
                 "--out-root", str(self.outputs),
-                "--repeat", str(times)])
+                "--repeat", str(times), "--suite", suite, "--seed", "17"])
             self.process = subprocess.Popen(command, cwd=self.base,
                     stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
                     text=True, encoding="utf-8", errors="replace",
@@ -705,6 +718,9 @@ class CalibrationLabGUI:
         folder = self._history_folders[selected[0]]
         summary = read_json(folder / "BATCH_SUMMARY.json")
         body = runtime_summary(summary)
+        body += ("\n\nDATASET: " + str(summary.get("suite", "smoke")) +
+                 " | Cases: " + str(summary.get("case_count", 18)) +
+                 " | Synthetic text only; not external real speech")
         fixture = read_json(folder / "fixture" / "summary.json")
         if fixture.get("per_intent"):
             body += "\n\nPER-INTENT FIXTURE ROUTES (not model accuracy)\n"
