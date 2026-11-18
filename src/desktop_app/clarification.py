@@ -18,6 +18,7 @@ _FIELD_TYPES = {'app_id': 'app', 'source_id': 'file', 'destination_id': 'folder'
 def complete_proposal(workspace, original: dict, field: str, *,
                       selected_entity_id: str | None = None,
                       answer_text: str | None = None,
+                      suggested_entity_ids: tuple[str, ...] = (),
                       allow_partial: bool = False) -> dict:
     """Create a *new* proposal for a separate exact, manually confirmed preflight.
 
@@ -45,8 +46,17 @@ def complete_proposal(workspace, original: dict, field: str, *,
     if selected_entity_id is not None and answer_text is not None:
         raise ValueError('multiple_answers')
     if selected_entity_id is not None:
-        # Selection is legal only from the originally grounded ambiguity.
-        if not item or selected_entity_id not in item.get('candidate_ids', []):
+        # An approximate suggestion is *not* an auto-resolution. The service
+        # must prove that its ID was explicitly offered in this bound dialogue
+        # AND appears again in a fresh ranking of the same approved workspace.
+        # Existing exact ambiguity selections retain the original contract.
+        from_ambiguity = bool(item and
+                              selected_entity_id in item.get('candidate_ids', []))
+        from_suggestion = bool(
+            field in missing and
+            isinstance(suggested_entity_ids, (list, tuple)) and
+            selected_entity_id in suggested_entity_ids)
+        if not (from_ambiguity or from_suggestion):
             raise ValueError('selection_not_grounded')
         record = workspace.registry.by_id.get(selected_entity_id)
         if not record or record.get('entity_type') != _FIELD_TYPES.get(field):
