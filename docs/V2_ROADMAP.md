@@ -56,6 +56,7 @@
 - **Gate:** a working, testable V2 core without reliance on a polished GUI.
 
 ### G5 — Research data audit and honest benchmark baseline
+- [x] **New isolated calibration-lab tooling (research infrastructure, not G5 completion):** feature/verifier-calibration-lab provides a one-click, non-executing 18-case/eight-intent fixture replay; optional local Qwen/T36 text inference; per-intent JSON/CSV/Markdown logs; repeat-run and provenance gates; and an offline temperature calibration AUDIT that blocks unreviewed/synthetic score rows and split-family leakage. CI on Windows/Linux [run 44397765701](https://github.com/amirbeigi-dev/Whisper-Powered-Voice-to-Action-Desktop-Assistant/actions/runs/44397765701): 11 tests passed per OS, 90 fixture observations per OS and 36 one-click batch observations per OS, no real model weights or OS execution. [One-click instructions](V2_CALIBRATION_LAB.md). **G5 baseline/audit of real upstream predictions is still unfinished.**
 - [ ] Inventory each existing ASR/NLU/Verifier training run with repo commit, data manifest/split hashes, producer fingerprint, config/seed, checkpoint SHA, and evaluation provenance.
 - [ ] Confirm real vs synthetic, reference vs ASR observed text, independent holdout vs reused model-selection sets, and family leakage.
 - [ ] Freeze common input sets, approved workspace snapshots and evaluation code for Qwen, T36, resolver, verifier, and the V1 baseline.
@@ -97,8 +98,8 @@
 | G2 — Grounding + clarification | COMPLETE (unit/CI) | [Windows CI 44371411931](https://github.com/amirbeigi-dev/Whisper-Powered-Voice-to-Action-Desktop-Assistant/actions/runs/44371411931), 102 passed / 1 skipped, 2-field dialogue regression |
 | G3 — Verifier + safe policy | COMPLETE (diagnostics + fail-closed CI) | [Windows CI 44374517950](https://github.com/amirbeigi-dev/Whisper-Powered-Voice-to-Action-Desktop-Assistant/actions/runs/44374517950), 113 passed / 1 GUI skipped; **live trained Q_task/auto-accept NOT validated**, deferred G6 |
 | G4 — Windows end-to-end product tests | IN PROGRESS — filename-stem clarification and 180s timeout Windows-CI verified; real user-machine/GPU acceptance pending | [Windows CI 44390018332](https://github.com/amirbeigi-dev/Whisper-Powered-Voice-to-Action-Desktop-Assistant/actions/runs/44390018332): 129 passed, no skips, Windows ZIP produced. Duplicate `dist` and `loka -> loca.txt` source proposal/review tested; user's new microphone trial remains open |
-| G5 — Dataset/run audit + baseline | NOT STARTED | — |
+| G5 — Dataset/run audit + baseline | IN PROGRESS — automated offline lab only; real labeled data and model benchmark pending | [Research-only CI 44397765701](https://github.com/amirbeigi-dev/Whisper-Powered-Voice-to-Action-Desktop-Assistant/actions/runs/44397765701) Windows/Linux success, 11 tests per OS; no task-head training or deployable calibration |
 | G6 — Retraining + novelty experiments | NOT STARTED | — |
 | G7 — Final GUI + packaging/report | NOT STARTED | — |
 
-**Completed: 4/8.** V1 feature branch, integration branches, `main`, original models and Drive data are unchanged.
+**Completed: 4/8.** G4 and G5 have open work; G6/G7 not complete. Calibration-lab smoke fixtures must not be cited as real-model accuracy or successful deployment calibration. V1 feature branch, integration branches, `main`, original models and Drive data are unchanged.
