@@ -1,6 +1,6 @@
 # V3 Master Plan — Product + Research (Single Source of Truth)
 Date: 2026-11-19 (Europe/Istanbul)
-Status: PLANNING / AWAITING USER CONFIRMATION FOR STAGE 1 EXECUTION
+Status: STAGE 1 ACTIVE (approved by user 2026-11-19); product code + synthetic CI complete, live local models pending
 Branch: `v3`
 Branch start SHA: `980ac693806c1e9cb364c901c068e0167816bcd1`
 Upstream base: `feature/voice-assistant-v2-product-research`; v3 includes the prior Calibration Lab and corrected benchmark/Entity metrics, but starts before later Train-T36 work.
@@ -13,7 +13,7 @@ Repository: https://github.com/amirbeigi-dev/Whisper-Powered-Voice-to-Action-Des
 4. Complete the independent dual-head Verifier per original university proposal; `Q_sem` and `Q_task` are different targets. No claim of valid live `Q_task` while supporting labeled errors/calibration are missing.
 5. Use the **pre–Train T36** Calibration Lab release (snapshot `980ac693`, includes the 18/256/800 synthetic suites, read-only inference and corrected entity-denominator metrics), not the later T36 Train tab.
 6. Separate Product acceptance and Research evidence. All further changes go on `v3`; leave V2 branches, `main`, training releases and raw datasets unchanged unless a later explicit approval says otherwise.
-7. User must explicitly confirm before initiating Stage 1 runtime/benchmark work. Creating this v3 branch and logging planning decisions is pre-stage setup, not acceptance of models or results.
+7. User explicitly approved Stage 1 on 2026-11-19. V3 Qwen-first runtime, no-silent-fallback selection and earlier Calibration Lab were implemented and CI-tested. The actual user's Qwen/T36 weight-loading, local model checksum manifest, 18-case real-inference smoke and paired 256-case baseline are **NOT VERIFIED** until local evidence is supplied.
 
 ## Two independent deliverable tracks
 **Product:** P1 manually selectable Qwen/DistilBERT and Qwen default; P2 correctly wired/re-scored verifier; P3 bounded smart + voice clarification; P4 SQLite registry and snapshot versioning; P5 professional PySide6/Qt GUI (original proposal); P6 actual Windows real-model 8-intent end-to-end acceptance, file postconditions, safety; P7 versioned installer/portable release and user docs.
@@ -63,3 +63,9 @@ A stage is NOT marked complete until evidence exists. Every run retains: UTC tim
 Separate statuses: PLAN, CODE, TESTED_CI, MODEL_RUN_SYNTHETIC, VERIFIED_HUMAN_GOLD, WINDOWS_REAL, CALIBRATED_HELDOUT, RELEASED.
 Synthetic fixture pass != model accuracy. CI package pass != live Windows acceptance. Human original-goal labeling != automatically requiring a new volunteer/microphone.
 Use `docs/V3_WORKLOG.md` for entries and `docs/V3_VERIFIER_EVIDENCE_PROTOCOL.md` for gold-label design. Never overwrite earlier run directories or secretly modify source data. Commit each source change to v3 with an evidence link/commit and update stage statuses.
+
+## Stage 1 implementation notes (2026-11-19)
+- Delivery runbook: [V3_STAGE1_RUNBOOK.md](V3_STAGE1_RUNBOOK.md).
+- Local model hash helper: `scripts/v3_stage1_model_lock.py` — writes only under ignored `artifacts/local/` unless the user chooses a different path; it does not run inference.
+- Daily NLU `qwen_only`, explicit manual `distilbert_only`, read-only `compare_no_execute`. Legacy `primary_fallback` still exists in lower-level research API but is migrated to Qwen-only inside V3 DesktopService and GUI.
+- Latest CI outcomes and local Windows acceptance are tracked separately in `docs/V3_WORKLOG.md`. Stage 1 must not be checked off as real-model validated solely because CI passed.
