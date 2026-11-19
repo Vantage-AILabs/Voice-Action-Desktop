@@ -1,3 +1,5 @@
+> **Superseded for FULL studies (2026-11-19):** This document describes the earlier interactive small-batch/pilot workflow. The user explicitly chose **no pilot**. Use **[V3_STAGE4_FULL_EXECUTION_GUIDE.md](V3_STAGE4_FULL_EXECUTION_GUIDE.md)** and \`scripts/v3_stage4_full.py\` for the full eight-intent, unlimited human-authored CSV corpus, deterministic grouped split freeze, both real frozen backends and independent complete review. This earlier document is retained only as a historical or low-level reference; it is **not** the current default execution plan. No 2/8/20-case pilot is required.
+
 # V3 Stage 4 — Local human-goal collection, real frozen model inference and human review
 
 **Track:** Research R3 | **Windows / Python 3.11** | **Status:** TOOLING READY; real original-goal corpus, human review and model-output evidence NOT yet supplied
