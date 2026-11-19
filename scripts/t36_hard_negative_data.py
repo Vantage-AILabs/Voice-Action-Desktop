@@ -139,7 +139,10 @@ def _sample(template: str, intent: str, *, family_id: str, split: str, index: in
         "place": rnd.choice(PLACES),
         "subject": rnd.choice(SUBJECTS),
     }
-    text = template.format(**values)
+    # Surface-form variation stays inside its template family, so dev/holdout
+    # cannot benefit from treating the same template with a new prefix as new.
+    prefix = rnd.choice(("", "Hey, ", "Assistant, ", "Okay, ", "Listen, ", "Quick question: "))
+    text = prefix + template.format(**values)
     spans = []
     if intent == "OPEN_APP":
         needle = values["app"]
