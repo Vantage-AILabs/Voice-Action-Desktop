@@ -4,6 +4,7 @@ on:
   push:
     branches:
       - feature/verifier-calibration-lab
+      - v3
     paths:
       - "scripts/calibration_lab.py"
       - "scripts/calibration_lab_suites.py"
@@ -17,6 +18,7 @@ on:
       - "RUN_CALIBRATION_LAB.cmd"
       - "configs/calibration_lab/**"
       - "tests/calibration_lab/**"
+      - "docs/V3_*"
       - ".github/workflows/verifier-calibration-lab.yml"
       - "src/resolver/**"
       - "src/nlu/**"
