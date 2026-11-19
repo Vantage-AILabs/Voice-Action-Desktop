@@ -424,8 +424,8 @@ class App:
             if name == 'qwen':
                 fields.append(('base_path', 'Qwen base FOLDER (optional: cached automatically)', 'folder'))
             if name == 'verifier':
-                fields += [('overlay', 'Task overlay FILE (.safetensors)', 'overlay'),
-                           ('calibration', 'Calibration FILE (.json)', 'calibration')]
+                fields += [('overlay', 'V3.1 legacy task overlay (leave blank for FULL V3)', 'overlay'),
+                           ('calibration', 'V3.1 legacy calibration (leave blank for FULL V3)', 'calibration')]
             for key, label, kind in fields:
                 row = ttk.Frame(page)
                 row.pack(fill='x', pady=3)
