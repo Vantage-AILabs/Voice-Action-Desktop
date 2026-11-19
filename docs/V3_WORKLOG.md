@@ -62,3 +62,13 @@ Training and benchmark run directories are immutable and separate. Outputs shoul
 **Research interpretation:** Zero synthetic wrong complete mutations is not proof of live NLU accuracy, zero unsafe OS operations, or calibrated Q_task. GUI binary packaging is not proof of a successful interactive user's desktop run.
 **Remaining Stage 1 acceptance:** local SHA inventory; user's Qwen LoRA+base CUDA and T36 CPU real-inference smoke; same-case Qwen/T36 256-case matched benchmark; recording trusted local evidence, not synthesizing unknown results.
 **Next:** user runs Stage-1 runbook on Windows. Do not enter Stage 2 with a fabricated Stage 1 model baseline.
+
+## Entry V3-0004 — 2026-11-19 — Confirm phrase discoverability and deferred application suggestions
+**Track:** Product UX (P1/P3); no NLU model training; no research benchmark change.
+**User-reported reproduction:** Whisper output `open notepad`, selected DistilBERT T36, `OPEN_APP` with approved Notepad, review existed but verbose JSON buried the required exact `review.phrase`. User could not find it. Example report had `review.phrase = "CONFIRM 61E2E2FA"`, distinct from `review.token` and `request_id`; example may have expired and must not be reused as permanent confirmation.
+**Change:** `src/desktop_app/gui.py` now shows a clearly marked, read-only, selectable confirmation phrase above JSON; Copy button copies exact phrase into system clipboard only. A distinct nearby input is used for *manual* typed/pasted confirmation and the existing explicit Execute button. On invalidation/cancel/no-review/clarification, displayed phrase and Copy/Execute are cleared/disabled; on execution submission the old phrase disappears. Never silently execute, fill the input, bypass expiry or alter OS permission.
+**Code commits:** `623c72b` GUI, `8a74def` GUI regression tests.
+**Backlog registered:** stage 7/Product P3: `OPEN_APP` approximate application-name suggestions restricted to current **approved** apps, ranked top 1–5, explicit numbered/click choice, fresh approval/OS checks. Separately postpone voice-only clarification (`option two`, yes/no/cancel) until later P3 step, as user requested. No app suggestion or voice-clarification implementation yet.
+**Evidence:** User-provided report has correct parse, `Q_sem=0.9465563780`, `Q_task=null`, `review.phrase` present; it is a manually reported actual run, NOT a newly generated V3 CI or benchmark.
+**CI/GUI status:** Pending verification of the new GUI placement and new reset/copy tests; old CI cannot prove live interactive user-machine acceptance. Preserve backend safety contract.
+**Next:** verify new V3 Windows workflow; user to install latest V3 build and confirm phrase appears above JSON. Stage 1 real model smoke/256 run remains pending.
