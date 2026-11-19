@@ -96,13 +96,21 @@ class Models:
     def scorer(self, registry, spec=None):
         from v33_integration.dual_head import DualHeadResearchScorer
         spec = spec or self.specs['verifier']
-        # Reuse loaded model tensors/tokenizer; bind a new scorer to this registry.
+        # A fully trained V3 Colab checkpoint has both heads IN THE SAME file.
+        # Keep old V3.1 base+overlay support for existing saved app installs.
         loaded = self.loaded.get('verifier')
         if loaded is not None:
+            if hasattr(loaded, 'with_registry'):
+                return loaded.with_registry(registry)
             return DualHeadResearchScorer(registry=registry, model=loaded.model,
                 tokenizer=loaded.tokenizer, calibration=loaded.calibration,
                 base_sha256=loaded.base_sha256, overlay_sha256=loaded.overlay_sha256,
                 calibration_id=loaded.calibration_id, device=loaded.device)
+        if (Path(spec['path'])/'FINAL_REPORT.json').is_file():
+            from src.verifier.full_research_runtime import FullDualHeadResearchScorer
+            return FullDualHeadResearchScorer.from_release(
+                checkpoint_dir=spec['path'], registry=registry,
+                device=spec.get('device', 'cpu'))
         return DualHeadResearchScorer.from_release(checkpoint_dir=spec['path'],
             overlay_path=spec['overlay'], calibration_path=spec['calibration'], registry=registry,
             device=spec.get('device', 'cpu'), expected_base_sha256=BASE_SHA,
@@ -143,6 +151,16 @@ def inspect_release(component, spec):
                 'verifier': ['model.safetensors', 'encoder_config/config.json', 'tokenizer/tokenizer_config.json']}[component]
     files = {name: {'exists': (root/name).is_file(),
                     'bytes': (root/name).stat().st_size if (root/name).is_file() else None} for name in required}
+    if component == 'verifier' and (root/'FINAL_REPORT.json').is_file():
+        from src.verifier.full_research_runtime import inspect_full_release
+        details = inspect_full_release(root)
+        return {'component': component, 'root': str(root), 'files': files,
+                'ready_to_load': all(x['exists'] for x in files.values()),
+                'training_enabled': False, 'device': device, 'loaded': False,
+                'model_sha256': details['checkpoint_sha256'],
+                'research_dual_head': True, 'task_head_validated': False,
+                'note': 'FULL Q_sem and Q_task research checkpoint; no overlay needed. '
+                        'Synthetic probabilities do not authorize Windows execution.'}
     if component == 'verifier':
         for name in ('overlay', 'calibration'):
             path = Path(spec.get(name, ''))
