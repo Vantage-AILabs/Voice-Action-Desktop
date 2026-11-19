@@ -39,6 +39,7 @@ jobs:
           python -m pytest -q tests/desktop_app/test_windows_native.py
           tests/desktop_app/test_service.py tests/desktop_app/test_app_verification.py
           tests/desktop_app/test_model_setup.py tests/desktop_app/test_model_lab_gui.py
+          tests/desktop_app/test_v3_stage1_model_lock.py
           tests/desktop_app/test_v2_clarification.py
           tests/desktop_app/test_v2_verifier_evidence.py
           tests/desktop_app/test_v2_contextual_candidates.py
