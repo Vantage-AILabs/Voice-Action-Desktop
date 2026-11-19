@@ -51,3 +51,14 @@ Add entries chronologically; never silently rewrite experimental results. When c
 **Next:**
 ```
 Training and benchmark run directories are immutable and separate. Outputs should be versioned and privacy-filtered; no raw user voice/audio/private workspace paths in GitHub.
+
+
+## Entry V3-0003 — 2026-11-19 — Verified Stage-1 CI evidence
+**Track:** Shared / Product packaging / Research Lab tooling
+**Windows app source commit checked:** `b8995f98b74f9f5d5668e0dcce148dd85b1dbd9e`
+**Windows build CI:** https://github.com/amirbeigi-dev/Whisper-Powered-Voice-to-Action-Desktop-Assistant/actions/runs/44581233982 — **SUCCESS**. Native Windows focused tests: **136 passed, 1 skipped** (check skip reason via XML/logs; skip must not be silently converted to pass). PS setup parse passed; Windows installer and portable ZIP artifact `VoiceActionAssistant-Windows-x64` uploaded. These tests include V3 Qwen-only selection and model-lock helper; real model weights were NOT loaded.
+**Calibration Lab source commit checked:** `b8995f98b74f9f5d5668e0dcce148dd85b1dbd9e`
+**Calibration Lab CI:** https://github.com/amirbeigi-dev/Whisper-Powered-Voice-to-Action-Desktop-Assistant/actions/runs/44581233964 — **SUCCESS** on Windows and Ubuntu. **32 passed per OS**. Five-pass fixture: 18 authored cases × 5 = 90 observations per OS; one-click fixture: 18 × 2 = 36 observations per OS, `execution_authorized=false`. Windows EXE portable bundle-smoke 18 cases; bundle-balanced 256 cases; all reported `wrong_complete_mutations=0` **under synthetic dry-run fixtures only**, not local model output. Uploaded artifact `VoiceAssistant-CalibrationLab-Windows-x64`, and two OS fixture-evidence artifacts.
+**Research interpretation:** Zero synthetic wrong complete mutations is not proof of live NLU accuracy, zero unsafe OS operations, or calibrated Q_task. GUI binary packaging is not proof of a successful interactive user's desktop run.
+**Remaining Stage 1 acceptance:** local SHA inventory; user's Qwen LoRA+base CUDA and T36 CPU real-inference smoke; same-case Qwen/T36 256-case matched benchmark; recording trusted local evidence, not synthesizing unknown results.
+**Next:** user runs Stage-1 runbook on Windows. Do not enter Stage 2 with a fabricated Stage 1 model baseline.
