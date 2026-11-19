@@ -186,6 +186,70 @@ def _copy_release(source: Path, destination: Path):
     return destination
 
 
+def load_trainable_release(source, portable, *, device, torch):
+    """Rehydrate T36-B as NORMAL trainable tensors, not inference tensors.
+
+    The original portable_inference.py intentionally decorates load_release()
+    with @torch.inference_mode(): perfect for desktop prediction, unsuitable
+    as an optimizer/model-training factory. Reuse its exact JointBIO class
+    and checkpoint layout, but create/load parameters with autograd enabled.
+    Nothing in the source release is written to.
+    """
+    from transformers import AutoTokenizer, DistilBertConfig, DistilBertModel
+
+    source = Path(source)
+    with torch.inference_mode(False), torch.enable_grad():
+        encoder_config = DistilBertConfig.from_pretrained(
+            str(source / "model"), local_files_only=True)
+        encoder = DistilBertModel(encoder_config)
+        model = portable.JointBIO(encoder)
+        weights = torch.load(
+            source / "model" / "model.pt", map_location="cpu", weights_only=True)
+        model.load_state_dict(weights, strict=True)
+        model = model.to(device)
+        tokenizer = AutoTokenizer.from_pretrained(
+            str(source / "tokenizer"), use_fast=True, local_files_only=True)
+    if any(p.is_inference() for p in model.parameters()):
+        raise RuntimeError("Inference tensors found in trainable T36; check release loader")
+    if not tokenizer.is_fast:
+        raise RuntimeError("T36 BIO requires fast WordPiece tokenizer")
+    if not all(p.requires_grad for p in model.parameters()):
+        raise RuntimeError("T36 model weights were frozen unexpectedly")
+    return model, tokenizer
+
+
+def verify_trainable_gradients(model, tokenizer, encoded, torch, F, *, device):
+    """One real forward+backward (no optimizer.step) before long fine-tuning."""
+    if len(encoded) < 2:
+        raise ValueError("Gradient preflight needs at least two training examples")
+    batch = _batch(encoded[:2], tokenizer, torch, device)
+    model.train()
+    model.zero_grad(set_to_none=True)
+    try:
+        with torch.inference_mode(False), torch.enable_grad():
+            logits, bio, _ = model(batch)
+            loss = (
+                F.cross_entropy(logits, batch["intent_labels"])
+                + F.cross_entropy(bio.flatten(0, 1),
+                                  batch["bio_labels"].flatten()))
+            if not torch.isfinite(loss).item():
+                raise RuntimeError("T36 autograd preflight produced nonfinite loss")
+            loss.backward()
+        required = {
+            "word_embeddings": model.encoder.embeddings.word_embeddings.weight,
+            "position_embeddings": model.encoder.embeddings.position_embeddings.weight,
+            "intent_head": model.intent_head.weight,
+            "bio_head": model.bio_head.weight,
+        }
+        for name, parameter in required.items():
+            if parameter.grad is None or not torch.isfinite(parameter.grad).all().item():
+                raise RuntimeError(f"T36 autograd preflight: missing/bad gradient for {name}")
+        return round(float(loss.detach().item()), 6)
+    finally:
+        # This is NOT a gradient update or a checkpoint change.
+        model.zero_grad(set_to_none=True)
+
+
 def train(args):
     if args.updates < 1 or args.updates > 3000 or args.batch_size < 2:
         raise ValueError("updates must be 1..3000 and batch_size >= 2")
@@ -231,7 +295,10 @@ def train(args):
             raise RuntimeError("T36 portable helper import failed")
         module = importlib.util.module_from_spec(spec)
         spec.loader.exec_module(module)
-        model, tokenizer = module.load_release(str(original_dir), device=args.device)
+        model, tokenizer = load_trainable_release(
+            original_dir, module, device=device, torch=torch)
+        print("[T36] Trainable checkpoint loaded: non-inference parameters; "
+              "original release unchanged", flush=True)
         torch.manual_seed(args.seed)
         random.seed(args.seed)
         if torch.cuda.is_available():
@@ -250,6 +317,13 @@ def train(args):
         historical = _read_existing(args.regression_source,
                                     expected_sha=REGRESSION_SHA256, expected_count=1000)
         encoded = _encode_rows(train_rows, tokenizer, tags, intents)
+        preflight_loss = verify_trainable_gradients(
+            model, tokenizer, encoded, torch, F, device=device)
+        meta["gradient_preflight_passed"] = True
+        meta["gradient_preflight_loss"] = preflight_loss
+        _write_json(run_dir / "RUN_STATUS.json", meta)
+        print(f"[T36] AUTOGRAD PREFLIGHT PASSED: "
+              f"embedding/intent/BIO gradients finite; loss={preflight_loss}", flush=True)
         # Original 6k stays the dominant reference population, while hard
         # negative/positive-contrast examples contribute 35% of sampled updates.
         old = sum(r["record"]["provenance"].get("generator") !=
@@ -353,7 +427,8 @@ def train(args):
         # Modify ONLY the copied release.
         shutil.copy2(best_path, candidate / "model/model.pt")
         selected_checkpoint_sha = sha256(candidate / "model/model.pt")
-        verified = module.load_release(str(candidate), device=args.device)
+        verified = load_trainable_release(candidate, module,
+                                          device=device, torch=torch)
         verified_metrics = _evaluate(verified[0], verified[1], module,
                                      heldout_rows, torch, device=device)
         if verified_metrics != final_eval["family_disjoint_synthetic_holdout"]["candidate"]:
@@ -398,7 +473,8 @@ def train(args):
 
 
 def _evaluate_from_checkpoint(source, portable, tokenizer, rows, torch, *, device):
-    model, source_tokenizer = portable.load_release(str(source), device=str(device))
+    model, source_tokenizer = load_trainable_release(
+        source, portable, device=device, torch=torch)
     return _evaluate(model, source_tokenizer, portable, rows, torch, device=device)
 
 
