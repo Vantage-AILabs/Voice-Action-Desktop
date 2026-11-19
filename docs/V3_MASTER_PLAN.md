@@ -1,0 +1,65 @@
+# V3 Master Plan — Product + Research (Single Source of Truth)
+Date: 2026-11-19 (Europe/Istanbul)
+Status: PLANNING / AWAITING USER CONFIRMATION FOR STAGE 1 EXECUTION
+Branch: `v3`
+Branch start SHA: `980ac693806c1e9cb364c901c068e0167816bcd1`
+Upstream base: `feature/voice-assistant-v2-product-research`; v3 includes the prior Calibration Lab and corrected benchmark/Entity metrics, but starts before later Train-T36 work.
+Repository: https://github.com/amirbeigi-dev/Whisper-Powered-Voice-to-Action-Desktop-Assistant
+
+## User-approved strategic decisions (2026-11-19)
+1. Stop all additional `DistilBERT` joint-NLU retraining/negative-optimization on `NO_ACTION` and `OOS` (T37–T40 are archive-only). Do **not** remove these two labels, and do **not** remove safety tests.
+2. Freeze `DistilBERT T36-B` as a manually selectable NLU baseline. Make `Qwen3-4B-Instruct-2507 + existing LoRA` the default production NLU. Users can select Qwen or DistilBERT at any time. Explicitly track backend per request; do not silently mix incompatible confidences.
+3. Keep the existing Whisper ASR, resolver, safe executor and confirmation mechanism. Model/research confidence NEVER grants operating-system execution privileges.
+4. Complete the independent dual-head Verifier per original university proposal; `Q_sem` and `Q_task` are different targets. No claim of valid live `Q_task` while supporting labeled errors/calibration are missing.
+5. Use the **pre–Train T36** Calibration Lab release (snapshot `980ac693`, includes the 18/256/800 synthetic suites, read-only inference and corrected entity-denominator metrics), not the later T36 Train tab.
+6. Separate Product acceptance and Research evidence. All further changes go on `v3`; leave V2 branches, `main`, training releases and raw datasets unchanged unless a later explicit approval says otherwise.
+7. User must explicitly confirm before initiating Stage 1 runtime/benchmark work. Creating this v3 branch and logging planning decisions is pre-stage setup, not acceptance of models or results.
+
+## Two independent deliverable tracks
+**Product:** P1 manually selectable Qwen/DistilBERT and Qwen default; P2 correctly wired/re-scored verifier; P3 bounded smart + voice clarification; P4 SQLite registry and snapshot versioning; P5 professional PySide6/Qt GUI (original proposal); P6 actual Windows real-model 8-intent end-to-end acceptance, file postconditions, safety; P7 versioned installer/portable release and user docs.
+
+**Research:** R1 provenance/license/split/leakage audit for public and custom data; R2 frozen matched Qwen vs T36 inference; R3 independent original-goal/semantic verifier gold corpus; R4 dual-head training/ablations; R5 separate calibration, utility and risk–coverage validation; R6 public real-audio ASR/SLURP/EdAcc + independent Desktop + 256/800 synthetic stress (never conflate); R7 final controlled ablations, statistical limits and report.
+
+## Ordered stage gates (execute only after user confirmation)
+| Order | Work | Track | Evidence to close |
+|---|---|---|---|
+| 1 | Pin releases; switch default Qwen; verify per-request manual NLU modes; configure earlier Calibration Lab and smoke | Shared/P1/R2 | Exact branch/weight/config SHA, actual model load logs, smoke JSON/CSV, failure handling and safe no-execute |
+| 2 | Audit official datasets, adapted mappings, lineage and fixed train/dev/test/fit/calibration partitions | R1 | `data_manifest`, source/license URL, exact hashes, mapping decisions, leakage checks and gold review protocol |
+| 3 | Run both frozen models on *identical* 256 balanced and 800 synthetic stress cases | R2/R6 | Independent backend metrics, per-intent, Entity Correct/Safe Abstention/Unsafe Selection, latency, CSV, no training |
+| 4 | Collect genuine upstream proposal errors + independent original-goal labels, support masks and family-disjoint splits | R3 | reviewed labeled row schema, annotation guide, agreement/adjudication, profile-specific class balance |
+| 5 | Train `Q_sem`/`Q_task` and controls; calibrate per supported profile; compute Brier/ECE/risk–coverage/utility | R4/R5 | pinned checkpoint, trained vs fallback branch, separate temperature/policy/held-out results, tested support gate |
+| 6 | Re-score modified proposals after clarification; preserve request/workspace/proposal fingerprint binding | P2 | `Q_sem` and eligible `Q_task` from NEW proposal only; null with reason on unsupported data; regression tests |
+| 7 | Smart/Strict + spoken clarification for bounded reply choices, with no unreviewed execution | P3 | tests for yes/no/cancel/option two, ambiguity, stale state, two-turn cap, wrong suggestion |
+| 8 | Replace Tkinter GUI with PySide6; introduce versioned SQLite approval/alias/entity registry | P4/P5 | migrations, fallback/upgrade and interactive Windows acceptance; no migration breaking V1 settings |
+| 9 | Complete Windows real microphone/text 8-intent and adverse-case acceptance, measured latency and release | P6/P7 | disposable workspace, postcondition manifests, Windows runner + *separate* local-user acceptance, signed release hashes |
+| 10 | Controlled ablations, public-profile benchmarks, limitations and scientific final report | R6/R7 | comparison table with correct domains/denominators, refs, code/weight/data/run hashes, reproducible report |
+
+## Crosswalk: all 12 original pending issues
+| # | Original item | V3 lane/stages | Current evidence/status as of plan |
+|---|---|---|---|
+| 1 | Benchmark/Entity Metrics correction | R2/R6, 3/10 | Corrected in old Lab; needs use in final independent runs |
+| 2 | NO_ACTION/OOS improvement | P1/P6, 1/9 | NLU retraining stopped; keep fail-closed checks, Qwen and T36 negative test cases |
+| 3 | Dedicated verifier dataset | R3, 4 | Proxy queues exist only; independent gold still needed |
+| 4 | Verifier after clarification | P2, 6 | Old scores invalidated; new neural scoring still not connected |
+| 5 | Verifier retraining/calibration | R4/R5, 5 | Model/training routines exist; unsupported real `Q_task` and unvalidated live policy |
+| 6 | Stress 800 | R2/R6, 3 | Suite exists; paired real-weight Qwen/T36 run pending |
+| 7 | Smart clarification | P3, 7 | Partial implementation; measure unnecessary questions and safety |
+| 8 | Voice clarification | P3, 7 | Not confirmed live; must test speech replies |
+| 9 | Full eight-intent E2E | P6, 9 | Partial user success, incomplete eight-intent local evidence |
+| 10 | Adaptive routing | P1/R7, 1/10 | Explicit manual switch first; optional auto-routing only after bounded comparative benefit, never required for V3 completion |
+| 11 | Research and ablation | R1–R7, 2–5/10 | Dispersed synthetic reports; freeze controlled protocol |
+| 12 | Final GUI and Windows release | P4/P5/P7, 8/9 | Tkinter/installer exist; proposal-target PySide6/SQLite and final acceptance pending |
+
+## Original proposal invariants
+- Public SLURP uses its own scenario/action/entity label profile; Desktop uses eight intents and five slot roles. Do not deceptively relabel unrelated public intents as desktop commands.
+- Separate synthetic experiments from naturally recorded real speech and real-world deployment claims.
+- Verifier Semantic labels: proposal vs **observed recognized text**. Verifier Task labels: genuine frozen upstream proposal vs **independently recorded original goal**, including intended entity IDs/workspace state. Never inject original goal as runtime feature. Artificially mutated proposals may support semantic training only under the original proposal.
+- Verifier architecture: DistilBERT text h(128) and 12 numeric values + 12 missing masks -> u(128); semantic sigmoid(h); task sigmoid(MLP([h,u,h*u])); separately missing-label masked BCE.
+- Task release support: per profile, reserve >=100 correct and >=100 incorrect requests, combined temperature+policy >=100 each, >=30 distinct families per outcome on each criterion, both labels represented in calibration partitions; otherwise fall back to validated semantic policy or hard rules. These are proposal-defined gates, not current achievements.
+- At most two clarification turns. No `NO_ACTION` or `OOS` execution; no irreversible action without preview/confirmation and fresh OS-native checks.
+
+## Evidence and workflow policy
+A stage is NOT marked complete until evidence exists. Every run retains: UTC timestamp/run ID, git SHA/branch, model and adapter checksums, code/config/environment versions and seed, input hashes and split/family IDs, reviewer/annotation provenance and license, metrics denominators, p50/p95 latency, failures, acceptance gate, known limitations, and output artifacts.
+Separate statuses: PLAN, CODE, TESTED_CI, MODEL_RUN_SYNTHETIC, VERIFIED_HUMAN_GOLD, WINDOWS_REAL, CALIBRATED_HELDOUT, RELEASED.
+Synthetic fixture pass != model accuracy. CI package pass != live Windows acceptance. Human original-goal labeling != automatically requiring a new volunteer/microphone.
+Use `docs/V3_WORKLOG.md` for entries and `docs/V3_VERIFIER_EVIDENCE_PROTOCOL.md` for gold-label design. Never overwrite earlier run directories or secretly modify source data. Commit each source change to v3 with an evidence link/commit and update stage statuses.
