@@ -54,9 +54,15 @@ def source_audit(root: Path = SOURCE):
     for filename, count in EXPECTED_COUNTS.items():
         payload = (root / filename).read_bytes()
         declared = manifest["artifacts"][filename]
-        if len(payload) != declared["bytes"] or _sha(payload) != declared["sha256"]:
+        # Git on Windows may convert committed LF JSONL to CRLF at checkout.
+        # Accept ONLY an exact byte match OR the original, canonical LF bytes
+        # after reversible CRLF -> LF normalization. All other changes fail.
+        original = payload
+        if len(original) != declared["bytes"] or _sha(original) != declared["sha256"]:
+            original = payload.replace(b"\r\n", b"\n")
+        if len(original) != declared["bytes"] or _sha(original) != declared["sha256"]:
             raise ValueError("Synthetic V2 source digest mismatch: " + filename)
-        rows = [json.loads(line) for line in payload.decode("utf-8").splitlines()
+        rows = [json.loads(line) for line in original.decode("utf-8").splitlines()
                 if line.strip()]
         if len(rows) != count:
             raise ValueError("Unexpected frozen Synthetic V2 record count")
