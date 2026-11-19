@@ -137,8 +137,10 @@ class Models:
         if component in {'qwen', 'distilbert'}:
             return self.loaded[component].predict(text)
         if component == 'verifier':
-            return {'status': 'loaded', 'model_id': self.loaded[component].base_sha256,
-                    'next': 'Run a grounded command in Model Lab; scores remain advisory.'}
+            return {'status': 'loaded',
+                    'model_id': getattr(self.loaded[component], 'model_id',
+                                        self.loaded[component].base_sha256),
+                    'next': 'Run a grounded command in Model Lab; both-head scores remain synthetic research only.'}
         return {'status': 'loaded', 'next': 'Record a microphone check in Model Lab'}
 
 
