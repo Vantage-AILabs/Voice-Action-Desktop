@@ -6,7 +6,7 @@ from src.integration.decision_engine import assess_dialogue, DialogueDecision
 from src.integration.dialogue_manager import DialogueManager
 from src.integration.dry_run import DesktopDryRun, _adapt_proposal
 from src.policy.rules import decide
-from src.nlu.unified_runtime import UnifiedNLURuntime
+from src.nlu.unified_runtime import UnifiedNLURuntime, V3_DEFAULT_NLU_MODE, normalize_v3_daily_mode
 from src.resolver.er_runtime import Resolver
 from src.shared.contracts import ASRResult
 from v33_integration.pipeline import ResearchPipelineV33
@@ -18,7 +18,7 @@ from .verifier_evidence import inspect_workspace_proposal
 from .verifier_diagnostics import explain_verifier
 
 
-def observe(models, workspace, asr, *, nlu_mode='primary_fallback'):
+def observe(models, workspace, asr, *, nlu_mode=V3_DEFAULT_NLU_MODE):
     nlu = UnifiedNLURuntime(Resolver(workspace.registry), qwen=models.loaded.get('qwen'),
                             distilbert=models.loaded.get('distilbert'), mode=nlu_mode)
     if nlu_mode == 'compare_no_execute':
@@ -128,7 +128,8 @@ class DesktopService:
         if workspace.truncated:
             raise SafetyError('Workspace exceeds 10,000 entries; approve a smaller root')
         asr = asr or ASRResult('0.1', uuid.uuid4().hex, text, 'ok', 'desktop-manual-text', 0.0)
-        mode = self.config.get('nlu_mode', 'primary_fallback')
+        # Legacy primary_fallback config never silently activates T36 in V3.
+        mode = normalize_v3_daily_mode(self.config.get('nlu_mode'))
         result = observe(self.models, workspace, asr, nlu_mode=mode)
         proposal = result.get('action_proposal')
         snapshot = inspect_workspace_proposal(workspace, proposal)
