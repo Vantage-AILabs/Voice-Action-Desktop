@@ -111,8 +111,9 @@ def test_v3_confirmation_phrase_above_json_is_copyable_not_auto_filled(app):
     a.prepared({'review': review, 'trace': {}, 'observation': {}})
     assert a.confirmation_display.get() == 'CONFIRM A1B2C3D4'
     assert a.confirmation_panel.winfo_manager() == 'pack'
-    assert a.confirmation_panel.winfo_y() < a.result.winfo_y() or (
-        a.confirmation_panel.pack_info()['in'] == str(a.run_tab))
+    # Tk geometry can still be 0 before the event loop runs; inspect pack order.
+    packed = a.run_tab.pack_slaves()
+    assert packed.index(a.confirmation_panel) < packed.index(a.result)
     assert str(a.confirmation_entry.cget('state')) == 'readonly'
     assert a.confirmation_copy.instate(['!disabled'])
     assert a.confirm.instate(['!disabled'])
