@@ -84,9 +84,9 @@ def test_tampered_logits_and_duplicate_family_fail_closed(tmp_path):
         cal.load_completed(trained)
 
 
-def test_calibration_rejects_missing_binary_class_and_invalid_temps():
+def test_calibration_rejects_invalid_temps_and_inputs():
     with pytest.raises(ValueError):
-        cal.fit_temperature([1., 2.], [1, 1]) if len({1, 1}) < 2 else None
+        cal.nll_at_temperature([], [], 1.0)
     with pytest.raises(ValueError):
         cal.nll_at_temperature([1.], [1], 0.)
     with pytest.raises(ValueError):
