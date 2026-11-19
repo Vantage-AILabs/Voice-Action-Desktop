@@ -34,7 +34,9 @@ def normalize_text(text: str) -> str:
 
 def inspect_suite(folder: Path) -> tuple[dict, dict[str, dict]]:
     folder = Path(folder)
-    dataset = folder / "dataset"
+    # Accept both the original Lab run layout (run/dataset/) and the
+    # generator layout (suite/manifest.json) for reproducible CI fixtures.
+    dataset = folder / "dataset" if (folder / "dataset" / "manifest.json").is_file() else folder
     manifest = json.loads((dataset / "manifest.json").read_text(encoding="utf-8"))
     cases_path, registry_path = dataset / "cases.jsonl", dataset / "registry.json"
     for file, path in (("cases.jsonl", cases_path), ("registry.json", registry_path)):
