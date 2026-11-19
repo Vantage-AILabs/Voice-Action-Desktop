@@ -166,3 +166,22 @@ def test_missing_dataset_hash_and_reused_ids_fail_closed(tmp_path):
     file.write_bytes(file.read_bytes() + b"\n")
     with pytest.raises(ValueError, match="digest mismatch"):
         app.source_audit(tampered)
+
+
+def test_git_windows_crlf_checkout_matches_original_lf_source_sha(tmp_path):
+    checkout = tmp_path / "windows_checkout"
+    checkout.mkdir()
+    (checkout / "manifest.json").write_bytes((app.SOURCE / "manifest.json").read_bytes())
+    for name in app.EXPECTED_COUNTS:
+        original = (app.SOURCE / name).read_bytes()
+        # Windows Git with autocrlf changes checkout bytes, not logical source.
+        (checkout / name).write_bytes(original.replace(b"\n", b"\r\n"))
+    goals, stats = app.source_audit(checkout)
+    assert len(goals) == 1520
+    assert stats["human_original_goals"] == 0
+    # Changing actual JSON is still detected, even when CRLF is normalized.
+    path = checkout / "original_goals.jsonl"
+    data = path.read_bytes()
+    path.write_bytes(data.replace(b"OPEN_APP", b"OPEN_APP_CHANGED", 1))
+    with pytest.raises(ValueError, match="digest mismatch"):
+        app.source_audit(checkout)
