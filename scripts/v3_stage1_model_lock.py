@@ -80,6 +80,7 @@ def lock_models(config: dict, *, full_qwen_base=False) -> dict:
                         entry["files"]["base/" + file.name] = digest_file(file)
             else:
                 entry["missing"].append("base_path")
+            entry["required_files_present"] = not entry["missing"]
         result["models"][component] = entry
     return result
 
