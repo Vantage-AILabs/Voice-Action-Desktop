@@ -119,6 +119,8 @@ class App:
         if hasattr(self, 'verifier_summary'):
             self.verifier_summary.set('Verifier: previous observation invalidated; preview again.')
         self.phrase.set('')
+        self.confirmation_display.set('No active confirmation — preview a command first.')
+        self.confirmation_copy.state(['disabled'])
         self.confirm.state(['disabled'])
         if hasattr(self, 'answer_button'):
             self.answer_button.state(['disabled'])
@@ -156,6 +158,35 @@ class App:
         ttk.Button(row, text='Interpret text / preview', command=self.prepare).pack(side='left')
         ttk.Button(row, text='Record 5 seconds / preview', command=self.microphone).pack(side='left', padx=8)
         ttk.Button(row, text='Cancel pending action', command=self.invalidate).pack(side='left')
+        # Keep the exact executable confirmation phrase ABOVE the long JSON.
+        # This is a copy-only control, never an auto-confirmation.
+        self.confirmation_panel = ttk.LabelFrame(
+            self.run_tab, text='ACTION CONFIRMATION — exact phrase', padding=10)
+        self.confirmation_panel.pack(fill='x', pady=(10, 6))
+        ttk.Label(self.confirmation_panel, text='Copy the phrase below; paste it into the confirmation input. Review the action before executing.').pack(anchor='w')
+        confirmation_row = ttk.Frame(self.confirmation_panel)
+        confirmation_row.pack(fill='x', pady=(5, 4))
+        self.confirmation_display = tk.StringVar(
+            value='No active confirmation — preview a command first.')
+        self.confirmation_entry = ttk.Entry(
+            confirmation_row, textvariable=self.confirmation_display, width=44,
+            state='readonly', font=('Segoe UI', 14, 'bold'))
+        self.confirmation_entry.pack(side='left', fill='x', expand=True)
+        self.confirmation_copy = ttk.Button(
+            confirmation_row, text='Copy confirmation phrase',
+            command=self.copy_confirmation, state='disabled')
+        self.confirmation_copy.pack(side='left', padx=(10, 0))
+        confirmation_action_row = ttk.Frame(self.confirmation_panel)
+        confirmation_action_row.pack(fill='x', pady=(4, 0))
+        ttk.Label(confirmation_action_row, text='Paste exact phrase here:').pack(side='left')
+        self.phrase = tk.StringVar()
+        self.phrase_input = ttk.Entry(
+            confirmation_action_row, textvariable=self.phrase, width=24)
+        self.phrase_input.pack(side='left', padx=(8, 10), fill='x', expand=True)
+        self.confirm = ttk.Button(
+            confirmation_action_row, text='Execute reviewed action',
+            command=self.execute, state='disabled')
+        self.confirm.pack(side='left')
         self.dialogue_question = tk.StringVar(value='')
         ttk.Label(self.run_tab, textvariable=self.dialogue_question, wraplength=1040).pack(anchor='w', pady=4)
         answer_row = ttk.Frame(self.run_tab)
@@ -165,13 +196,9 @@ class App:
         self.answer_button = ttk.Button(answer_row, text='Answer clarification',
                                         command=self.answer_clarification, state='disabled')
         self.answer_button.pack(side='left', padx=8)
-        self.result = tk.Text(self.run_tab, height=26, wrap='word')
-        self.result.pack(fill='both', expand=True, pady=10)
-        ttk.Label(self.run_tab, text='Type the exact CONFIRM phrase shown in the review, then execute:').pack(anchor='w')
-        self.phrase = tk.StringVar()
-        ttk.Entry(self.run_tab, textvariable=self.phrase, width=60).pack(fill='x')
-        self.confirm = ttk.Button(self.run_tab, text='Execute reviewed action', command=self.execute, state='disabled')
-        self.confirm.pack(anchor='w', pady=8)
+        ttk.Label(self.run_tab, text='Detailed observation / debug JSON (confirmation phrase is above):').pack(anchor='w', pady=(6, 0))
+        self.result = tk.Text(self.run_tab, height=18, wrap='word')
+        self.result.pack(fill='both', expand=True, pady=(2, 8))
 
     def load_daily(self):
         if self.busy:
@@ -198,6 +225,18 @@ class App:
             self.service = DesktopService(self.daily, self.config)
             self.output(self.result, result)
         self.job('Loading local models; Qwen requires a CUDA GPU…', load, done)
+
+    def copy_confirmation(self):
+        """Copy only the current exact phrase; never bypass manual confirmation."""
+        if not self.pending or self.busy or not self.confirmation_copy.instate(['!disabled']):
+            return
+        phrase = self.pending.get('phrase')
+        if not isinstance(phrase, str) or not phrase.startswith('CONFIRM '):
+            return
+        self.root.clipboard_clear()
+        self.root.clipboard_append(phrase)
+        self.root.update_idletasks()
+        self.status.set('Exact confirmation phrase copied. Review the action, paste it, then execute.')
 
     def prepared(self, response):
         self.output(self.result, response)
@@ -239,8 +278,19 @@ class App:
             ' | Filesystem snapshot: '+str(snapshot.get('status','not_checked'))+
             ' | Explicit review still required.')
         self.pending = response.get('review')
-        if self.pending:
+        # Only the active executor-issued phrase is displayed; never derive it
+        # from request_id, proposal fingerprint or arbitrary JSON text.
+        phrase = self.pending.get('phrase') if isinstance(self.pending, dict) else None
+        if isinstance(phrase, str) and phrase.startswith('CONFIRM '):
+            self.confirmation_display.set(phrase)
+            self.confirmation_copy.state(['!disabled'])
             self.confirm.state(['!disabled'])
+        else:
+            self.pending = None
+            self.confirmation_display.set('No active confirmation — preview a command first.')
+            self.confirmation_copy.state(['disabled'])
+            self.phrase.set('')
+            self.confirm.state(['disabled'])
 
     def prepare(self):
         text = self.text.get()
@@ -275,6 +325,9 @@ class App:
             return
         token, phrase = self.pending['token'], self.phrase.get()
         self.confirm.state(['disabled'])
+        self.confirmation_copy.state(['disabled'])
+        self.confirmation_display.set('Confirmation submitted — preview again for a new phrase.')
+        self.phrase.set('')
         self.pending = None
         self.job('Executing the confirmed action and checking postconditions…',
                  lambda: self.service.execute(token, phrase), lambda r: self.output(self.result, r))
