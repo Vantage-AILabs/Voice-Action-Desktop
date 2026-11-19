@@ -47,10 +47,10 @@ def queues(tmp_path):
 
 def test_stage4_review_semantic_blind_then_task_goal_visible(queues, tmp_path):
     sem_output = []
+    answers = iter(["1", "dummy parser matches observed text"])
     result = collect_reviews(
         queues, "sem", "pseudonymous-A", tmp_path / "sA.jsonl",
-        input_fn=lambda _: next(inputs) if (inputs := getattr(test_stage4_review_semantic_blind_then_task_goal_visible,
-                  "inputs", None)) else "", output_fn=sem_output.append)
+        input_fn=lambda _: next(answers), output_fn=sem_output.append)
     # This is a scripted dummy fixture, not an independently reviewed human sample.
     assert result["votes_written"] == 1
     assert not any("Independent original" in text for text in sem_output)
