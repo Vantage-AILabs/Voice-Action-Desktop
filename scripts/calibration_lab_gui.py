@@ -572,16 +572,19 @@ class CalibrationLabGUI:
         self.training_status.set("Preparing data (training)" if not prepare_only
                                  else "Preparing and verifying data (no GPU use)")
         self.train_console.insert("end", "\n=== New T36 run ===\n")
+        source_train = self.train_source.get().strip()
+        source_dev = self.regression_source.get().strip()
         threading.Thread(target=self._t36_worker,
-                         args=(py, release, steps, prepare_only), daemon=True).start()
+                         args=(py, release, source_train, source_dev, steps, prepare_only),
+                         daemon=True).start()
 
-    def _t36_worker(self, python, release, updates, prepare_only):
+    def _t36_worker(self, python, release, source_train, source_dev, updates, prepare_only):
         try:
             command = command_for_python(python) + [
                 "-u", "-m", "scripts.t36_targeted_retrain",
                 "--model-dir", str(release),
-                "--train-source", self.train_source.get().strip(),
-                "--regression-source", self.regression_source.get().strip(),
+                "--train-source", source_train,
+                "--regression-source", source_dev,
                 "--out-root", str(self.t36_runs()),
                 "--device", "cuda", "--updates", str(updates),
                 "--eval-every", "100", "--batch-size", "16"]
@@ -790,7 +793,7 @@ class CalibrationLabGUI:
         self.console.configure(state="disabled")
 
     def run_all(self):
-        if self.active:
+        if self.active or self.training_active:
             return
         if not all((self.base / name).is_file() for name in CORE_FILES):
             messagebox.showerror("Incomplete package",
