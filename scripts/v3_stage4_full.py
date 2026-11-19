@@ -157,6 +157,8 @@ def parse_full_csv(source: Path, config: dict, *,
         ids.add(case)
         family = _nonempty(raw.get("family_id"), "family_id")
         text = _nonempty(raw.get("original_text"), "original_text")
+        if len(text) > 4096:
+            raise ValueError("Original command exceeds NLU input limit")
         intent = _nonempty(raw.get("intent"), "intent").upper()
         if intent not in INTENT_FIELDS:
             raise ValueError("Unknown Desktop intent in human source")
@@ -189,6 +191,9 @@ def parse_full_csv(source: Path, config: dict, *,
             "workspace_version": version_actual, "workspace_snapshot_id": snapshot,
             "reference_text": text,
             "original_goal": {"intent": intent, "arguments": arguments,
+                              "resolution_status": ("no_action" if intent == "NO_ACTION"
+                                                    else "out_of_scope" if intent == "OOS"
+                                                    else "complete"),
                               "expected_postcondition": expected},
             "audio_ref": None,
         }
@@ -264,7 +269,9 @@ def main(argv=None) -> int:
         s.add_argument("--split-seed", type=int, default=17)
         s.add_argument("--backends", choices=("qwen", "distilbert", "qwen,distilbert"),
                        default="qwen,distilbert")
-    infer_cmd = commands.add_parser("infer-full", help="Resume from frozen goals after setup/loading problem")
+    template = commands.add_parser("make-template", help="Write empty, human-fillable CSV header; NEVER generated gold")
+    template.add_argument("--out", type=Path, required=True)
+    infer_cmd = commands.add_parser("infer-full", help="Retry all frozen goals after setup/loading problem")
     infer_cmd.add_argument("--frozen", type=Path, required=True)
     infer_cmd.add_argument("--out", type=Path, required=True)
     infer_cmd.add_argument("--backends", choices=("qwen", "distilbert", "qwen,distilbert"),
@@ -273,6 +280,15 @@ def main(argv=None) -> int:
     config = _config(args.config)
     if args.command == "export-registry":
         result = export_registry(config, args.out)
+    elif args.command == "make-template":
+        dest = _private_target(args.out)
+        if dest.exists():
+            raise FileExistsError("Human CSV template cannot overwrite")
+        dest.parent.mkdir(parents=True, exist_ok=True)
+        with dest.open("x", newline="", encoding="utf-8-sig") as stream:
+            csv.writer(stream).writerow(INPUT_COLUMNS)
+        result = {"template_only": True, "human_goals": 0,
+                  "note": "Fill original_text, intent, approved entity IDs, expected_postcondition and family_id manually before freezing"}
     elif args.command == "infer-full":
         result = infer(config, args.frozen, _private_target(args.out),
                        backends=tuple(args.backends.split(",")))
@@ -282,7 +298,6 @@ def main(argv=None) -> int:
                                  source_version=args.source_version,
                                  split_seed=args.split_seed)
         if args.command == "full":
-            from pathlib import Path
             inf = infer(config, _private_target(args.out) / "frozen",
                         _private_target(args.out) / "inference",
                         backends=tuple(args.backends.split(",")))
