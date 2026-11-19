@@ -102,3 +102,43 @@ def test_v3_old_fallback_setting_is_migrated_to_explicit_qwen(tmp_path, monkeypa
         assert 'primary_fallback' not in values
     finally:
         application.close()
+
+
+def test_v3_confirmation_phrase_above_json_is_copyable_not_auto_filled(app):
+    a, _ = app
+    review = {'token': 'opaque-request-token', 'phrase': 'CONFIRM A1B2C3D4',
+              'intent': 'OPEN_APP', 'app_name': 'Notepad'}
+    a.prepared({'review': review, 'trace': {}, 'observation': {}})
+    assert a.confirmation_display.get() == 'CONFIRM A1B2C3D4'
+    assert a.confirmation_panel.winfo_manager() == 'pack'
+    assert a.confirmation_panel.winfo_y() < a.result.winfo_y() or (
+        a.confirmation_panel.pack_info()['in'] == str(a.run_tab))
+    assert str(a.confirmation_entry.cget('state')) == 'readonly'
+    assert a.confirmation_copy.instate(['!disabled'])
+    assert a.confirm.instate(['!disabled'])
+    assert a.phrase.get() == ''  # never automatically confirm
+    a.copy_confirmation()
+    assert a.root.clipboard_get() == 'CONFIRM A1B2C3D4'
+    assert a.phrase.get() == ''  # copying never auto-submits an action
+    a.invalidate()
+    assert a.pending is None
+    assert a.phrase.get() == ''
+    assert a.confirmation_copy.instate(['disabled'])
+    assert a.confirm.instate(['disabled'])
+    assert 'No active confirmation' in a.confirmation_display.get()
+
+
+def test_v3_confirm_phrase_is_replaced_and_cleared_after_non_action(app):
+    a, _ = app
+    a.prepared({'review': {'token': 'old-token', 'phrase': 'CONFIRM 01234567'}, 'trace': {}})
+    assert a.confirmation_display.get() == 'CONFIRM 01234567'
+    a.prepared({'review': {'token': 'new-token', 'phrase': 'CONFIRM 89ABCDEF'}, 'trace': {}})
+    assert a.confirmation_display.get() == 'CONFIRM 89ABCDEF'
+    a.phrase.set('CONFIRM 01234567')
+    a.prepared({'review': None, 'trace': {}, 'dialogue': {'status': 'awaiting_reply',
+                'question': 'Which approved app?'}})
+    assert a.confirmation_copy.instate(['disabled'])
+    assert a.confirm.instate(['disabled'])
+    assert a.pending is None
+    assert a.phrase.get() == ''
+    assert 'No active confirmation' in a.confirmation_display.get()
