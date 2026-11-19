@@ -1,7 +1,7 @@
 name: Windows desktop package
 on:
   push:
-    branches: [feature/voice-assistant-v2-product-research]
+    branches: [feature/voice-assistant-v2-product-research, v3]
     paths:
       - 'src/**'
       - 'v33_integration/**'
@@ -12,6 +12,7 @@ on:
       - '*.cmd'
       - 'requirements-desktop-app.txt'
       - 'docs/WINDOWS*'
+      - 'docs/V3_*'
       - '.github/workflows/windows-desktop-package.yml'
   workflow_dispatch:
 permissions:
