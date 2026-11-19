@@ -18,7 +18,6 @@ on:
       - "RUN_CALIBRATION_LAB.cmd"
       - "configs/calibration_lab/**"
       - "tests/calibration_lab/**"
-      - "docs/V3_*"
       - ".github/workflows/verifier-calibration-lab.yml"
       - "src/resolver/**"
       - "src/nlu/**"
