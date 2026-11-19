@@ -471,6 +471,160 @@ class CalibrationLabGUI:
         self.report_text.pack(fill="both", expand=True)
         self.report_text.insert("end", "Select a run to view a summary.")
 
+    def _training_tab(self):
+        ttk.Label(self.training_tab, text="Targeted T36 retraining · NO_ACTION / OOS",
+                  font=("Segoe UI", 14, "bold")).pack(anchor="w", pady=(2, 7))
+        ttk.Label(self.training_tab, text=(
+            "Fine-tune an entirely NEW DistilBERT T36-B checkpoint using "
+            "the original checksum-verified T34 6k data plus generated hard negatives. "
+            "No voice recording, no Windows commands and no automatic model replacement."),
+            foreground=MUTED, wraplength=960).pack(anchor="w", pady=(0, 10))
+        ttk.Label(self.training_tab,
+                  text="T36 checkpoint: uses the currently selected DistilBERT folder in Models tab",
+                  foreground=ACCENT, wraplength=950).pack(anchor="w", pady=(3, 8))
+        self._path_picker(self.training_tab, "Original T34 training JSONL",
+                          self.train_source, directory=False,
+                          filetypes=[("JSONL", "*.jsonl"), ("All files", "*.*")])
+        self._path_picker(self.training_tab, "Historical regression JSONL",
+                          self.regression_source, directory=False,
+                          filetypes=[("JSONL", "*.jsonl"), ("All files", "*.*")])
+        row = ttk.Frame(self.training_tab)
+        row.pack(fill="x", pady=10)
+        ttk.Label(row, text="Fine-tuning updates (default 400):").pack(side="left")
+        ttk.Spinbox(row, from_=100, to=3000, increment=100, width=8,
+                    textvariable=self.train_updates).pack(side="left", padx=10)
+        ttk.Label(row, text="NVIDIA CUDA GPU required · model weights unchanged",
+                  foreground=MUTED).pack(side="left")
+        buttons = ttk.Frame(self.training_tab)
+        buttons.pack(fill="x", pady=9)
+        ttk.Button(buttons, text="Prepare & audit data (CPU)",
+                   command=lambda: self.start_t36(prepare_only=True)).pack(side="left")
+        self.train_button = ttk.Button(buttons, text="▶  Train New T36 Candidate",
+                                       command=self.start_t36, style="Accent.TButton")
+        self.train_button.pack(side="left", padx=9)
+        self.train_cancel_button = ttk.Button(buttons, text="Stop training",
+                                              command=self.stop_t36, state="disabled")
+        self.train_cancel_button.pack(side="left")
+        ttk.Button(buttons, text="Open T36 run folder",
+                   command=self.open_t36_folder).pack(side="left", padx=8)
+        ttk.Label(self.training_tab, textvariable=self.training_status,
+                  foreground=ACCENT, wraplength=940).pack(anchor="w", pady=7)
+        self.train_bar = ttk.Progressbar(self.training_tab, mode="indeterminate")
+        self.train_bar.pack(fill="x", pady=6)
+        self.train_console = tk.Text(self.training_tab, wrap="word", height=15,
+                                     bg="#f5f8fb", fg=DARK, font=("Consolas", 9))
+        self.train_console.pack(fill="both", expand=True, pady=7)
+        self.train_console.insert("end",
+            "The old T36 model is read-only. A new release is saved under "
+            "your Windows account. No automatic promotion.\\n"
+            "The two original T36 JSONL files must be available once in the "
+            "Calibration Lab data/nlu folder.\\n")
+
+    def t36_runs(self):
+        return app_home() / "T36Retraining" / "runs"
+
+    def start_t36(self, prepare_only=False):
+        if self.active or self.training_active:
+            messagebox.showwarning("One job at a time",
+                                   "A benchmark or training run is already active.")
+            return
+        files = (self.base / "scripts/t36_targeted_retrain.py",
+                 self.base / "scripts/t36_hard_negative_data.py")
+        if any(not file.is_file() for file in files):
+            messagebox.showerror("Missing training module",
+                                 "Extract the latest full Calibration Lab ZIP.")
+            return
+        release = self.model_values["distilbert"]["model_dir"].get().strip()
+        valid, reason = validate_model("distilbert", release)
+        if not valid:
+            messagebox.showerror("T36 model not ready",
+                                 reason + "\nSelect the old extracted T36 checkpoint in Models.")
+            self.tabs.select(self.models)
+            return
+        for path in (self.train_source.get(), self.regression_source.get()):
+            if not path or not Path(path).is_file():
+                messagebox.showerror("Missing source data",
+                    "Original training and historical dev JSONL are required. "
+                    "Extract the T36 Data Pack into data/nlu, or Browse once.")
+                return
+        try:
+            steps = int(self.train_updates.get())
+        except (ValueError, tk.TclError):
+            steps = 0
+        if not (100 <= steps <= 3000) or steps % 100:
+            messagebox.showerror("Invalid number of updates",
+                                 "Choose a multiple of 100 between 100 and 3000.")
+            return
+        py = self.python_choice.get().strip()
+        ok, reason = check_python(py, self.base)
+        if not ok:
+            messagebox.showerror("Python missing", reason)
+            self.tabs.select(self.models)
+            return
+        self.save_settings()
+        self.training_active = True
+        self.run_button.state(["disabled"])
+        self.train_button.state(["disabled"])
+        self.train_cancel_button.state(["!disabled"])
+        self.train_bar.start(9)
+        self.training_status.set("Preparing data (training)" if not prepare_only
+                                 else "Preparing and verifying data (no GPU use)")
+        self.train_console.insert("end", "\n=== New T36 run ===\n")
+        threading.Thread(target=self._t36_worker,
+                         args=(py, release, steps, prepare_only), daemon=True).start()
+
+    def _t36_worker(self, python, release, updates, prepare_only):
+        try:
+            command = command_for_python(python) + [
+                "-u", "-m", "scripts.t36_targeted_retrain",
+                "--model-dir", str(release),
+                "--train-source", self.train_source.get().strip(),
+                "--regression-source", self.regression_source.get().strip(),
+                "--out-root", str(self.t36_runs()),
+                "--device", "cuda", "--updates", str(updates),
+                "--eval-every", "100", "--batch-size", "16"]
+            if prepare_only:
+                command.append("--prepare-only")
+            self.training_process = subprocess.Popen(
+                command, cwd=self.base, stdout=subprocess.PIPE,
+                stderr=subprocess.STDOUT, text=True, encoding="utf-8",
+                errors="replace", bufsize=1)
+            assert self.training_process.stdout is not None
+            for line in self.training_process.stdout:
+                self.events.put(("train_log", line.rstrip()))
+            code = self.training_process.wait()
+            self.events.put(("train_done", code))
+        except Exception as exc:
+            self.events.put(("train_error", type(exc).__name__))
+
+    def stop_t36(self):
+        if self.training_process is not None and self.training_process.poll() is None:
+            self.training_process.terminate()
+            self.train_console.insert("end",
+                "\nStop requested. Partial run preserved; original T36 unchanged.\n")
+
+    def _finish_t36(self, ok, result):
+        self.training_active = False
+        self.training_process = None
+        self.train_button.state(["!disabled"])
+        self.train_cancel_button.state(["disabled"])
+        if not self.active:
+            self.run_button.state(["!disabled"])
+        self.train_bar.stop()
+        self.training_status.set(
+            ("T36 process complete · inspect RUN_STATUS.json · NOT activated"
+             if ok else "T36 process failed/stopped · original model unchanged")
+            + " · " + str(result))
+        self.train_console.see("end")
+
+    def open_t36_folder(self):
+        path = self.t36_runs()
+        path.mkdir(parents=True, exist_ok=True)
+        if sys.platform == "win32":
+            os.startfile(path)  # UI user-request only
+        else:
+            messagebox.showinfo("T36 runs", str(path))
+
     def _calibration_tab(self):
         ttk.Label(self.calibration, text="Verifier calibration evidence audit",
                   font=("Segoe UI", 14, "bold")).pack(anchor="w", pady=(2, 9))
@@ -703,6 +857,15 @@ class CalibrationLabGUI:
                     self._finish(False, "Cannot launch Python: " + str(value))
                 elif what == "done":
                     self._finish(value == 0, f"Batch process exit code: {value}")
+                elif what == "train_log":
+                    self.train_console.insert("end", str(value) + "\n")
+                    self.train_console.see("end")
+                    if "[T36] eval" in value or "[T36] Prepared" in value:
+                        self.training_status.set(str(value))
+                elif what == "train_error":
+                    self._finish_t36(False, "Launch error type: " + str(value))
+                elif what == "train_done":
+                    self._finish_t36(value == 0, f"Exit code {value}")
         except queue.Empty:
             pass
         self.root.after(110, self._poll)
@@ -811,11 +974,12 @@ class CalibrationLabGUI:
             messagebox.showinfo("Reports location", str(self.outputs))
 
     def close(self):
-        if self.active:
-            if not messagebox.askyesno("Benchmark in progress",
-                                       "Stop the current dry-run and close?"):
+        if self.active or self.training_active:
+            if not messagebox.askyesno("Work in progress",
+                    "Stop the current benchmark or training process and close?"):
                 return
             self.cancel_batch()
+            self.stop_t36()
         self.root.destroy()
 
 
