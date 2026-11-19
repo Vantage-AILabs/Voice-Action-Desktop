@@ -79,3 +79,14 @@ If the script prints `MISSING FILES`, do not count the model as verified. Inspec
 For the next worklog entry, record:
 `stage_1_run_id`, UTC date, checkout commit SHA, model_lock manifest SHA, Lab source commit, suite=18/256, seed=17, dataset/registry/manifest SHA, Qwen model adapter SHA, T36 model SHA, verifier release SHA, environment CUDA/CPU and torch version, model errors, latency p50/p95, per-intent denominators and Entity Correct/Safe Abstention/Unsafe Selection.
 Distinguish synthetic test counts from real spoken-command metrics. Never paste private audio, real private workspace names or local personal paths into a public report. GitHub may be private now, but research metadata should remain privacy-safe.
+
+
+## V3 confirmation UX — review.phrase, not the request_id
+On the V3 Assistant screen, a framed **ACTION CONFIRMATION — exact phrase** panel is displayed **above** the long observation/debug JSON. When a valid executor review is ready:
+1. Read the exact phrase in the selectable read-only field, e.g. `CONFIRM 61E2E2FA` (illustrative; **not** reusable between requests).
+2. Click **Copy confirmation phrase** or select it manually.
+3. Inspect the action target/intent, paste the full phrase into **Paste exact phrase here**, and click **Execute reviewed action** only when intended.
+4. New command, model mode switch, cancellation, clarification without a final review, or attempted execution clears/disables the previously displayed phrase. An expired token requires a fresh preview.
+
+The required phrase lives at `review.phrase` in the JSON. `review.token` is an internal executor token, while `request_id` and `proposal_fingerprint` are diagnostics; **neither is the text to paste**. Copying the phrase does not fill the input and does not execute anything.
+This fix does not introduce voice-only confirmation or fuzzy application-name selection; both are tracked as separate future Product P3 items in `V3_MASTER_PLAN.md`.
