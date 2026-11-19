@@ -1,6 +1,6 @@
 # V3 Master Plan — Product + Research (Single Source of Truth)
 Date: 2026-11-19 (Europe/Istanbul)
-Status: STAGE 2 DATA AUDIT EXECUTED (approved 2026-11-19); Stage 1 synthetic local-model baselines frozen; source audit documented with remaining external/raw/real-gold blockers
+Status: STAGE 4 GOLD-INTAKE TOOLING IMPLEMENTED (approved 2026-11-19); Stage 3 matched synthetic Qwen/T36 baselines received; Stage 2 raw-source provenance gaps remain; no real independently reviewed Verifier gold yet
 Branch: `v3`
 Branch start SHA: `980ac693806c1e9cb364c901c068e0167816bcd1`
 Upstream base: `feature/voice-assistant-v2-product-research`; v3 includes the prior Calibration Lab and corrected benchmark/Entity metrics, but starts before later Train-T36 work.
@@ -91,3 +91,15 @@ No implementation of app suggestions or spoken-only clarification is claimed at 
 - **Major finding:** 256 Balanced case IDs and texts recur in Stress; 112 have a different split. Exact text reappears across within-suite splits (Balanced 10 unique strings, Stress 12) despite family-disjoint grouping. Do not claim independent, leakage-free test; keep the original baselines unmodified.
 - Source metadata checked for SLURP text/audio and EdAcc license/profile; historical T34/Dev data are documented in `data/nlu/README.md` but not independently accessed/verified. This audit is a **research provenance accomplishment with missing-source gates**, not a valid `Q_task` training or deployment calibration.
 - Stage 2 R1 evidence type: `DATASET_LINEAGE_AUDIT_WITH_OPEN_GAPS`. Stage 3 matched synthetic runs have already been received but require no additional retraining; Stage 4 original-goal human-gold preparation should wait for globally disjoint group design and verified sources.
+
+## Stage 3 and 4 execution checkpoint — 2026-11-19
+**Stage 3 / matched synthetic NLU results:** This step has already been fulfilled as a **frozen synthetic-text performance baseline** via the original local Smoke 18, Balanced 256 and Stress 800 Qwen/T36-B inference archives; see `docs/V3_BASELINE_20261119.md`. No retraining/re-run needed for the same source-domain measurement. Because Balanced is contained in Stress and 112 shared cases switch partition roles, this benchmark is *not* evidence of leakage-free external test, independent natural audio or calibrated Verifier. Do not promote it to those claims.
+
+**Stage 4 / real-gold readiness:** User instructed us to proceed. **CODE + CI TOOLING IMPLEMENTED**:
+- `scripts/v3_verifier_gold.py` freezes independently human-authored original goals and global family/text/speaker/session/workspace split assignment **before genuine model inference**, writing SHA-locked files under `artifacts/local/`.
+- Requires actual Qwen/T36 Desktop observation + matching request/workspace IDs, successful selected backend invocation, verified pinned SHA-256 declarations; prohibits synthetic fixture/fallback and spoofed unreviewed gold from the true review pipeline.
+- Produces two non-executing blind reviewer queues: semantic reviewer sees only observed text and proposal; task reviewer additionally sees the frozen independent original goal. Labels are initially null and `calibration_eligible=false`.
+- Two distinct reviewers must agree; disagreement needs a third adjudicator; only reviewed labels are emitted. Nothing trains a model, calibrates confidence or executes Windows actions here.
+- `tests/calibration_lab/test_v3_verifier_gold.py` and multi-platform Calibration Lab CI verify input corruption, real-producer evidence shape, privacy blindness, split leakage and adjudication logic.
+- Practical guide: `docs/V3_STAGE4_GOLD_INTAKE_RUNBOOK.md`.
+- **Stage 4 remains OPEN:** no new human original goals, two-reviewer labels, genuine model-response JSONL/weight SHA evidence or Task positive/negative support were supplied. Only the **tooling gate** is achieved; there are **zero real approved gold rows** and no supported deployed `Q_task` yet. Original synthetic baselines unchanged.
