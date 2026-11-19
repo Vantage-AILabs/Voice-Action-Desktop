@@ -75,6 +75,7 @@ def blank_config() -> dict:
         },
         "verifier": {"model_dir": "", "overlay": "", "calibration": ""},
         "verifier_calibration": {"enabled": False, "scored_jsonl": ""},
+        "t36_training": {"train_source": "", "regression_source": "", "updates": 400},
     }
 
 
@@ -287,9 +288,13 @@ class CalibrationLabGUI:
                                  **(self.cfg.get("verifier") or {})}
         self.cfg["verifier_calibration"] = {**blank_config()["verifier_calibration"],
                                   **(self.cfg.get("verifier_calibration") or {})}
+        self.cfg["t36_training"] = {**blank_config()["t36_training"],
+                                   **(self.cfg.get("t36_training") or {})}
         self.events = queue.Queue()
         self.process: subprocess.Popen | None = None
         self.active = False
+        self.training_active = False
+        self.training_process: subprocess.Popen | None = None
         self._job_thread: threading.Thread | None = None
         self.root.title("Voice Assistant · Calibration Lab")
         self.root.geometry("1070x785")
@@ -309,6 +314,13 @@ class CalibrationLabGUI:
         self.model_status = {}
         self.repeat = tk.IntVar(value=5)
         self.suite_choice = tk.StringVar(value="smoke")
+        training = self.cfg["t36_training"]
+        self.train_source = tk.StringVar(value=training["train_source"] or str(
+            self.base / "data/nlu/train_T34_augmented_B_selected_6000.jsonl"))
+        self.regression_source = tk.StringVar(value=training["regression_source"] or str(
+            self.base / "data/nlu/dev_original_model_select_1000.jsonl"))
+        self.train_updates = tk.IntVar(value=int(training["updates"]))
+        self.training_status = tk.StringVar(value="T36 training idle; original model remains unchanged")
         self.do_calibration = tk.BooleanVar(value=bool(
             self.cfg["verifier_calibration"].get("enabled", False)))
         self.score_path = tk.StringVar(value=self.cfg["verifier_calibration"].get("scored_jsonl", ""))
@@ -337,13 +349,16 @@ class CalibrationLabGUI:
         self.models = ttk.Frame(self.tabs, padding=16)
         self.reports = ttk.Frame(self.tabs, padding=16)
         self.calibration = ttk.Frame(self.tabs, padding=16)
+        self.training_tab = ttk.Frame(self.tabs, padding=16)
         for tab, title in ((self.overview, "Run All"), (self.models, "Models"),
-                           (self.reports, "Reports"), (self.calibration, "Verifier Audit")):
+                           (self.reports, "Reports"), (self.calibration, "Verifier Audit"),
+                           (self.training_tab, "Train T36")):
             self.tabs.add(tab, text=title)
         self._overview()
         self._models_tab()
         self._reports_tab()
         self._calibration_tab()
+        self._training_tab()
 
     def _overview(self):
         ttk.Label(self.overview, text="Automatic benchmark runner",
@@ -509,6 +524,11 @@ class CalibrationLabGUI:
         self.cfg["python"] = self.python_choice.get().strip()
         self.cfg["verifier_calibration"]["enabled"] = bool(self.do_calibration.get())
         self.cfg["verifier_calibration"]["scored_jsonl"] = self.score_path.get().strip()
+        self.cfg["t36_training"] = {
+            "train_source": self.train_source.get().strip(),
+            "regression_source": self.regression_source.get().strip(),
+            "updates": int(self.train_updates.get()),
+        }
 
     def save_settings(self):
         self._capture()
