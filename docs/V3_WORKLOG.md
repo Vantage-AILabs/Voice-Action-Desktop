@@ -72,3 +72,12 @@ Training and benchmark run directories are immutable and separate. Outputs shoul
 **Evidence:** User-provided report has correct parse, `Q_sem=0.9465563780`, `Q_task=null`, `review.phrase` present; it is a manually reported actual run, NOT a newly generated V3 CI or benchmark.
 **CI/GUI status:** Pending verification of the new GUI placement and new reset/copy tests; old CI cannot prove live interactive user-machine acceptance. Preserve backend safety contract.
 **Next:** verify new V3 Windows workflow; user to install latest V3 build and confirm phrase appears above JSON. Stage 1 real model smoke/256 run remains pending.
+
+## Entry V3-0005 — 2026-11-19 — Confirm UI Windows CI verified
+**Track:** Product UX / safety.
+**Source commit:** `ac3b641e809d4292fd683ecaebb5c1f5912c1851` (GUI + GUI tests + corrected layout assertion).
+**Windows CI:** https://github.com/amirbeigi-dev/Whisper-Powered-Voice-to-Action-Desktop-Assistant/actions/runs/44586980135 — **SUCCESS**, **139 passed** (no skipped tests reported). Native tests, Windows EXE/ZIP build and upload passed.
+**Artifact:** `VoiceActionAssistant-Windows-x64` (GitHub Actions artifact ID `14560094116`), includes Windows package and focused test evidence; artifacts may expire per GitHub retention.
+**Regression test:** `test_v3_confirmation_phrase_above_json_is_copyable_not_auto_filled` checks read-only phrase placement before JSON, exact clipboard content, no auto-filled input, cancellation invalidation; second test checks replacement and clearing on review->clarification. Original test attempted to compare pixel geometry before Tk had laid out widgets, causing one **test-only failure** on CI https://github.com/amirbeigi-dev/Whisper-Powered-Voice-to-Action-Desktop-Assistant/actions/runs/44586655250 (138 passed, 1 failed). Replaced invalid geometric assertion with pack order assertion, then CI fully passed. Retain failure for transparent evidence history.
+**Doc:** `docs/V3_STAGE1_RUNBOOK.md` confirmation section; `docs/V3_MASTER_PLAN.md` P3 backlog.
+**Limitations:** GitHub hosted Tk GUI test and Windows package success do not substitute for a user-machine interactive acceptance test. New install/launch of exact V3 package is required; previous installed V2 version does not update automatically. No new actual NLU Qwen/T36 training or real model benchmark.
