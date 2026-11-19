@@ -10,7 +10,7 @@ from tkinter import ttk, filedialog, messagebox
 
 from src.integration.windows_apps import discover_start_apps, build_registry, save_registry
 from src.shared.contracts import ASRResult
-from src.nlu.unified_runtime import MODES
+from src.nlu.unified_runtime import V3_DAILY_MODES, normalize_v3_daily_mode
 from .models import Models, COMPONENTS, DEVICE_OPTIONS, inspect_release, validate_spec
 from .service import DesktopService, observe
 from .workspace import Workspace, approved_root
@@ -35,8 +35,9 @@ class App:
         self.config = {'roots': [], 'apps': build_registry([]), 'models': {}}
         if self.path.is_file():
             self.config.update(json.loads(self.path.read_text(encoding='utf-8')))
-        if self.config.get('nlu_mode') not in MODES:
-            self.config['nlu_mode'] = 'primary_fallback'
+        # Migrate old primary_fallback settings to an explicitly chosen V3 model.
+        # No automatic switch to T36 when Qwen fails.
+        self.config['nlu_mode'] = normalize_v3_daily_mode(self.config.get('nlu_mode'))
         self.daily, self.lab = Models(), Models()
         self.service = DesktopService(self.daily, self.config)
         self.pool = ThreadPoolExecutor(max_workers=1)
@@ -124,7 +125,7 @@ class App:
             self.dialogue_question.set('')
 
     def _mode_changed(self, *_):
-        if self.mode.get() not in MODES:
+        if self.mode.get() not in V3_DAILY_MODES:
             return
         self.invalidate()
         self.config['nlu_mode'] = self.mode.get()
@@ -136,13 +137,13 @@ class App:
         ttk.Button(self.run_tab, text='Load configured models for daily use', command=self.load_daily).pack(anchor='w', pady=8)
         mode_row = ttk.Frame(self.run_tab)
         mode_row.pack(fill='x', pady=4)
-        ttk.Label(mode_row, text='NLU routing mode:').pack(side='left')
+        ttk.Label(mode_row, text='NLU model (select per request):').pack(side='left')
         self.mode = tk.StringVar(value=self.config['nlu_mode'])
         self.mode_select = ttk.Combobox(mode_row, textvariable=self.mode,
-                                        state='readonly', width=28, values=MODES)
+                                        state='readonly', width=28, values=V3_DAILY_MODES)
         self.mode_select.pack(side='left', padx=8)
         self.mode_select.bind('<<ComboboxSelected>>', self._mode_changed)
-        ttk.Label(mode_row, text='compare_no_execute: both models, read-only').pack(side='left')
+        ttk.Label(mode_row, text='Qwen default; T36 only when selected. Compare cannot execute.').pack(side='left')
         self.trace_summary = tk.StringVar(value='No command inspected yet.')
         ttk.Label(self.run_tab, textvariable=self.trace_summary, wraplength=1060).pack(anchor='w', pady=3)
         self.verifier_summary = tk.StringVar(value='Verifier: no new observation. Research scores cannot authorize file actions.')
@@ -182,7 +183,7 @@ class App:
             self.daily.unload()
             self.daily = Models()
             results = {}
-            # Each component fails independently, preserving T36 fallback.
+            # Each component loads independently; NLU selection NEVER silently falls back.
             for name in ('qwen', 'distilbert', 'verifier', 'whisper'):
                 if name not in specs or not specs[name].get('path'):
                     results[name] = 'not configured'
