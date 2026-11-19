@@ -17,6 +17,22 @@ Add entries chronologically; never silently rewrite experimental results. When c
 **Next gate:** user approval to start Stage 1 (Qwen-first selection + old Lab paths/config + non-executing smoke, baseline evaluation).
 **Known blocker:** local model paths and actual Qwen/CUDA inference on user computer not verified this session. No independently calibrated live Q_task labels/results.
 
+
+## Entry V3-0002 — 2026-11-19 — Stage 1: Qwen-first mode + model lock + Lab verification
+**Track:** Shared (Product P1 / Research R2)
+**Stage + original-issue IDs:** Stage 1, crosswalk #2 (NLU guard without T36 retraining), #6 (Lab measurement preparation), #10 (explicit routing before adaptive routing)
+**User approval:** Yes; user explicitly authorized Stage 1.
+**Branch:** v3, descendant of locked base `980ac693...`
+**Implementation commits:** `bc8930d` (explicit modes), `c9501de` (daily GUI), `d54bef0` (daily service), `fea036c` (service no-fallback tests), `ec54bdd` (GUI migration tests), `89848c7` / `40f9645` (local checksum helper), `52d97eb` (helper tests), `6699a75` / `027f09b` / `7f18797` (Windows + Lab CI).
+**Design:** V3 daily only `qwen_only` / `distilbert_only` / `compare_no_execute`; legacy primary_fallback saved settings migrate to qwen_only. No implicit DistilBERT when Qwen unavailable. T36 weights unchanged. Lower-level legacy mode remains for historical research only.
+**Local model fingerprint helper:** `scripts/v3_stage1_model_lock.py`; no private absolute paths in JSON, separate opt-in Qwen-base shard hashing. `artifacts/local/` remains .gitignored.
+**Lab:** Historical pre-T36 Train Calibration Lab source retained; smoke 18, balanced 256, stress 800, corrected Entity Correct/Safe Abstention/Unsafe Selection denominators. No Verifier retraining.
+**Runbook:** `docs/V3_STAGE1_RUNBOOK.md`.
+**CI evidence:** `https://github.com/amirbeigi-dev/Whisper-Powered-Voice-to-Action-Desktop-Assistant/actions/runs/44580273033` — Windows package and focused tests succeeded (prior to adding model-lock helper); `https://github.com/amirbeigi-dev/Whisper-Powered-Voice-to-Action-Desktop-Assistant/actions/runs/44580302042` — Lab Windows/Linux fixtures and Windows GUI packaging succeeded; later runs include the helper tests.
+**Not evaluated:** Actual user CUDA Qwen model/adapter, T36 CPU inference, model checksum manifest, matched 18/256 real-weight runs and live user Windows click-path. No new model train, promotion, calibration or true real-ASR benchmark.
+**Gate status:** CODE IMPLEMENTED; SYNTHETIC_CI PASS (as evidenced by the two runs above); REAL_MODEL_LOCAL PENDING; 256 BASELINE PENDING.
+**Next:** Local saved model release inventory + Lab 18-case Qwen/T36 inference + the paired 256-case run, then Stage 2 official dataset provenance audit.
+
 ## Required template for every subsequent entry
 ```markdown
 ## Entry V3-XXXX — YYYY-MM-DD — <short, concrete change>
