@@ -10,6 +10,7 @@ on:
       - "scripts/calibration_lab_suites.py"
       - "scripts/calibration_lab_oracle.py"
       - "scripts/v3_dataset_audit.py"
+      - "scripts/v3_verifier_gold.py"
       - "scripts/verifier_candidate_queue.py"
       - "scripts/calibration_lab_gui.py"
       - "packaging/calibration_lab/**"
