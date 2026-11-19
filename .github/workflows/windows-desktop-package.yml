@@ -11,8 +11,8 @@ on:
       - 'tests/**'
       - '*.cmd'
       - 'requirements-desktop-app.txt'
+      - 'scripts/v3_stage1_model_lock.py'
       - 'docs/WINDOWS*'
-      - 'docs/V3_*'
       - '.github/workflows/windows-desktop-package.yml'
   workflow_dispatch:
 permissions:
