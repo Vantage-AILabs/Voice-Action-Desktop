@@ -70,7 +70,7 @@ def test_loaded_and_unloaded_status_is_always_visible(app):
 def test_v2_nlu_mode_selector_is_saved_and_invalidate_review(app):
     import json
     a,_ = app
-    assert a.mode.get() == 'primary_fallback'
+    assert a.mode.get() == 'qwen_only'
     a.mode.set('distilbert_only')
     a._mode_changed()
     assert a.config['nlu_mode'] == 'distilbert_only'
@@ -81,3 +81,24 @@ def test_v2_nlu_mode_selector_is_saved_and_invalidate_review(app):
     assert a.pending is None
     assert a.confirm.instate(['disabled'])
     assert 'never executes' in a.trace_summary.get()
+
+
+def test_v3_old_fallback_setting_is_migrated_to_explicit_qwen(tmp_path, monkeypatch):
+    import json
+    import src.desktop_app.gui as gui
+    path = tmp_path/'settings.json'
+    path.write_text(json.dumps({'nlu_mode': 'primary_fallback'}), encoding='utf-8')
+    monkeypatch.setattr(gui, 'config_path', lambda: path)
+    try:
+        root = tk.Tk()
+    except tk.TclError as exc:
+        pytest.skip('Windows Tk unavailable: ' + str(exc).splitlines()[0])
+    try:
+        application = gui.App(root)
+        assert application.mode.get() == 'qwen_only'
+        assert application.config['nlu_mode'] == 'qwen_only'
+        values = tuple(application.mode_select.cget('values'))
+        assert values == ('qwen_only', 'distilbert_only', 'compare_no_execute')
+        assert 'primary_fallback' not in values
+    finally:
+        application.close()
