@@ -103,3 +103,58 @@ def test_v2_service_honors_distilbert_only_and_shows_trace(tmp_path):
     assert out['trace']['nlu']['attempts'][0]['status'] == 'ok'
     assert out['trace']['policy']['execution_authorized'] is False
     assert not (root/'dest'/'a.txt').exists()
+
+
+def test_v3_service_defaults_to_qwen_only(tmp_path):
+    root, conf = config(tmp_path)
+    models = Models('NO_ACTION')
+    models.loaded['distilbert'] = Parser('COPY_FILE')
+    out = DesktopService(models, conf).prepare(text='do nothing')
+    assert out['trace']['nlu']['mode'] == 'qwen_only'
+    assert out['trace']['nlu']['selected_backend'] == 'qwen_4b_qlora'
+    assert len(out['trace']['nlu']['attempts']) == 1
+    assert out['trace']['nlu']['attempts'][0]['backend'] == 'qwen_4b_qlora'
+    assert out['review'] is None
+    assert not (root/'dest'/'a.txt').exists()
+
+
+def test_v3_qwen_unavailable_never_invokes_loaded_distilbert(tmp_path):
+    root, conf = config(tmp_path)
+    models = Models('NO_ACTION')
+    del models.loaded['qwen']
+    models.loaded['distilbert'] = Parser('COPY_FILE')
+    out = DesktopService(models, conf).prepare(text='copy a.txt to dest')
+    assert out['trace']['nlu']['mode'] == 'qwen_only'
+    assert out['trace']['nlu']['selected_backend'] is None
+    assert out['observation']['pipeline_status'] == 'nlu_unavailable'
+    assert out['review'] is None
+    assert len(out['trace']['nlu']['attempts']) == 1
+    assert out['trace']['nlu']['attempts'][0]['status'] == 'not_loaded'
+    assert not (root/'dest'/'a.txt').exists()
+
+
+def test_v3_saved_legacy_fallback_is_migrated_without_auto_switch(tmp_path):
+    root, conf = config(tmp_path)
+    conf['nlu_mode'] = 'primary_fallback'  # legacy V2 preference
+    models = Models('NO_ACTION')
+    del models.loaded['qwen']
+    models.loaded['distilbert'] = Parser('COPY_FILE')
+    out = DesktopService(models, conf).prepare(text='copy a.txt to dest')
+    assert out['trace']['nlu']['mode'] == 'qwen_only'
+    assert out['trace']['nlu']['selected_backend'] is None
+    assert out['review'] is None
+    assert not (root/'dest'/'a.txt').exists()
+
+
+def test_v3_explicit_distilbert_is_selected_over_qwen(tmp_path):
+    root, conf = config(tmp_path)
+    conf['nlu_mode'] = 'distilbert_only'
+    models = Models('COPY_FILE')
+    models.loaded['distilbert'] = Parser('NO_ACTION')
+    out = DesktopService(models, conf).prepare(text='do nothing')
+    assert out['trace']['nlu']['mode'] == 'distilbert_only'
+    assert out['trace']['nlu']['selected_backend'] == 'distilbert_t36'
+    assert len(out['trace']['nlu']['attempts']) == 1
+    assert out['trace']['nlu']['attempts'][0]['backend'] == 'distilbert_t36'
+    assert out['review'] is None
+    assert not (root/'dest'/'a.txt').exists()
