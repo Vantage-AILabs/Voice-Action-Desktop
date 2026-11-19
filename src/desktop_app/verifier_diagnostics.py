@@ -52,7 +52,11 @@ def explain_verifier(observation: dict, read_only_snapshot: dict | None = None) 
         'missing_feature_count': len(absent) if mask is not None else None,
         'model_id': score.get('model_id') if known else None,
         'calibration_id': score.get('calibration_id') if known else None,
-        'calibration_scope': 'synthetic_text_virtual_inventory_v3_1_only',
+        'calibration_scope': ('synthetic_full_colab_v3_both_heads'
+                              if score_status == 'research_dual_calibrated'
+                              and (score or {}).get('task_logit') is not None
+                              and (score or {}).get('semantic_logit') is not None
+                              else 'synthetic_text_virtual_inventory_v3_1_only'),
         'task_head_validated': False,
         'deployment_validated': False,
         'research_score_authorizes_execution': False,
