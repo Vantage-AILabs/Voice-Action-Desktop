@@ -30,6 +30,8 @@ CORE_FILES = ("scripts/calibration_lab.py", "scripts/calibration_lab_batch.py",
               "scripts/calibration_lab_suites.py",
               "scripts/calibration_lab_oracle.py",
               "scripts/verifier_candidate_queue.py",
+              "scripts/t36_hard_negative_data.py",
+              "scripts/t36_targeted_retrain.py",
               "configs/calibration_lab/cases.jsonl",
               "configs/calibration_lab/registry.json")
 DARK = "#142435"
