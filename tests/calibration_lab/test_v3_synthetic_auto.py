@@ -173,8 +173,9 @@ def test_git_windows_crlf_checkout_matches_original_lf_source_sha(tmp_path):
     checkout.mkdir()
     (checkout / "manifest.json").write_bytes((app.SOURCE / "manifest.json").read_bytes())
     for name in app.EXPECTED_COUNTS:
-        original = (app.SOURCE / name).read_bytes()
-        # Windows Git with autocrlf changes checkout bytes, not logical source.
+        # Normalize the CURRENT checkout first; Git Windows may already have CRLF.
+        original = (app.SOURCE / name).read_bytes().replace(b"\r\n", b"\n")
+        # Emulate a Windows Git checkout from canonical LF source exactly once.
         (checkout / name).write_bytes(original.replace(b"\n", b"\r\n"))
     goals, stats = app.source_audit(checkout)
     assert len(goals) == 1520
