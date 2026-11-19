@@ -74,3 +74,15 @@ Line-per-decision fields: `pair_id` (format `case_id::backend`), `head` (`sem` o
 Expected evidence: genuine observed proposals generated from locked upstream models, independent original goals written before prediction, separate transcript semantic judgments and original-task judgments, disagreement adjudication, group-disjoint partitions and per-backend/profile 0/1 support counts. Required future Stage 5 `Q_task` support thresholds in `docs/V3_VERIFIER_EVIDENCE_PROTOCOL.md` must be satisfied before claiming deployment calibration.
 
 As of this document's creation **0 verified genuine human-labeled rows, 0 released task-head calibration datasets**, no model training, no Windows mutations. All existing Smoke/Balanced/Stress baselines remain frozen.
+
+
+## Stage-4 operator-local usability extension — 2026-11-19
+The source-only one-command workflow is now documented in **[V3_STAGE4_LOCAL_COLLECTOR_GUIDE.md](V3_STAGE4_LOCAL_COLLECTOR_GUIDE.md)**.
+
+- \`scripts/v3_stage4_collect.py capture\` interactively captures human-authored text goals and current approved app/file/folder target IDs and freezes them with SHA **before any inference**. No need to hand-edit original-goal JSONL.
+- \`scripts/v3_stage4_collect.py infer\` loads actual **existing** Qwen LoRA + base and/or DistilBERT T36-B releases, hashes all selected release weight files, runs **only DesktopDryRun**, logs all valid and missing proposals and automatically creates two separate blinded review queues. This is a **text-only local model path**, not an actual ASR recording and not an executable desktop action.
+- \`scripts/v3_stage4_review.py review\` interactively asks human reviewers to select \`0\`/\`1\`/Skip with explicit rationale; \`merge\` combines independent vote files. Disagreements need an actual third reviewer and review-audit, not an automatic majority label.
+- All source/queue/vote files remain in \`artifacts/local/v3/gold/\` and are never committed by the tool. No human user goals, local weights, volunteer recordings or raw audio were supplied in this build; runtime/weight inference **not demonstrated in GitHub CI**.
+- The original three frozen 18/256/800 local synthetic inference Baselines remain unchanged and must not be passed off as independently human-labeled task data.
+
+**What is finished now:** the complete on-device collection workflow's source code, documentation and mocked regression tests. **What is still needed to close Stage 4:** real independent goals captured by the operator *before* predictions, their genuine local model responses, at least two independently reviewed votes per head and adjudication, independent source/split verification, and enough human-gold correct/incorrect support for any later deployment-calibrated task head.
