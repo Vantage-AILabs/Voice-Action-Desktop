@@ -95,3 +95,43 @@ Run from repo/package folder:
 
 Omit --device cuda only for explicit CPU use; CPU fine-tuning is expensive.
 Run --prepare-only for checksum/partition audit without torch or GPU.
+
+
+## Fix: PyTorch Autograd / T36 inference-only loader (2026-11-19)
+
+Earlier Train T36 versions accepted the original JSONLs and could complete
+baseline inference but failed on the first GPU training forward:
+
+    RuntimeError: gather(): functions with out=... arguments don't support
+    automatic differentiation, but one of the arguments requires grad.
+
+Root cause: The original T36 portable load_release() factory is decorated
+with @torch.inference_mode() because it was designed for prediction only.
+The first retraining script reused that factory to instantiate trainable
+weights, which can create inference tensors incompatible with proper
+gradient-based optimization on some PyTorch/device backends.
+
+**Fixed implementation:** load_trainable_release now constructs the exact
+original JointBIO(DistilBertModel) architecture and loads the same
+model/model.pt with torch.inference_mode(False) and torch.enable_grad().
+It checks that all parameters are normal trainable tensors (not inference
+tensors). Decoder/evaluation still use WordPiece Viterbi.
+
+**Mandatory gradient preflight:** after data/tokenizer validation but BEFORE
+optimizer updates, a two-record batch runs actual forward+backward and verifies
+finite gradients of word embeddings, position embeddings, intent head and BIO
+head. The test calls no optimizer step and saves no weights; failures abort
+early with the source T36 untouched. Successful log line:
+
+    [T36] AUTOGRAD PREFLIGHT PASSED: embedding/intent/BIO gradients finite
+
+The old failed_no_promotion run directory can stay as diagnostic evidence;
+it is not a trained candidate. Use a freshly extracted repaired Calibration
+Lab build and press Train New T36 Candidate again. Every attempt creates a
+new immutable run directory. If GPU training still fails, share the fresh log
+and RUN_STATUS.json from the NEW run; do not replace existing torch/CUDA
+drivers blindly.
+
+Training is considered complete ONLY after
+RUN_STATUS.json.status == trained_unpromoted_candidate and
+FINAL_EVAL.json plus the new candidate model exist.
