@@ -18,6 +18,22 @@ from src.resolver.er_runtime import Registry, Resolver
 _SCHEMA = Path(__file__).resolve().parents[2] / 'configs' / 'nlu' / 'schema.json'
 MODES = ('primary_fallback', 'qwen_only', 'distilbert_only', 'compare_no_execute')
 
+# V3 daily product allows explicit model selection only. The legacy
+# primary_fallback mode remains available to historical research/tests, but
+# must never be the default or implicit desktop-app mode.
+V3_DEFAULT_NLU_MODE = 'qwen_only'
+V3_DAILY_MODES = ('qwen_only', 'distilbert_only', 'compare_no_execute')
+
+
+def normalize_v3_daily_mode(mode: str | None) -> str:
+    """Migrate legacy/unknown saved settings to Qwen-only (fail closed).
+
+    No silent switch from Qwen to the DistilBERT parser is permitted in V3's
+    daily Assistant; the user must explicitly select distilbert_only.
+    """
+    return mode if mode in V3_DAILY_MODES else V3_DEFAULT_NLU_MODE
+
+
 
 class ParserBackend(Protocol):
     def predict(self, text: str) -> dict | str: ...
