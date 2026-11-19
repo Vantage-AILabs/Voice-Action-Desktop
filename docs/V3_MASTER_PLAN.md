@@ -1,6 +1,6 @@
 # V3 Master Plan — Product + Research (Single Source of Truth)
 Date: 2026-11-19 (Europe/Istanbul)
-Status: STAGE 1 ACTIVE (approved by user 2026-11-19); product code + synthetic CI complete, live local models pending
+Status: STAGE 2 DATA AUDIT EXECUTED (approved 2026-11-19); Stage 1 synthetic local-model baselines frozen; source audit documented with remaining external/raw/real-gold blockers
 Branch: `v3`
 Branch start SHA: `980ac693806c1e9cb364c901c068e0167816bcd1`
 Upstream base: `feature/voice-assistant-v2-product-research`; v3 includes the prior Calibration Lab and corrected benchmark/Entity metrics, but starts before later Train-T36 work.
@@ -82,3 +82,12 @@ No implementation of app suggestions or spoken-only clarification is claimed at 
 - Qwen remains the product default, manually selectable T36-B remains frozen; no NLU retraining. Benchmark controls and the holdout claims remain source-domain scoped (synthetic text, zero real ASR). Q_task and Verifier calibration were **NOT** run in these archives.
 - Product note: user reports both desktop software programs working correctly. Mark `USER_REPORTED_WINDOWS_OK` only, not independent eight-intent Windows postcondition acceptance.
 - Stage 1 **synthetic NLU smoke and paired baseline evidence accepted**; individual model weight hashes/hardware fingerprint and natural spoken-command validation remain open gates. Do not silently mix these into a claimed completed public/real ASR benchmark.
+
+## Stage 2 actual dataset audit checkpoint — 2026-11-19
+- User authorized progress after submitting Smoke 18 / Balanced 256 / Stress 800 local NLU results, preserved as `docs/V3_BASELINE_20261119.md`.
+- Report: [V3_DATASET_AUDIT_20261119.md](V3_DATASET_AUDIT_20261119.md).
+- Machine-readable provenance/license registry: [research/data_registry/v3_source_registry_20261119.json](../research/data_registry/v3_source_registry_20261119.json).
+- Reusable hash and leakage checker: `scripts/v3_dataset_audit.py` and `tests/calibration_lab/test_v3_dataset_audit.py`; Windows/Linux Calibration Lab tests passed, see Worklog entry.
+- **Major finding:** 256 Balanced case IDs and texts recur in Stress; 112 have a different split. Exact text reappears across within-suite splits (Balanced 10 unique strings, Stress 12) despite family-disjoint grouping. Do not claim independent, leakage-free test; keep the original baselines unmodified.
+- Source metadata checked for SLURP text/audio and EdAcc license/profile; historical T34/Dev data are documented in `data/nlu/README.md` but not independently accessed/verified. This audit is a **research provenance accomplishment with missing-source gates**, not a valid `Q_task` training or deployment calibration.
+- Stage 2 R1 evidence type: `DATASET_LINEAGE_AUDIT_WITH_OPEN_GAPS`. Stage 3 matched synthetic runs have already been received but require no additional retraining; Stage 4 original-goal human-gold preparation should wait for globally disjoint group design and verified sources.
