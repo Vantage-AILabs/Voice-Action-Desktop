@@ -14,6 +14,7 @@ on:
       - "scripts/v3_stage4_collect.py"
       - "scripts/v3_stage4_review.py"
       - "scripts/v3_stage4_full.py"
+      - "scripts/v3_synthetic_auto.py"
       - "scripts/v3_stage4_support.py"
       - "scripts/verifier_candidate_queue.py"
       - "scripts/calibration_lab_gui.py"
