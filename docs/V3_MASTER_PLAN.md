@@ -1,6 +1,6 @@
 # V3 Master Plan — Product + Research (Single Source of Truth)
 Date: 2026-11-19 (Europe/Istanbul)
-Status: STAGE 4 GOLD-INTAKE TOOLING IMPLEMENTED (approved 2026-11-19); Stage 3 matched synthetic Qwen/T36 baselines received; Stage 2 raw-source provenance gaps remain; no real independently reviewed Verifier gold yet
+Status: STAGE 4 LOCAL COLLECTION + DUAL-REVIEW TOOLING TESTED (2026-11-19); genuine user goals/model outputs and human adjudicated labels still required for Stage-4 science gate
 Branch: `v3`
 Branch start SHA: `980ac693806c1e9cb364c901c068e0167816bcd1`
 Upstream base: `feature/voice-assistant-v2-product-research`; v3 includes the prior Calibration Lab and corrected benchmark/Entity metrics, but starts before later Train-T36 work.
@@ -103,3 +103,12 @@ No implementation of app suggestions or spoken-only clarification is claimed at 
 - `tests/calibration_lab/test_v3_verifier_gold.py` and multi-platform Calibration Lab CI verify input corruption, real-producer evidence shape, privacy blindness, split leakage and adjudication logic.
 - Practical guide: `docs/V3_STAGE4_GOLD_INTAKE_RUNBOOK.md`.
 - **Stage 4 remains OPEN:** no new human original goals, two-reviewer labels, genuine model-response JSONL/weight SHA evidence or Task positive/negative support were supplied. Only the **tooling gate** is achieved; there are **zero real approved gold rows** and no supported deployed `Q_task` yet. Original synthetic baselines unchanged.
+
+
+## Stage 4 next-action delivery — 2026-11-19
+- **Usable CLI workflow shipped:** \`scripts/v3_stage4_collect.py\` with explicit human-original \`capture\` (approved entity choice + pre-prediction SHA-freeze) and \`infer\` (actual local selected Qwen/T36-B, **DesktopDryRun only**, full base/adapter/weight checksum inventory, workspace lock and missing-proposal records). No automatic model fallback or OS action. No Whisper audio: this initial human-authored pilot is text-only.
+- **Manual human reviewer wizard shipped:** \`scripts/v3_stage4_review.py\` separate blind \`sem\` and original-goal-aware \`task\` reviewers, 0/1/Skip, write-once votes, ordered merge, third-party dispute adjudication via \`scripts/v3_verifier_gold.py review-audit\`.
+- Detailed one-copy-paste Windows operator guide: [V3_STAGE4_LOCAL_COLLECTOR_GUIDE.md](V3_STAGE4_LOCAL_COLLECTOR_GUIDE.md). Previously shipped reviewer protocol: [V3_STAGE4_GOLD_INTAKE_RUNBOOK.md](V3_STAGE4_GOLD_INTAKE_RUNBOOK.md).
+- Safety: source CLI never calls \`DesktopService.prepare()\`, \`ConfirmedExecutor\`, or an action policy authorization. Local human text, approved workspace entity identities and model traces stay in ignored \`artifacts/local/v3/gold/\`. **The Windows standalone GUI does not expose this workflow yet**; run from Python repository source.
+- CI: [V3 Calibration Lab Windows/Linux](https://github.com/amirbeigi-dev/Whisper-Powered-Voice-to-Action-Desktop-Assistant/actions/runs/44609591022) **73 passing tests on each OS** for the final reviewer wizard plus earlier collector/hashing/proxy-gate integration. These are simulated input/model/reviewer unit tests, **not** actual user-human labels or real Qwen/CUDA runs.
+- **Gate remains Stage-4 R3 PENDING HUMAN DATA:** no real original-goal corpus, producer response envelopes or independently reviewed y_sem/y_task counts in GitHub; no task-head training, calibration, promotion or release. Stage 1–3 frozen synthetic baseline results unchanged.
