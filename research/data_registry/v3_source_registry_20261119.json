@@ -1,0 +1,145 @@
+{
+  "schema_version": "v3-research-source-registry-1",
+  "audited_on_utc_date": "2026-11-19",
+  "branch": "v3",
+  "stage": 2,
+  "source_policy": "Do not mingle public SLURP native labels with Desktop 8-intent labels, and never treat synthetic proxy as human Q_task gold.",
+  "sources": [
+    {
+      "id": "calibration_lab_smoke_18",
+      "profile": "desktop_synthetic_fixture",
+      "count": 18,
+      "source_status": "LOCAL_USER_ARCHIVE_VERIFIED",
+      "frozen_archive_sha256": "c30a2a60765419f0f2daa40b24c8a9808aaa1aed953316b20e6ff38637bbf6af",
+      "original_recording": false,
+      "local_manifest_has_source_cases": false,
+      "license": "project-authored; redistribution rights not separately recorded",
+      "training_eligible_for_live_verifier": false
+    },
+    {
+      "id": "calibration_lab_balanced_256",
+      "profile": "desktop_generated_synthetic_text",
+      "count": 256,
+      "families": 32,
+      "splits": {
+        "fit": 176,
+        "temperature_calibration": 32,
+        "holdout": 48
+      },
+      "source_status": "ARCHIVE_AND_DATASET_HASH_VERIFIED",
+      "frozen_archive_sha256": "632b8a3e6c023cb347d0a067d98e54efd5e615243a695e35ad879f5c10e4be9d",
+      "cases_sha256": "b85df005951a6e323a7d7993247c1bb3aed3d32b9fbec9fff871b527e36df422",
+      "registry_sha256": "c0b0afaed78f92f69a6708fd7da8e9f5ed8008768d4c89fcf054bff249594ad1",
+      "normalized_text_cross_split_count": 10,
+      "cross_suite_duplicate_cases_with_stress": 256,
+      "original_recording": false,
+      "license": "project-generated; training/evaluation only",
+      "training_eligible_for_live_verifier": false
+    },
+    {
+      "id": "calibration_lab_stress_800",
+      "profile": "desktop_generated_synthetic_text",
+      "count": 800,
+      "families": 100,
+      "splits": {
+        "fit": 560,
+        "temperature_calibration": 120,
+        "holdout": 120
+      },
+      "source_status": "ARCHIVE_AND_DATASET_HASH_VERIFIED",
+      "frozen_archive_sha256": "7b264a696e33533e0b3877516f9e9edd1b22301b5584dcdf52f94bf1ba08832f",
+      "cases_sha256": "1856c5253a0346d1472779dc24f56c5ba88b95b119637bad3db801276a7526e1",
+      "registry_sha256": "436eae35c6f50d2a42b17bf93cf53da64580509fa5bbdaedc47c689159feb053",
+      "normalized_text_cross_split_count": 12,
+      "cross_suite_duplicate_cases_with_balanced": 256,
+      "cross_suite_duplicate_cases_reassigned_split": 112,
+      "original_recording": false,
+      "license": "project-generated; training/evaluation only",
+      "training_eligible_for_live_verifier": false
+    },
+    {
+      "id": "synthetic_desktop_v2",
+      "profile": "desktop_generated_semantic_proxies",
+      "count": 1520,
+      "semantic_pairs": 6080,
+      "dialogue_fixtures": 360,
+      "source_status": "REPO_MANIFEST_AND_GENERATOR_REVIEWED; FULL RAW BYTE AUDIT_PENDING",
+      "generator_seed": 20261111,
+      "split_names": [
+        "verifier_fit",
+        "verifier_reserve",
+        "model_select",
+        "temperature_calibration",
+        "policy_tuning",
+        "final_test"
+      ],
+      "source_manifest_path": "data/synthetic/Voice_Assistant_Dataset_V2/manifest.json",
+      "oracle_labels": "deterministic_y_sem_only; y_task_null",
+      "original_recording": false,
+      "license": "project-generated; no independent license document",
+      "training_eligible_for_live_verifier": false
+    },
+    {
+      "id": "desktop_nlu_t34_selected_6000",
+      "profile": "desktop_synthetic_nlu_historical",
+      "count": 6000,
+      "source_status": "REMOTE_GOOGLE_DRIVE_LOCATION_ONLY; RAW_HASH_SPLIT_AUDIT_PENDING",
+      "source_repo_readme": "data/nlu/README.md",
+      "source_name": "train_T34_augmented_B_selected_6000.jsonl",
+      "dev_source_name": "dev_original_model_select_1000.jsonl",
+      "license": "unknown/not independently verified",
+      "training_eligible_for_live_verifier": false
+    },
+    {
+      "id": "SLURP",
+      "profile": "native_public_slurp_scenario_action_entity_and_asr",
+      "source_status": "EXTERNAL_SOURCE_LICENSE_VERIFIED; PROJECT_FROZEN_HASHES_CODE_ONLY; RAW_LOCAL_NOT_READ",
+      "official_url": "https://github.com/pswietojanski/slurp",
+      "audio_doi": "https://doi.org/10.5281/zenodo.4274930",
+      "pinned_source_revision_in_project": "8eb16545762be97ace75334109d73824217311f1",
+      "hash_source": "scripts/asr/prepare_slurp_baseline.py",
+      "text_license": "CC BY 4.0",
+      "audio_license": "CC BY-NC 4.0",
+      "split_policy": "Keep original train/devel/test; linked speaker/recording/text families disjoint for selected subset; never reinterpret labels as Desktop 8 intents.",
+      "task_head_eligible_after_human_goal_audit": false
+    },
+    {
+      "id": "EdAcc",
+      "profile": "public_real_accented_speech_asr",
+      "source_status": "EXTERNAL_METADATA_LICENSE_VERIFIED; PROJECT_LOCAL_BYTES_NOT_READ",
+      "official_url": "https://doi.org/10.7488/ds/7914",
+      "official_dataset_page": "https://datashare.ed.ac.uk/items/355c07b4-500d-4e80-8f12-225e646293c9",
+      "external_release_filename": "edacc_v1.0.tar.gz",
+      "external_md5": "146b4b8026b5d0ce9611667c708456b3",
+      "license": "CC BY-SA 4.0",
+      "split_policy": "Speaker/conversation grouped, no comparison to Desktop intent accuracy; respect attribution/share-alike",
+      "task_head_eligible_after_human_goal_audit": false
+    },
+    {
+      "id": "desktop_human_original_goal",
+      "profile": "desktop_human_or_consent_speech",
+      "source_status": "NO_ANNOTATED_CORPUS_VERIFIED",
+      "count_verified": 0,
+      "license": "requires consent or corpus governance",
+      "split_policy": "Disjoint original requests/families/speakers/workspace layouts across reserve/model_select/temperature/policy/test",
+      "task_head_eligible_after_human_goal_audit": false
+    }
+  ],
+  "critical_overlap_findings": {
+    "balanced_all_cases_in_stress": 256,
+    "balanced_stress_split_reassignment": 112,
+    "balanced_exact_utterance_cross_split_unique": 10,
+    "stress_exact_utterance_cross_split_unique": 12
+  },
+  "verifier_task_data_ready": false,
+  "missing_required_evidence": [
+    "Synthetic V2 byte-by-byte independent audit; repo manifest alone cannot establish real deployment labels",
+    "T34/Dev Drive raw hashes, original license and overlap lineage",
+    "SLURP pinned local files and audio-selection manifest accessible plus hash validation",
+    "EdAcc downloaded local checksum/speaker splits if selected",
+    "Independent Desktop original goals/observed_text semantic labels, human review and group split",
+    "Frozen upstream model weights SHA-256 and genuine Q_task wrong/correct scores for calibration"
+  ],
+  "reference_report": "docs/V3_DATASET_AUDIT_20261119.md",
+  "baseline_report": "docs/V3_BASELINE_20261119.md"
+}
