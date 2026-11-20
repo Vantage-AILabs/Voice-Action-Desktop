@@ -120,7 +120,10 @@ class ResearchScore:
     task_logit: float | None = None
     q_sem: float | None = None
     q_task: float | None = None
-    task_head_validated: bool = False
+    task_head_validated: bool = False  # legacy: deployment-grade validation, NOT power switch
+    task_head_enabled: bool = False
+    task_head_synthetic_evaluated: bool = False
+    validation_scope: str = "none"
     missing_mask: list[bool] = field(default_factory=lambda: [True] * 12)
     model_id: str = ''
     calibration_id: str = ''
