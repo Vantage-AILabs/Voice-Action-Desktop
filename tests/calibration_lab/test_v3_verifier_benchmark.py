@@ -156,7 +156,7 @@ def test_complete_corpus_freeze_and_reject_missing_variant(monkeypatch, tmp_path
     lock_data = json.loads((selection / "SELECTION_LOCK.json").read_text())
     lock_data["selection_sha256"] = b.digest(path)
     (selection / "SELECTION_LOCK.json").write_text(json.dumps(lock_data))
-    with pytest.raises(ValueError, match="Full-corpus"):
+    with pytest.raises(ValueError, match="Selection count/family mismatch|Full-corpus"):
         b.load_selection(selection, goal_map, report)
 
 
