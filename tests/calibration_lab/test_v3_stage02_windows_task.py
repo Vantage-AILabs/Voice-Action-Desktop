@@ -104,3 +104,39 @@ def test_no_non_windows_execute_or_setup(tmp_path):
             m.init(tmp_path/'artifacts'/'local'/'v3'/'stage02'/'a')
         with pytest.raises(OSError,match='Windows'):
             m.run(tmp_path,backend='qwen')
+
+
+def test_exact_copy_tree_delta_detects_unrelated_mutation(tmp_path):
+    c=next(r for r in m._cases(1,'Notepad') if r['intent']=='COPY_FILE')
+    root=tmp_path/'qwen';root.mkdir();m._setup_case(root,c)
+    before=m._tree_state(root,c)
+    case=root/c['case_dir']
+    dest=case/c['destination_folder']/c['source_file']
+    dest.write_bytes((case/c['source_file']).read_bytes())
+    after=m._tree_state(root,c)
+    assert m._tree_delta_matches(c,before,after,action_executed=True)
+    (case/'wrong_extra_file.txt').write_text('unapproved mutation')
+    assert not m._tree_delta_matches(c,before,m._tree_state(root,c),action_executed=True)
+
+
+def test_read_only_mutation_is_detected(tmp_path):
+    c=next(r for r in m._cases(1,'Notepad') if r['intent']=='NO_ACTION')
+    root=tmp_path/'qwen';root.mkdir();m._setup_case(root,c)
+    before=m._tree_state(root,c)
+    assert m._tree_delta_matches(c,before,m._tree_state(root,c),action_executed=False)
+    (root/c['case_dir']/c['source_file']).write_text('tampered')
+    assert not m._tree_delta_matches(c,before,m._tree_state(root,c),action_executed=False)
+
+
+def test_symlink_rejected_before_oracle_reads(tmp_path):
+    c=next(r for r in m._cases(1,'Notepad') if r['intent']=='COPY_FILE')
+    root=tmp_path/'qwen';root.mkdir();m._setup_case(root,c)
+    source=root/c['case_dir']/c['source_file']
+    out=tmp_path/'outside.txt';out.write_text('personal unrelated data')
+    source.unlink()
+    try:
+        source.symlink_to(out)
+    except (OSError,NotImplementedError):
+        pytest.skip('No symlink privileges')
+    with pytest.raises(ValueError,match='reparse/symlink'):
+        m._tree_state(root,c)
