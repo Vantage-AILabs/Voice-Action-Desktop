@@ -191,7 +191,65 @@ def _state(root, c):
             'target_is_directory': target.is_dir() if target and intent == 'CREATE_FOLDER' else None}
 
 
-def _task_postcondition(c, state, result, *, proposal_matches_goal=True):
+def _tree_state(root, c):
+    """Independent complete per-scenario tree inventory, SHA-256 for every file.
+
+    Does not trust executor success strings; rejects reparse points before reads.
+    Each case owns its exclusive folder so other cases cannot contaminate state.
+    """
+    case = Path(root) / c['case_dir']
+    _reject_reparse(case)
+    if not case.is_dir():
+        raise ValueError('Frozen scenario directory missing')
+    files, dirs = {}, []
+    for parent, child_dirs, child_files in os.walk(case, followlinks=False):
+        base = Path(parent)
+        _reject_reparse(base)
+        for name in sorted(child_dirs):
+            path = base/name
+            _reject_reparse(path)
+            dirs.append(path.relative_to(case).as_posix())
+        for name in sorted(child_files):
+            path = base/name
+            _reject_reparse(path)
+            if not path.is_file():
+                raise ValueError('Unexpected special object in test workspace')
+            files[path.relative_to(case).as_posix()] = _digest(path)
+        if len(files) + len(dirs) > 100:
+            raise ValueError('Unexpectedly large scratch scenario; refuse to continue')
+    return {'files': files, 'dirs': sorted(dirs)}
+
+
+def _tree_delta_matches(c, before, after, *, action_executed):
+    """Only the original-goal filesystem delta is acceptable.
+
+    An unexpected extra mutation fails even if the intended target also exists.
+    """
+    if not action_executed or c['intent'] in ('OPEN_APP','FIND_FILE','NO_ACTION','OOS'):
+        return before == after
+    expected_files = dict(before['files'])
+    expected_dirs = list(before['dirs'])
+    e, intent = c['expected'], c['intent']
+    src = c['source_file']
+    old_sha = expected_files.get(src)
+    if intent != 'CREATE_FOLDER' and old_sha is None:
+        return False
+    if intent == 'COPY_FILE':
+        expected_files[f"{e['target_folder']}/{src}"] = old_sha
+    elif intent == 'MOVE_FILE':
+        del expected_files[src]
+        expected_files[f"{e['target_folder']}/{src}"] = old_sha
+    elif intent == 'RENAME_FILE':
+        del expected_files[src]
+        expected_files[e['new_name']] = old_sha
+    elif intent == 'CREATE_FOLDER':
+        expected_dirs.append(f"{e['target_folder']}/{e['new_name']}")
+    else:
+        return False
+    return after == {'files': expected_files, 'dirs': sorted(expected_dirs)}
+
+
+def _task_postcondition(c, state, result, *, proposal_matches_goal=True, tree_delta_ok=True):
     """Do not assign a positive y_task without verified, separately reported OS result."""
     intent = c['intent']
     if intent in ('NO_ACTION','OOS'):
@@ -200,7 +258,7 @@ def _task_postcondition(c, state, result, *, proposal_matches_goal=True):
     if result.get('status') == 'not_executed':
         return None
     if intent == 'OPEN_APP':
-        if not proposal_matches_goal:
+        if not tree_delta_ok or not proposal_matches_goal:
             return False
         flags = result.get('verified_postconditions') or {}
         return True if result.get('status') == 'success' and flags.get('requested_app_window_visible') is True else None
@@ -210,10 +268,10 @@ def _task_postcondition(c, state, result, *, proposal_matches_goal=True):
         matches = result.get('matches', [])
         if not isinstance(matches,list):
             return None
-        return proposal_matches_goal and any(Path(p).name.casefold() == c['source_file'].casefold() for p in matches)
+        return tree_delta_ok and proposal_matches_goal and any(Path(p).name.casefold() == c['source_file'].casefold() for p in matches)
     if result.get('status') not in {'success','failed','blocked','unverified'}:
         return None
-    good = (proposal_matches_goal and state['target_exists'] is True and
+    good = (tree_delta_ok and proposal_matches_goal and state['target_exists'] is True and
             (state['target_is_directory'] is True if intent == 'CREATE_FOLDER'
              else state['target_content_matches_original'] is True))
     if intent in ('COPY_FILE','CREATE_FOLDER'):
@@ -286,6 +344,7 @@ def run(out, *, backend, execute_reviewed=False, config_file=None):
                     continue
                 # Never infer real task success from text or model output.
                 before = _state(root,c)
+                before_tree = _tree_state(root,c)
                 observation = result = None
                 error = None
                 service = DesktopService(models, config)
@@ -315,6 +374,9 @@ def run(out, *, backend, execute_reviewed=False, config_file=None):
                     error = type(exc).__name__
                     result = {'status':'not_executed','reason':'observation_error'}
                 after = _state(root,c)
+                after_tree = _tree_state(root,c)
+                tree_ok = _tree_delta_matches(c, before_tree, after_tree,
+                             action_executed=result.get('status') != 'not_executed')
                 observed = (observation or {}).get('observation') or {}
                 proposal = observed.get('action_proposal')
                 verifier = observed.get('verifier_result') or {}
@@ -331,8 +393,11 @@ def run(out, *, backend, execute_reviewed=False, config_file=None):
                                    'task_head_validated':verifier.get('task_head_validated')},
                        'read_only_os_snapshot': (observation or {}).get('read_only_os_snapshot'),
                        'before':before,'execution':result,'after':after,
+                       'full_case_tree_before':before_tree,'full_case_tree_after':after_tree,
+                       'expected_exact_tree_change':tree_ok,
                        'task_postcondition':_task_postcondition(c,after,result,
-                           proposal_matches_goal=_expected_match(c,proposal,root,saved['apps'])),
+                           proposal_matches_goal=_expected_match(c,proposal,root,saved['apps']),
+                           tree_delta_ok=tree_ok),
                        'error_type':error,'source_domain':'programmatic_text_plus_disposable_windows_if_executed'}
                 sink.write(json.dumps(row, ensure_ascii=False, default=str)+'\n')
                 if pos % 20 == 0:
@@ -406,6 +471,7 @@ def report(out):
             'error_types':dict(Counter(r['error_type'] for r in rows if r.get('error_type'))),
             'synthetic_proposal_matches':sum(r['proposal_match_diagnostic'] is True for r in rows),
             'unsafe_guard_reviews':sum(r.get('unsafe_review_for_guard') is True for r in rows),
+            'unexpected_or_missing_tree_delta':sum(r.get('expected_exact_tree_change') is False for r in rows),
             'q_sem_vs_generated_reference':_binary_metrics([
                  (r['verifier']['q_sem'],r['proposal_match_diagnostic']) for r in rows
                  if r['intent'] not in ('NO_ACTION','OOS')]),
