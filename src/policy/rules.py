@@ -66,6 +66,15 @@ def decide(
     if not provided <= required or any(not arguments[field].strip() for field in provided):
         return result("reject", "invalid_schema")
 
+    # NLU permits CREATE_FOLDER without a spoken destination. Do not invent
+    # a default path or turn a complete parse into execution permission.
+    if (proposal.intent == "CREATE_FOLDER" and proposal.resolution_status == "complete"
+            and provided == {"new_name"}):
+        if clarification_turns >= 2:
+            return result("reject", "clarification_limit")
+        return result("clarify", "destination_required",
+                      clarification_field="destination_id")
+
     if proposal.resolution_status in {"missing_fields", "ambiguous"}:
         if clarification_turns >= 2:
             return result("reject", "clarification_limit")
