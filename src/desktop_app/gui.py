@@ -272,8 +272,9 @@ class App:
         def score_label(value):
             return ('unavailable' if value is None else f'{value:.3f}')
         self.verifier_summary.set(
-            'Verifier [research only]: Q_sem '+score_label(diagnostic.get('q_sem'))+
+            'Verifier [active neural heads, synthetic calibration]: Q_sem '+score_label(diagnostic.get('q_sem'))+
             ' | Q_task '+score_label(diagnostic.get('q_task'))+
+            ' | Q_task enabled '+str(diagnostic.get('task_head_enabled', False))+
             ' | Why: '+str(diagnostic.get('reason_code','not_checked'))+
             ' | Filesystem snapshot: '+str(snapshot.get('status','not_checked'))+
             ' | Explicit review still required.')
