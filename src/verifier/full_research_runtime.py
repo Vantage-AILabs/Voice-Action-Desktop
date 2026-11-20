@@ -275,6 +275,11 @@ class FullDualHeadResearchScorer:
             result.q_task = _sigmoid(tl / self.temperatures["task"])
             # They are real neural outputs on current input, but TRAINED /
             # CALIBRATED ONLY against synthetic proxies. No deployable Q_task.
+            # Q_task is ON and scored on every eligible proposal.
+            # The legacy validated flag represents deployment, not availability.
+            result.task_head_enabled = True
+            result.task_head_synthetic_evaluated = True
+            result.validation_scope = "synthetic_full_colab_v3_both_heads"
             result.task_head_validated = False
             result.status = "research_dual_calibrated"
             return result
