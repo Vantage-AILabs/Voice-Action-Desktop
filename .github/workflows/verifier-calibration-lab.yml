@@ -15,6 +15,7 @@ on:
       - "scripts/v3_stage4_review.py"
       - "scripts/v3_stage4_full.py"
       - "scripts/v3_synthetic_auto.py"
+      - "scripts/v3_nlu_archive_analysis.py"
       - "scripts/v3_verifier_synthetic_data.py"
       - "scripts/v3_verifier_synthetic_train.py"
       - "scripts/v3_verifier_synthetic_calibrate.py"
