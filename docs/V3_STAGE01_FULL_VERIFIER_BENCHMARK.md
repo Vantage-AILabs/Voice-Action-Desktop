@@ -1,67 +1,69 @@
-# V3 Stage 01 — Full Neural Verifier Benchmark (read-only; actual frozen weights)
-2026-11-20 | Branch \`v3\`
+# V3 Stage 01 — FULL 6,080 paired Full Neural Verifier Benchmark (2026-11-20)
 
-## What this step adds — and what it does NOT claim
+**LATEST OPERATOR DECISION:** Run a COMPLETE evaluation, NOT a few 10/80-case pilots. Existing synthetic task labels are acceptable as the declared research source. Do not disable trained neural Q_task merely because calibration is synthetic. Keep the meaning of deployment-validation status truthful. The earlier <=80-case diagnostic path is superseded for the requested full experiment, but old reports and model weights remain intact.
 
-Completed and backed-up separately: 6,080 generated-text **NLU-only** cases (Qwen 3,040 + T36 3,040). The old observations archive omitted complete actual proposals, selected spans and Verifier logits; the full Colab-trained dual-head model was already trained and successfully used in a real spoken Windows OPEN_APP command. Do **not** repeat the 6,080-case benchmark, retrain either frozen NLU, or repeat five Colab Verifier epochs.
+## Already finished (do not retrain)
 
-**Stage-01 runner:** \`scripts/v3_verifier_benchmark.py\`
+- Existing frozen **6,080 NLU-only** local predictions are complete and separately backed up, with \`RUN_LOCK.json\`, \`observations.jsonl\`, \`FINAL_REPORT.json\`. They contain *no full selected proposal/Verifier logits*.
+- Full Verifier Encoder + **both** Semantic/Task heads genuinely trained in Colab for 5 epochs, selected epoch 2, reloaded exactly; full model SHA256 \`f8a641248eeb68946bccbb041a1840801edc0785def40e360120a4623b7d4a33\`.
+- Spoken OPEN_APP test showed both heads active in Windows and Notepad opened with verified postcondition.
 
-1. Verify immutable original \`RUN_LOCK.json\`, \`observations.jsonl\`, \`FINAL_REPORT.json\` by hash and all counts; verify frozen Synthetic Desktop V2 source manifest.
-2. \`select\`: select a bounded, reproducible, backend-PAIRED, original-family-disjoint **diagnostic** subset from \`verifier_reserve\` only. Both NLU backends receive the same selected text. A family is chosen once. Keep \`family_sample_diagnostic\` separate from \`known_nlu_errors_enriched\` to avoid silently turning hard-example rates into population accuracy. The variant within each family is error-prioritized; **even the family sample is diagnostic, NOT unbiased external real-world accuracy**. The untouched \`final_test\` partition is not used for selection or new threshold fitting.
-3. \`run\`: verify that *existing local Qwen + T36 release hashes exactly match the prior 6,080 run*; inspect and hash-lock the full two-head Verifier checkpoint. Run ONLY the selected cases through the actual local NLU+Resolver and actual full neural Verifier, with \`DesktopDryRun\` (NO Windows executor, NO real audio).
-4. Retain the complete **actual** NLU+Resolver+Verifier observation envelope; selected parser spans, full ActionProposal and entity resolutions; feature evidence and **exact 12 values + 12 missing flags from the same extractor the neural model uses**, raw semantic/task logits, calibrated synthetic research scores, model and calibration hashes, initial read-only policy status, source case family, execution status. Generate semantic synthetic proxy from frozen generated text and task proxy only for five eligible intents from synthetic reference + fictional virtual registry. For FIND_FILE, NO_ACTION and OOS, Task proxy is **unknown**, not assumed 0; unsupported neural scores remain null/abstained.
-5. Report scored-case metric denominators separately for each backend and sampling stratum: accuracy/precision/recall/F1, false-accepts, accepted risk, Brier/NLL/ECE and score coverage/abstentions. Use PRESELECTED SYNTHETIC thresholds only (sem 0.9, task 0.5), NEVER retune on these cases. Results cannot set \`task_head_validated=true\` or authorize an OS action. No artificial original task intention is fed into Verifier input features.
+## Full benchmark: exactly what will run
 
-**This is a genuine NLU-model and full neural Verifier inference benchmark on generated text**, NOT independent original human Task gold, a real-Windows task outcome, proven deployment calibration or a second trained model. Its value is identifying missing evidence, actual mistakes, unsupported intents, numerical feature masks and full producer traces *without repeating the expensive full corpus.*
+- ALL **1,520 generated original goal families**, BOTH text variants of each = **3,040 texts**.
+- BOTH selected pre-existing frozen NLU models, Qwen and T36, on EVERY one of those texts = **6,080 NEW inference observations** with full NLU proposals and the actual full-neural Verifier.
+- The old NLU archive remains **read-only and is never rewritten**. A new 6,080 call pass is necessary because its old outputs lacked full proposals; this DOES repeat the NLU computation (but also runs Verifier), and may be resource-intensive. There is **NO new training** and **NO Windows execution**.
+- Each split is preserved exactly: \`verifier_fit\`, \`verifier_reserve\`, \`model_select\`, \`temperature_calibration\`, \`policy_tuning\`, \`final_test\`. Show each split separately in the report; **do not represent fit results as independent held-out test**. No calibration or threshold optimization based on \`final_test\`.
+- Synthetic oracle comparison fields are \`synthetic_y_sem_proxy\` and \`synthetic_y_task_proxy\` with NULL when a task outcome is unproven. y_task is not guessed for FIND_FILE/NO_ACTION/OOS. No human-original goals or real voice are fabricated.
+- For every selected complete result record: observed text, actual selected backend output, typed NLU spans and Entity Resolver evidence, complete ActionProposal and fingerprint, exact 12 numerical inputs + 12 missing flags, both raw head logits and calibrated Q_sem/Q_task, source family & split, model/calibration SHA, abstention status. No personal OS file mutations.
+- Synthetic training/evaluation is a VALID, valuable domain to measure. **Operational enabled status** \`task_head_enabled=true\` and \`validation_scope=synthetic_full_colab_v3_both_heads\` are distinct from deployment-wide success claims. The legacy \`task_head_validated=false\` is **not an ON/OFF switch** and never disables the actual neural head; it means the deployment-grade validation standard hasn't been met. Product GUI explicitly displays Q_task enabled. Operator may use Q_task for review/clarification recommendation, not permission to bypass trusted OS preflight/confirmation.
 
-## Run on user's Windows source checkout (not old installed EXE)
+## Required Windows commands (ONE FULL batch, no small pilot)
 
-Keep your original archive and backup intact. In GitHub Desktop switch to \`v3\`, **Fetch origin → Pull origin**. Open PowerShell **in the repository root**.
+1. Select the \`v3\` branch in GitHub Desktop → **Fetch Origin → Pull Origin**. Open PowerShell in the repo's top-level directory. Leave saved Qwen/T36/Verifier paths selected in Model Lab.
+2. Freeze the **whole** corpus into a separate fresh private folder:
 
-**Step A (no GPU, no model inference):**
-\`\`\`powershell
-py -3.11 -m scripts.v3_verifier_benchmark select --archive artifacts/local/v3/synthetic/full-v2-001 --out artifacts/local/v3/verifier/benchmark-s1-selection
-\`\`\`
-Default per intent: 6 diagnostic families plus up to 4 known-error families, across 8 intents; **up to 80 unique selected cases per backend** (~160 total selected model text calls), rather than 6,080. Some intents lack qualifying old errors, so actual count may be lower. Selection itself is instantaneous relative to model inference.
-
-Outputs (private ignored folder):
-\`\`\`text
-artifacts/local/v3/verifier/benchmark-s1-selection/
-  SELECTION_LOCK.json
-  SELECTION.jsonl
-\`\`\`
-
-**Step B (run actual current frozen models & 2 heads):**
 \`\`\`powershell
 $modelPython = (Get-Content "$env:LOCALAPPDATA\VoiceActionAssistant\runtime-location.json" -Raw | ConvertFrom-Json).python
-& $modelPython -m scripts.v3_verifier_benchmark run --archive artifacts/local/v3/synthetic/full-v2-001 --selection artifacts/local/v3/verifier/benchmark-s1-selection --out artifacts/local/v3/verifier/benchmark-s1-run
+
+& $modelPython -m scripts.v3_verifier_benchmark select --archive artifacts/local/v3/synthetic/full-v2-001 --out artifacts/local/v3/verifier/benchmark-full-v1-selection --full-corpus
 \`\`\`
 
-**Important:** This does create a NEW, MUCH SMALLER, purpose-built Verifier inference study using the existing model weights because the old 6,080 archive does **not contain the proposal/feature fields necessary to compute or reproduce two-head neural scores**. It does NOT repeat the full old batch or retrain the models. If Qwen requires GPU, use its existing saved CUDA selection; the Verifier can stay CPU. The loader checks model/checkpoint SHA. Running both may require free RAM/VRAM but no new Colab training.
+Expected selection: **3,040 paired texts, 1,520 source families, 6,080 full-neural evaluations planned**. This selection step itself uses no GPU.
 
-If the process stops midway, resume with the SAME \`--archive\`, \`--selection\`, \`--out\`, plus \`--resume\`, without deleting completed rows:
+3. Run all 6,080 full neural observations into a new folder:
+
 \`\`\`powershell
-& $modelPython -m scripts.v3_verifier_benchmark run --archive artifacts/local/v3/synthetic/full-v2-001 --selection artifacts/local/v3/verifier/benchmark-s1-selection --out artifacts/local/v3/verifier/benchmark-s1-run --resume
+& $modelPython -m scripts.v3_verifier_benchmark run --archive artifacts/local/v3/synthetic/full-v2-001 --selection artifacts/local/v3/verifier/benchmark-full-v1-selection --out artifacts/local/v3/verifier/benchmark-full-v1
 \`\`\`
 
-Outputs, created only on local full completion:
+The Qwen backend will use its existing CUDA installation; the trained Verifier may be set to CPU in saved Model Lab to avoid GPU conflicts. Long batch runs have per-case flush and write-ahead-style resume. **Do not start a duplicate process alongside an existing one.**
+
+If interrupted (and ONLY if incomplete), restart with identical flags + \`--resume\`:
+
+\`\`\`powershell
+& $modelPython -m scripts.v3_verifier_benchmark run --archive artifacts/local/v3/synthetic/full-v2-001 --selection artifacts/local/v3/verifier/benchmark-full-v1-selection --out artifacts/local/v3/verifier/benchmark-full-v1 --resume
+\`\`\`
+
+Private output:
 \`\`\`text
-artifacts/local/v3/verifier/benchmark-s1-run/
+artifacts/local/v3/verifier/benchmark-full-v1-selection/
+  SELECTION_LOCK.json
+  SELECTION.jsonl
+
+artifacts/local/v3/verifier/benchmark-full-v1/
   RUN_LOCK.json
   CASES.jsonl
-  FINAL_REPORT.json
+  FINAL_REPORT.json    # present ONLY if complete
 \`\`\`
 
-\`CASES.jsonl\` contains the full real selected **model proposals**, raw Verifier logits, Q_sem/Q_task and numeric feature masks; keep it private. \`FINAL_REPORT.json\` is emitted only after every selected case has a row. A model unavailable/abstaining case still has a truthful row and counts against coverage rather than silently disappearing.
+Send \`FINAL_REPORT.json\` plus \`CASES.jsonl\` (ZIP/RAR okay). **Do NOT delete or edit either original 6,080 NLU backup or new full benchmark.**
 
-**Please send both \`CASES.jsonl\` and \`FINAL_REPORT.json\`** after completion (a ZIP/RAR of the folder works), keeping personal Windows data out of the research archive. We will inspect whether Q_sem or Q_task actually detect Qwen/T36 NLU mistakes. If it is weak, document failure mode before optional targeted new training. The missing task validation gate cannot be met by this synthetic-only phase.
+## Exit criteria for Stage 01
 
-## Stage-01 completion and Stage-02 dependency
+1. All **6,080 new model+Verifier observations** are saved and hash-locked, no missing cases, with full proposal provenance and actual logits where supported; no OS action.
+2. Separate metrics for Qwen/T36 and for each frozen split/intent: semantic/task Accuracy, Precision/Recall/F1, Brier/NLL/ECE, coverage, abstentions and accepted false positives, using the previously fixed synthetic thresholds.
+3. Transparent support bounds: full Verifier currently scores five executable intents. FIND_FILE/NO_ACTION/OOS and unresolved proposals must report abstention/unknown task labels; no fabricated 0/1 answers.
+4. Review errors (particularly RENAME_FILE canonicalization and T36 unavailable output), lock a complete synthetic research report and go to Stage 02 Controlled Windows Task Benchmark. Stage 02 is separate from full synthetic Verifier evaluation.
 
-- **Source-code implementation + CI fixtures:** achieved only after Windows/Linux workflow passes.
-- **Real selected model/Verifier runtime run:** needs operator's saved local weights; NOT executed remotely or in CI.
-- **Full Stage-01 research gate:** review the operator's \`CASES.jsonl\`, labels/provenance, score coverage, backend/intent breakdown, and identify which sample gaps require independent *Windows* task ground truth; no claim of calibrated live task deployment.
-- Stage 02 then creates disposable Windows fixtures, binds independent original goals, snapshots and deterministic postcondition oracles. Only that plus separate human/natural evaluation can support real Task-head calibration/promotion. Do not confuse one actual Windows Notepad success with a validated Task probability.
-
-This process is aligned with the original 10-stage Master Plan and the parallel Product P2 policy/re-scoring work; neither branch requires changing or reinstalling the current Windows app before the research runner completes.
+The currently connected Windows Assistant may use Q_task NOW as an active **synthetic-calibrated review signal**; it does not need to wait for natural-human data to compute a score. Hard checks and exact confirmation are not conditional on confidence.
