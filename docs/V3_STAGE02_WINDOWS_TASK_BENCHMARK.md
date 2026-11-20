@@ -96,3 +96,12 @@ Hashes of the case source are checked in snapshots. The per-case `original_goal_
 ## Next after S2
 
 S3 is a **separate, evidence-aware calibration / domain support gate** with disjoint original families and separate temperature/policy/test sets. It must not set `task_head_validated=true` based solely on the synthetic R1/R2 benchmark or on a few handpicked successful Windows confirmations. Then S4 fixes fresh verifier re-scoring after clarification, and S5 adds full eight-intent UX, SQLite/PySide6, and verified install/release.
+
+
+## 2026-11-21 continuation audit — proposed Stage 02 console and labeling fix
+
+Latest verified `v3` base SHA: `6a75e9156fcd50d4d3399f67a5c4c20936f17fce`. The Stage-02 tests were included in the calibration-lab `pytest tests/calibration_lab` CI run, which passed **121 tests on Windows and 121 on Ubuntu** at [Actions 44816584437](https://github.com/amirbeigi-dev/Whisper-Powered-Voice-to-Action-Desktop-Assistant/actions/runs/44816584437). Those are *fixture/unit tests*, not model-loaded Windows task success. The initial CI fixture path error was repaired in commit `e250e9c...` before the successful run.
+
+In the separate proposed fix branch, the `--execute-reviewed` CLI prints source, target, intent, and exact one-time `CONFIRM ...` phrase so an operator can actually review and manually confirm a scratch case. It never auto-enters that phrase or bypasses the independent native executor. A `blocked` execution/confirmation is now *task-postcondition UNKNOWN* rather than a negative actual Windows execution label. Unexecuted guard outcomes should remain separately countable. Two new unit regressions cover both behaviors; **do not call the patch CI verified until a new branch-specific test run completes.**
+
+The original read-only and optional confirmed Windows sweeps are still pending. Do not call Stage 02 empirically complete on the strength of this fix.
