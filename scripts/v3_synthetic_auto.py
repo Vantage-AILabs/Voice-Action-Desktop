@@ -152,7 +152,12 @@ def _expected(goal, proposal, registry):
         if field is None:
             continue
         if role == "NEW_NAME":
-            match = proposal["arguments"].get(field) == slot["value"]
+            # RENAME_FILE resolves spoken "dot pdf" to ".pdf". Compare the
+            # canonical target, not the raw audio/text slot phrase.
+            from src.shared.rename_target import canonical_rename_target
+            expected_value = (canonical_rename_target(slot["value"])
+                              if expected["intent"] == "RENAME_FILE" else slot["value"])
+            match = proposal["arguments"].get(field) == expected_value
         else:
             kind = ENTITY_TYPES[role]
             ids = registry.exact_ids(slot["value"], kind)
