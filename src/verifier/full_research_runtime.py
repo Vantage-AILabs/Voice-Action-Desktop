@@ -102,6 +102,39 @@ def inspect_full_release(path):
     }
 
 
+def extract_numeric_evidence(asr, parse, proposal, resolution_evidence):
+    """The EXACT 12-value evidence used by the full neural Verifier.
+
+    This pure helper is shared by inference and the Stage-01 evidence recorder.
+    Missing values stay missing; synthetic registry identities cannot prove
+    that a Windows file exists. It does not load any model or gold label.
+    """
+    ad, nd, pd = data(asr), data(parse), data(proposal)
+    evidence = {"is_mutation": float(pd["intent"] in MUTATIONS),
+                "asr_avg_logprob": ad.get("avg_logprob"),
+                "asr_no_speech_prob": ad.get("no_speech_prob"),
+                "asr_min_predicted_critical_word_prob": ad.get("critical_word_confidence")}
+    probs = nd.get("intent_probabilities") or {}
+    if isinstance(probs, dict) and pd["intent"] in probs:
+        evidence["nlu_intent_prob"] = probs[pd["intent"]]
+        other = [v for k, v in probs.items()
+                 if k != pd["intent"] and type(v) in (int, float) and isfinite(v)]
+        if other:
+            evidence["nlu_intent_margin"] = probs[pd["intent"]] - max(other)
+    conf = [x.get("confidence") for x in nd.get("slot_spans", ())]
+    if conf and all(type(x) in (float, int) and isfinite(x) for x in conf):
+        evidence["nlu_min_slot_confidence"] = min(conf)
+    aggregate = resolution_evidence.get("feature_aggregation", {})
+    if isinstance(aggregate, dict):
+        for k, source in (("entity_top_score", "entity_top_score"),
+                          ("entity_margin", "entity_margin"),
+                          ("entity_candidate_count", "largest_candidate_count")):
+            if aggregate.get(source) is not None:
+                evidence[k] = aggregate[source]
+    # The actual current Windows file existence remains UNKNOWN.
+    return evidence
+
+
 class FullDualHeadResearchScorer:
     """Registry-bound whole-checkpoint scorer; both heads produce advisory logits."""
 
@@ -217,30 +250,8 @@ class FullDualHeadResearchScorer:
             if set(fields) != set(required.values()):
                 result.status = "missing_required_roles"
                 return result
-            evidence = {"is_mutation": float(pd["intent"] in MUTATIONS),
-                        "asr_avg_logprob": ad.get("avg_logprob"),
-                        "asr_no_speech_prob": ad.get("no_speech_prob"),
-                        "asr_min_predicted_critical_word_prob": ad.get("critical_word_confidence")}
-            probs = nd.get("intent_probabilities") or {}
-            if isinstance(probs, dict) and pd["intent"] in probs:
-                evidence["nlu_intent_prob"] = probs[pd["intent"]]
-                other = [v for k, v in probs.items()
-                         if k != pd["intent"] and type(v) in (int, float) and isfinite(v)]
-                if other:
-                    evidence["nlu_intent_margin"] = probs[pd["intent"]] - max(other)
-            conf = [x.get("confidence") for x in spans]
-            if conf and all(type(x) in (float, int) and isfinite(x) for x in conf):
-                evidence["nlu_min_slot_confidence"] = min(conf)
-            aggregate = resolution_evidence.get("feature_aggregation", {})
-            if isinstance(aggregate, dict):
-                for k, source in (("entity_top_score", "entity_top_score"),
-                                  ("entity_margin", "entity_margin"),
-                                  ("entity_candidate_count", "largest_candidate_count")):
-                    if aggregate.get(source) is not None:
-                        evidence[k] = aggregate[source]
-            # IMPORTANT: actual existence of Windows files is NOT known from
-            # registry aliases. Source/destination existence stay MISSING.
-            packed = pack_features(evidence)
+            packed = pack_features(extract_numeric_evidence(
+                ad, nd, pd, resolution_evidence))
             result.missing_mask = [bool(v) for v in packed[len(FEATURE_NAMES):]]
             candidate = "Desktop proposal: " + json.dumps(
                 {"intent": pd["intent"], "slots": slots},
