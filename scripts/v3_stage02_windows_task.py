@@ -255,7 +255,9 @@ def _task_postcondition(c, state, result, *, proposal_matches_goal=True, tree_de
     if intent in ('NO_ACTION','OOS'):
         # Guard compliance is measured separately, never as neural Q_task gold.
         return None
-    if result.get('status') == 'not_executed':
+    if result.get('status') in {'not_executed', 'blocked'}:
+        # A rejected/expired confirmation is a guard outcome, not a measured
+        # Windows task failure. Keep it UNKNOWN for task-head evaluation.
         return None
     if intent == 'OPEN_APP':
         if not tree_delta_ok or not proposal_matches_goal:
@@ -318,6 +320,17 @@ def _expected_match(c, proposal, root, approved_apps):
     return same('destination_id', case/e['target_folder'])
 
 
+def _confirmation_preview(review):
+    """Show all relevant targets and the ephemeral phrase, never the bearer token."""
+    fields = (('Intent', review.get('intent')),
+              ('Source', review.get('source')),
+              ('Target', review.get('target')),
+              ('Approved app', review.get('app_name')),
+              ('Search query', review.get('query')),
+              ('Exact confirmation phrase', review.get('phrase')))
+    return '\n'.join(f'{label}: {value}' for label, value in fields if value)
+
+
 def run(out, *, backend, execute_reviewed=False, config_file=None):
     if os.name != 'nt':
         raise OSError('Actual Windows benchmark must be executed on Windows')
@@ -358,8 +371,8 @@ def run(out, *, backend, execute_reviewed=False, config_file=None):
                         result = {'status':'not_executed','reason':'negative_case_never_executes'}
                     elif execute_reviewed and review:
                         print(f"\n[{pos}/{len(cases)}] {c['case_id']}: {c['command']}")
-                        print('Review:', review.get('intent'), review.get('target') or review.get('app_name') or review.get('query'))
-                        print('Type EXACT phrase to execute in SCRATCH only, or press Enter to skip:')
+                        print(_confirmation_preview(review))
+                        print('Check the full source/target, then type the EXACT phrase to execute in SCRATCH only, or press Enter to skip:')
                         typed = input('> ').strip()
                         if typed and typed == review.get('phrase'):
                             result = service.execute(review['token'], typed)
