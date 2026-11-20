@@ -26,9 +26,6 @@ DATA = (
     "scripts/calibration_lab_suites.py",
     "scripts/calibration_lab_oracle.py",
     "scripts/verifier_candidate_queue.py",
-    "scripts/t36_hard_negative_data.py",
-    "scripts/t36_targeted_retrain.py",
-    "docs/T36_TARGETED_RETRAIN.md",
     "scripts/calibration_lab_gui.py",
     "configs/calibration_lab/cases.jsonl",
     "configs/calibration_lab/registry.json",
@@ -149,11 +146,6 @@ def main():
             or balanced_report.get("errors")
             or balanced_report.get("fixture_replay", {}).get("observations") != 256):
         raise RuntimeError("Packaged balanced benchmark unsafe or incomplete")
-    # T36 retraining CLI is shipped as SOURCE and must import without torch
-    # when only showing help. Actual CUDA fit is user-opt-in and not CI-run.
-    subprocess.run([sys.executable, "-m", "scripts.t36_targeted_retrain", "--help"],
-                   cwd=output, timeout=20, check=True,
-                   stdout=subprocess.DEVNULL)
     print("Built package:", archive(output))
 
 
