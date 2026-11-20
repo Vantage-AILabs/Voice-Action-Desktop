@@ -7,7 +7,7 @@ import tempfile
 from unittest.mock import patch
 import pytest
 
-SRC=Path(__file__).resolve().parents[1]/'scripts'/'v3_stage02_windows_task.py'
+SRC=Path(__file__).resolve().parents[2]/'scripts'/'v3_stage02_windows_task.py'
 spec=importlib.util.spec_from_file_location('stage02_task',SRC)
 m=importlib.util.module_from_spec(spec)
 spec.loader.exec_module(m)
