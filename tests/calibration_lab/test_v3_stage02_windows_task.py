@@ -140,3 +140,29 @@ def test_symlink_rejected_before_oracle_reads(tmp_path):
         pytest.skip('No symlink privileges')
     with pytest.raises(ValueError,match='reparse/symlink'):
         m._tree_state(root,c)
+
+
+def test_review_console_shows_phrase_source_target_without_bearer_token():
+    review = {'intent': 'COPY_FILE',
+              'source': r'C:\\scratch\\source.txt',
+              'target': r'C:\\scratch\\Destination\\source.txt',
+              'phrase': 'CONFIRM ABCD1234',
+              'token': 'private-full-one-time-bearer-token'}
+    view = m._confirmation_preview(review)
+    assert 'COPY_FILE' in view
+    assert review['source'] in view
+    assert review['target'] in view
+    assert 'CONFIRM ABCD1234' in view
+    assert review['token'] not in view
+
+
+def test_blocked_confirmation_is_unknown_not_windows_task_failure(tmp_path):
+    c = next(r for r in m._cases(1, 'Notepad') if r['intent'] == 'COPY_FILE')
+    root = tmp_path / 'qwen'
+    root.mkdir()
+    m._setup_case(root, c)
+    state = m._state(root, c)
+    assert m._task_postcondition(c, state, {'status': 'blocked',
+                                             'reason': 'Confirmation expired'}) is None
+    # Genuine unsuccessful attempted execution can still be recorded as a failure.
+    assert m._task_postcondition(c, state, {'status': 'failed'}) is False
