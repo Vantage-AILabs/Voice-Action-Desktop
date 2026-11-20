@@ -21,7 +21,7 @@ The benchmark includes **40 cases for each of eight intents, 320 distinct case I
 - Original R1 whole-checkpoint (research): `V3_FULL_DualHead_Colab_20261120_R1_portable.zip`.
 - Corrective R2 neural candidate weights: `V3_STAGE01_QSEM_QTASK_REPAIR_20261120_R2_CANDIDATE_VERIFIER_PORTABLE.zip`.
 - Both R2 actual evaluation results and the exact 11,400-case paired comparison: `V3_STAGE01_QSEM_QTASK_REPAIR_20261120_R2_RESULTS_READY_FOR_WINDOWS.zip` and `V3_STAGE01_EXACT_R1_R2_11400_COMPARISON_20261120_R1_RESULTS_READY_FOR_WINDOWS.zip`.
-- Never place private checkpoints or raw Windows paths into regular Git commits. The R2 release may not match the current V3 full-release loader schema until its own manifest is checked: an error when loading is **not** a benchmark result.
+- Never place private checkpoints or raw Windows paths into regular Git commits. The **R2 portable Drive release metadata was inspected**: `FINAL_REPORT.json` declares the current loader schema `v3-full-trained-synthetic-two-head-1`, four completed epochs, both heads and encoder retrained, candidate SHA `7332cb41790fa7baa93289855d2c35d939c5fad36f806b0096a06758da8f7732`, and synthetic-only temperature values 0.0500002164 (sem) and 1.1369016132 (task). The checked JSON fields are **structurally compatible** with `inspect_full_release`; however, the full 266 MB model bytes were NOT independently re-hashed/loaded in the Windows environment here. A real Windows load is the next gate, and a load error is not a benchmark accuracy result.
 
 ## Installation: add these two source files to the current v3 repo
 
@@ -73,13 +73,13 @@ py -3.11 -m scripts.v3_stage02_windows_task report --out artifacts/local/v3/stag
 
 **Scratch files** under `%TEMP%/v3_stage02_<unique-id>/qwen/` and `/t36/` only. The script never cleans them automatically because deletion could erase evidence or be unsafe on a modified path. Verify and delete intentionally after preserving results. Do not run the benchmark against important real files.
 
-Hashes of the case source are checked in snapshots. The per-case `original_goal_provenance` is explicitly programmatic. Postcondition success for a mutation requires the *expected specific target* and expected content hash, not only an executor `success` string. A proposal with the wrong grounded entity ID cannot be considered correct even if it executed an unrelated action. Unexecuted requests are task-UNKNOWN.
+Hashes of the case source are checked in snapshots. The per-case `original_goal_provenance` is explicitly programmatic. Postcondition success for a mutation requires the *expected specific target*, expected content hash, and **the exact entire per-case file-tree delta with no unrelated changes**, not only an executor `success` string. For read-only observations, before/after case-tree inventories must be identical. A proposal with the wrong grounded entity ID cannot be considered correct even if it executed an unrelated action. Unexecuted requests are task-UNKNOWN.
 
 ## Critical known gaps to keep in the report
 
 1. **R2 has not been deployed into the production Windows path by this work**. It must pass existing release integrity/schema validation to be selectable for this *research-only* test.
 2. Actual current Windows `source_exists` / `destination_exists` are not populated inside the trained R2 numeric input by `src/verifier/full_research_runtime.py` today. This Stage-02 runner records real read-only state **separately**, to establish a genuine data/evidence contract before S3 training/recalibration. It does not silently inject values the model was not calibrated to consume.
-3. Real Windows benchmark outputs and user-confirmed postconditions are **pending** until run on actual Windows. Nine development-environment tests are unit/fixture checks and do not prove native Windows results.
+3. Real Windows benchmark outputs and user-confirmed postconditions are **pending** until run on actual Windows. Twelve development-environment tests are unit/fixture checks and do not prove native Windows results.
 4. `Q_task` label based on executed postcondition has **selection bias**: only user-confirmed actions have observable outcomes; do not promote risk estimates to a blind production policy or use this same set as training and fresh final-test.
 5. OPEN_APP may be `unverified` if Windows cannot verify the approved app window, even if Explorer accepted a launch; that is UNKNOWN, not a fabricated success. FIND_FILE checks for the expected named item; rank/recall over a broad corpus needs a separate evaluation.
 6. This is synthetic text plus *genuine scratch Windows filesystem effects when explicitly executed*: no microphone speech/ASR WER, human original-goal review, genuine speaker separation or public SLURP/EdAcc domain conversion.
