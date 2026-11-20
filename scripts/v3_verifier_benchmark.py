@@ -183,11 +183,45 @@ def select_cases(goals, archive_rows, *, split="verifier_reserve", seed=20261120
     return sorted(selected, key=lambda r: (r["stratum"], r["source_intent"], r["case_id"]))
 
 
-def prepare(archive, out, *, seed=20261120, random_per_intent=6, error_per_intent=4):
+def all_frozen_cases(goals, archive_rows):
+    """A FULL 6,080-inference census, never an 80-case sampling experiment.
+
+    1,520 frozen source goals x TWO text variants x TWO real NLU backends.
+    Each generated family remains in its already frozen training/evaluation
+    split: do NOT mix fit/model-select scores with untouched holdout metrics.
+    """
+    items = []
+    for goal in sorted(goals.values(), key=lambda x: x["record_id"]):
+        for variant in (0, 1):
+            for backend in BACKENDS:
+                if _case(backend, goal["record_id"], variant) not in archive_rows:
+                    raise ValueError("Original frozen 6,080 corpus missing a paired case")
+            items.append({
+                "case_id": goal["record_id"] + "|" + str(variant),
+                "record_id": goal["record_id"], "family_id": goal["family_id"],
+                "source_split": goal["split"],
+                "source_intent": goal["offline_original_goal"]["intent"],
+                "variant": variant, "stratum": "complete_frozen_corpus",
+                "archive_error_backends": sum(
+                    not archive_rows[_case(backend, goal["record_id"], variant)]
+                        ["proposal_reference_match_synthetic"]
+                    for backend in BACKENDS),
+                "text": goal["reference_text_variants"][variant],
+            })
+    if len(items) != 3040 or len({x["case_id"] for x in items}) != 3040:
+        raise ValueError("Not the complete 1,520 x 2 frozen source corpus")
+    if len({x["family_id"] for x in items}) != 1520:
+        raise ValueError("Incorrect globally disjoint family count")
+    return items
+
+
+def prepare(archive, out, *, seed=20261120, random_per_intent=6, error_per_intent=4,
+            full_corpus=False):
     goals, rows, report = _archive(archive)
-    selected = select_cases(goals, rows, seed=seed,
-                            random_per_intent=random_per_intent,
-                            error_per_intent=error_per_intent)
+    selected = (all_frozen_cases(goals, rows) if full_corpus else
+                select_cases(goals, rows, seed=seed,
+                             random_per_intent=random_per_intent,
+                             error_per_intent=error_per_intent))
     out = _private_target(Path(out))
     if out.exists():
         raise FileExistsError("Selection already exists: never overwrite a frozen sample")
@@ -201,8 +235,10 @@ def prepare(archive, out, *, seed=20261120, random_per_intent=6, error_per_inten
         "source_observations_sha256": report["observations_sha256"],
         "source_manifest_sha256": report["source"]["source_manifest_sha256"],
         "selection_sha256": digest(out / "SELECTION.jsonl"),
-        "source_split": "verifier_reserve", "family_count": len(selected),
-        "seed": seed, "random_per_intent": random_per_intent,
+        "source_split": ("all_frozen_splits" if full_corpus else "verifier_reserve"),
+        "selection_scope": ("complete_frozen_corpus" if full_corpus else "diagnostic"),
+        "family_count": len({r["family_id"] for r in selected}),
+        "case_count": len(selected), "seed": seed, "random_per_intent": random_per_intent,
         "error_per_intent": error_per_intent,
         "source_domain": PROVENANCE,
         "real_task_validation": False, "all_selected_from_pinned_source": True,
@@ -215,32 +251,45 @@ def prepare(archive, out, *, seed=20261120, random_per_intent=6, error_per_inten
 def load_selection(selection, goals, report):
     selection = Path(selection)
     lock = json.loads((selection / "SELECTION_LOCK.json").read_text(encoding="utf-8"))
+    full = lock.get("selection_scope") == "complete_frozen_corpus"
     if (lock.get("schema") != SCHEMA
             or lock.get("phase") != "selected"
             or lock.get("source_observations_sha256") != report["observations_sha256"]
             or lock.get("source_manifest_sha256") != report["source"]["source_manifest_sha256"]
-            or lock.get("source_split") != "verifier_reserve"
+            or lock.get("source_split") != ("all_frozen_splits" if full else "verifier_reserve")
             or lock.get("real_task_validation") is not False
             or digest(selection / "SELECTION.jsonl") != lock.get("selection_sha256")):
         raise ValueError("Selected cases not source-locked")
-    rows, used = [], set()
+    rows, used_pairs, used_families = [], set(), set()
     for item in _rows(selection / "SELECTION.jsonl"):
         rid, variant = item["record_id"], item["variant"]
+        if rid not in goals or type(variant) is not int or variant not in (0, 1):
+            raise ValueError("Unknown source case or text variant")
         goal = goals[rid]
-        if (type(variant) is not int or variant not in (0, 1)
-                or item["case_id"] != rid + "|" + str(variant)
+        pair = (rid, variant)
+        if (item["case_id"] != rid + "|" + str(variant)
                 or goal["family_id"] != item["family_id"]
                 or goal["split"] != item["source_split"]
-                or goal["split"] != "verifier_reserve"
+                or (not full and goal["split"] != "verifier_reserve")
                 or goal["offline_original_goal"]["intent"] != item["source_intent"]
                 or goal["reference_text_variants"][variant] != item["text"]
-                or item["stratum"] not in ("family_sample_diagnostic", "known_nlu_errors_enriched")
-                or item["family_id"] in used):
-            raise ValueError("Tampered or repeated selection")
-        used.add(item["family_id"])
+                or item["stratum"] not in (
+                    ("complete_frozen_corpus",) if full else
+                    ("family_sample_diagnostic", "known_nlu_errors_enriched"))
+                or pair in used_pairs
+                or (not full and item["family_id"] in used_families)):
+            raise ValueError("Tampered or duplicated frozen selection")
+        used_pairs.add(pair)
+        used_families.add(item["family_id"])
         rows.append(item)
-    if len(rows) != lock["family_count"] or not rows:
-        raise ValueError("Selection count mismatch")
+    if (len(rows) != lock.get("case_count", len(rows))
+            or len(used_families) != lock["family_count"] or not rows):
+        raise ValueError("Selection count/family mismatch")
+    if full:
+        expected = {(r["record_id"], variant) for r in goals.values()
+                    for variant in (0, 1)}
+        if used_pairs != expected or len(rows) != 3040 or len(used_families) != 1520:
+            raise ValueError("Full-corpus mode must contain all 3,040 paired texts")
     return rows, lock
 
 
@@ -388,6 +437,46 @@ def _metrics(rows, head):
 
 
 def _summarize(observations, lock):
+    if lock.get("selection_scope") == "complete_frozen_corpus":
+        result = {}
+        by_source = defaultdict(list)
+        for row in observations:
+            by_source[(row["backend"], row["source_split"])].append(row)
+            by_source[(row["backend"], "ALL")].append(row)
+            by_source[(row["backend"], "intent:" + row["source_intent"])].append(row)
+        for (backend, group), subset in sorted(by_source.items()):
+            result[backend + "/" + group] = {
+                "cases": len(subset),
+                "scored": sum(r.get("verifier_state") == "research_dual_calibrated"
+                              for r in subset),
+                "semantic": _metrics(subset, "sem"),
+                "task": _metrics(subset, "task"),
+            }
+        return {
+            "schema": SCHEMA,
+            "completed_utc": datetime.now(timezone.utc).isoformat(),
+            "all_selected_cases_completed": True,
+            "observations": len(observations),
+            "expected_complete_neural_inferences": 6080,
+            "source_case_count": lock["case_count"],
+            "selection_scope": "complete_frozen_corpus",
+            "fixed_model_sha256": lock["verifier_model_sha256"],
+            "observations_sha256": lock["observations_sha256"],
+            "per_backend_split_and_intent": result,
+            "all_original_splits_reported_separately": True,
+            "only_final_test_is_untouched_heldout": True,
+            "training_split_results_not_claimed_as_heldout": True,
+            "task_head_enabled": True,
+            "validation_scope": "synthetic_frozen_source_only",
+            "task_head_validated": False,  # preserved deployment claim, not availability
+            "deployment_validated": False,
+            "full_corpus_comparison_is_not_natural_speech_or_windows_task_gold": True,
+            "thresholds": PROXY_THRESHOLDS,
+            "real_windows_task_validated": False,
+            "execution_authorized": False,
+            "policy_promoted": False,
+        }
+
     groups = {}
     for backend in BACKENDS:
         for stratum in ("family_sample_diagnostic", "known_nlu_errors_enriched"):
@@ -412,6 +501,9 @@ def _summarize(observations, lock):
         "schema": SCHEMA, "completed_utc": datetime.now(timezone.utc).isoformat(),
         "all_selected_cases_completed": True,
         "observations": len(observations), "source_case_count": lock["case_count"],
+        "selection_scope": lock.get("selection_scope", "diagnostic"),
+        "task_head_enabled": True,
+        "validation_scope": "synthetic_frozen_source_only",
         "fixed_model_sha256": lock["verifier_model_sha256"],
         "observations_sha256": lock["observations_sha256"],
         "sampling_strata_and_source": groups,
@@ -468,6 +560,8 @@ def execute(archive, selection, out, *, config=None, resume=False,
         "case_count": len(selected),
         "observations_expected": len(selected) * len(BACKENDS),
         "all_nonexecuting": True, "task_head_validated": False,
+        "task_head_enabled": True,
+        "selection_scope": selection_lock.get("selection_scope", "diagnostic"),
     }
     out = _private_target(Path(out))
     lock_bytes = (json.dumps(lock, indent=2, sort_keys=True, ensure_ascii=False) + "\n").encode()
@@ -500,7 +594,7 @@ def execute(archive, selection, out, *, config=None, resume=False,
                         if _case(backend, item["record_id"], item["variant"]) not in completed]
                 if not todo:
                     continue
-                output_fn(f"{backend}: {len(todo)} selected actual local inferences; NOT 6080, no Windows action")
+                output_fn(f"{backend}: {len(todo)} selected actual local model+Verifier inferences; no Windows action")
                 backend_models = models()
                 try:
                     backend_models.load(backend, specs[backend])
@@ -533,6 +627,8 @@ def main(argv=None):
     select.add_argument("--archive", type=Path, required=True)
     select.add_argument("--out", type=Path, required=True)
     select.add_argument("--seed", type=int, default=20261120)
+    select.add_argument("--full-corpus", action="store_true",
+                        help="All 1,520 goals x 2 variants x 2 NLU backends = full 6,080-case neural benchmark")
     select.add_argument("--random-per-intent", type=int, default=6)
     select.add_argument("--error-per-intent", type=int, default=4)
     run = cmds.add_parser("run", help="Evaluate actual full neural verifier on selected current NLU proposals")
@@ -545,11 +641,15 @@ def main(argv=None):
     if args.command == "select":
         result = prepare(args.archive, args.out, seed=args.seed,
                          random_per_intent=args.random_per_intent,
-                         error_per_intent=args.error_per_intent)
+                         error_per_intent=args.error_per_intent,
+                         full_corpus=args.full_corpus)
         print(json.dumps({"selection_complete": True,
-                          "paired_cases": result["family_count"],
+                          "paired_cases": result["case_count"],
+                          "families": result["family_count"],
+                          "full_neural_verifier_inferences_planned":
+                              result["case_count"] * len(BACKENDS),
                           "model_inference_performed": False,
-                          "full_6080_repeated": False}, indent=2))
+                          "old_archived_results_modified": False}, indent=2))
     else:
         from scripts.v3_stage4_collect import _config
         result = execute(args.archive, args.selection, args.out, config=_config(args.config),
