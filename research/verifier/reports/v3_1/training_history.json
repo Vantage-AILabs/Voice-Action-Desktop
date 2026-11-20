@@ -1,0 +1,32 @@
+[
+  {
+    "epoch": 0,
+    "candidate": "v3_overlay_unchanged",
+    "model_select_eligible_bce": 0.38302505332203507,
+    "model_select_eligible_acc_at_0.5": 0.85
+  },
+  {
+    "epoch": 1,
+    "train_eligible_bce": 0.2641860271493594,
+    "model_select_eligible_bce": 0.36619110140607103,
+    "model_select_eligible_acc_at_0.5": 0.8605263157894737
+  },
+  {
+    "epoch": 2,
+    "train_eligible_bce": 0.24344849586486816,
+    "model_select_eligible_bce": 0.35423720250682733,
+    "model_select_eligible_acc_at_0.5": 0.8605263157894737
+  },
+  {
+    "epoch": 3,
+    "train_eligible_bce": 0.2275095929702123,
+    "model_select_eligible_bce": 0.34698259899145256,
+    "model_select_eligible_acc_at_0.5": 0.8605263157894737
+  },
+  {
+    "epoch": 4,
+    "train_eligible_bce": 0.21741775050759315,
+    "model_select_eligible_bce": 0.34392793641069097,
+    "model_select_eligible_acc_at_0.5": 0.8605263157894737
+  }
+]
