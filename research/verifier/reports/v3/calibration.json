@@ -1,0 +1,27 @@
+{
+  "profile": "synthetic_text_only_virtual_workspace_v3",
+  "deployment_validated": false,
+  "source_base_sha256": "531e3fdb4d8628c4c133abec3985b3ee61a7bef147c68350f552a544df73376e",
+  "task_overlay_sha256": "397334d1e78cdde85178947734851a4524d4127d16e4934ea61000b0ff224700",
+  "temperatures": {
+    "semantic": 1.5041799802826048,
+    "task": 0.8183467974777497
+  },
+  "temperature_fit_split": "temperature_calibration",
+  "temperature_metrics": {
+    "semantic": {
+      "count": 640,
+      "brier_before": 0.11750612806062452,
+      "brier_after": 0.11006455869450012,
+      "ece_after": 0.10772280677302995
+    },
+    "task": {
+      "count": 731,
+      "brier_before": 0.15657594756925308,
+      "brier_after": 0.156775059002067,
+      "ece_after": 0.08117613204384555
+    }
+  },
+  "q_sem_is_synthetic_profile_only": true,
+  "q_task_is_synthetic_profile_only": true
+}
