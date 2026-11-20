@@ -70,3 +70,8 @@ Run locally on the unchanged archived folder after GitHub Desktop \`v3\` pull:
 \`\`\`powershell
 py -3.11 -m scripts.v3_nlu_normalization_reconcile --run artifacts/local/v3/synthetic/full-v2-001 --out artifacts/local/v3/analysis/full-v2-001-normalization
 \`\`\`
+
+
+### Additional Windows correctness risk: other spoken extensions
+
+The **current** \`canonical_rename_target\` regex handles only \`" dot pdf"\` at the end, while this generated dataset also uses \`" dot docx"\`, \`" dot txt"\` and \`" dot xlsx"\`. Consequently, the old synthetic proposal-reference metric can count a literally matching \`"name dot docx"\` as correct even though Windows would interpret it as a name containing spaces rather than \`"name.docx"\`. **Do not claim RENAME_FILE real OS task success or 100% filename correctness from the reconciled reference match.** This is a separate implementation/intent-normalization requirement for the subsequent disposable-Windows task benchmark. Any later extension-rule expansion must be versioned and evaluated on independent cases; it cannot retrospectively rewrite the frozen original NLU run or pretend the new resolver was used in that run.
