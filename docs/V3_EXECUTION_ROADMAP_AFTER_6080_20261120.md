@@ -103,3 +103,8 @@ If sharing to ChatGPT, supply \`artifacts/local/v3/synthetic/full-v2-001/observa
 ## Source-of-truth alignment
 
 This staging consolidates \`docs/V3_MASTER_PLAN.md\` stages 1–10, \`docs/V3_VERIFIER_EVIDENCE_PROTOCOL.md\`, completed Colab release at \`docs/V3_FULL_COLAB_CHECKPOINT_TO_WINDOWS.md\` and the user's newest actual complete 6080-report plus 5-sec \`open notepad\` Windows trace. The user-supplied ChatGPT short-share URL was not accessible through this session, so no claim is made to have examined its unseen contents; all explicit earlier milestones already present in V3 repository and ongoing conversation are preserved above. Update \`docs/V3_WORKLOG.md\` when S1 outputs genuinely exist.
+
+
+## Stage 01 implementation checkpoint — 2026-11-20
+
+**CODE + WINDOWS/LINUX FIXTURE TESTED, NOT YET RUN WITH USER'S SAVED LOCAL FULL MODELS.** Reproducible operator commands and exact evidence/abstention policy are in [V3_STAGE01_FULL_VERIFIER_BENCHMARK.md](V3_STAGE01_FULL_VERIFIER_BENCHMARK.md). The new paired \`scripts/v3_verifier_benchmark.py\` selects at most 80 original families, runs both frozen NLU backends on the same selected texts and the already-trained full Verifier, and writes actual complete proposals/feature masks/logits/results. It does not repeat the 6,080 cases, execute Windows actions, train anything, use real audio, or set \`task_head_validated=true\`. Model release checksums are compared to the original archive. The synthetic/intent/error-enriched selection is diagnostic, NOT independent user-task or real-world accuracy. Stage 01 stays OPEN until the user's actual local selected run output is inspected; Stage 02 remains next.
