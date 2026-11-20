@@ -57,7 +57,10 @@ def explain_verifier(observation: dict, read_only_snapshot: dict | None = None) 
                               and (score or {}).get('task_logit') is not None
                               and (score or {}).get('semantic_logit') is not None
                               else 'synthetic_text_virtual_inventory_v3_1_only'),
-        'task_head_validated': False,
+        'task_head_enabled': bool(known and score.get('task_head_enabled') is True and q_task is not None),
+        'task_head_synthetic_evaluated': bool(known and score.get('task_head_synthetic_evaluated') is True),
+        'validation_scope': (score.get('validation_scope', 'none') if known else 'none'),
+        'task_head_validated': False,  # deployment-only legacy flag
         'deployment_validated': False,
         'research_score_authorizes_execution': False,
         'policy_promoted': False,
