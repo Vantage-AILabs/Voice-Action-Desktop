@@ -50,3 +50,23 @@ Error-record categories:
 6. After functional accuracy and safety are established, continue agreed original plan: Smart/Voice Clarification, SQLite registry, PySide6 UI, all-intent E2E, release and university report.
 
 **Scope:** These results are from the user-uploaded analysis archive and final synthetic NLU report. No Verifier test was performed by merely extracting and reading these files, and no proposal-level meaning or real-world task success should be inferred beyond the recorded equality flags.
+
+
+## Confirmed metric implementation defect: canonical "dot pdf" reference (fix + non-mutating reconciliation)
+
+The frozen source generator defines \`NEW_NAME\` for RENAME_FILE as \`... dot {ext}\` with extensions cycling through pdf/docx/txt/xlsx. It generates **48 distinct RENAME_FILE goals ending in " dot pdf"** across its six splits, **two variants per goal = 96 paired text inputs per model**. The production Resolver explicitly applies \`canonical_rename_target()\` to RENAME_FILE \`new_name\`, mapping ending \`" dot pdf"\` to \`".pdf"\`. The previous \`scripts/v3_synthetic_auto.py::_expected\` incorrectly compared the *canonical proposal argument* to the **raw slot value**. This produces known false synthetic proposal-reference mismatches for fully correct NLU slots.
+
+Evidence in the user's uploaded analysis is unusually strong: Qwen has **exactly 96 RENAME_FILE cases with correct intent and exact typed slots, yet false proposal-reference agreement**; T36 has 8 such RENAME_FILE cases with exact slots. These are canonicalization-compatible and should NOT be called unqualified NLU failures. The original run did not store full proposed argument bytes, so label this a **deterministically inferred reconciliation** rather than a recovered observed proposal.
+
+Fixed future \`_expected\` to use canonical expected \`new_name\` for RENAME_FILE. New \`scripts/v3_nlu_normalization_reconcile.py\` reads, checks original SHA and source-family identity, detects each normalization-only discrepancy, then emits **separate** \`NORMALIZATION_AUDIT.json\` and \`NORMALIZATION_CASES.jsonl\` under ignored local artifacts without modifying any original user report. This script does NOT run models and DOES NOT set \`task_head_validated\`.
+
+**Conditional corrected SYNTHETIC reference agreement if all deterministic cases reconcile:**
+- Qwen: \`(2859 + 96)/3040 = 2955/3040 = 97.20%\`; RENAME_FILE \`380/380\` reference agreement under the corrected canonical rule.
+- T36: \`(2753 + 8)/3040 = 2761/3040 = 90.82%\`; RENAME_FILE \`131/380\` reference agreement. The **191 absent Rename proposals remain absent**, not fixed by comparison normalization.
+- Only exact typed-slot, exact-intent, successful-resolution \`dot pdf\` cases can be inferred; do not repair arbitrary unmatched cases or overwrite archived SHA results.
+- Actual Verifier accuracy, true task success and OS safety are **not** measured by this reconciliation.
+
+Run locally on the unchanged archived folder after GitHub Desktop \`v3\` pull:
+\`\`\`powershell
+py -3.11 -m scripts.v3_nlu_normalization_reconcile --run artifacts/local/v3/synthetic/full-v2-001 --out artifacts/local/v3/analysis/full-v2-001-normalization
+\`\`\`
