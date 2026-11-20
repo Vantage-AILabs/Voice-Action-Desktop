@@ -218,26 +218,3 @@ Balanced or Stress again for a fresh v2 report.
 not real ASR WER, calibrated live confidence, actual filesystem
 false-accept rate, or proof of end-user safety. No user microphone clips
 or repeated confirmation steps are required to run it.
-
-
-## New: Train T36 (separate from Verifier Audit)
-
-A dedicated **Train T36** tab now prepares a new *DistilBERT joint-NLU*
-checkpoint that targets the previously measured NO_ACTION/OOS confusion.
-It reuses the selected model's existing release, accepts the original
-checksum-pinned training/dev JSONLs once, and creates an isolated local
-experiment. It does NOT retrain Verifier and does NOT replace the active T36
-release automatically.
-
-The source code and full instructions are in
-[docs/T36_TARGETED_RETRAIN.md](T36_TARGETED_RETRAIN.md).
-
-**Source data are never bundled in public GitHub Actions artifacts.**
-Use the original project Drive files or the separately provided small
-private T36 Original Data Pack ZIP. Its data/nlu folder is placed alongside
-the EXE. Hard-negative training examples are then generated automatically
-without anyone recording new speech. A CUDA GPU is needed for the local
-training button; data preparation can run on CPU.
-
-Training claims require the saved run status trained_unpromoted_candidate
-and baseline/holdout evaluation, not merely a successful Windows CI build.
