@@ -1,0 +1,76 @@
+{
+  "profile": "synthetic_text_only_virtual_workspace_v3_2",
+  "source": "V3.1 saved scores_v3_1.jsonl",
+  "total_source_rows": 5169,
+  "evaluated_eligible_rows": 2090,
+  "per_split_eligible": {
+    "verifier_reserve": 665,
+    "model_select": 380,
+    "temperature_calibration": 380,
+    "policy_tuning": 380,
+    "final_test": 285
+  },
+  "target_wrong_accept_risk": 0.01,
+  "confidence": "Wilson one-sided 95% (illustrative only; synthetic families correlated)",
+  "baseline_v3_1_thresholds": {
+    "sem": 0.7,
+    "task": 0.7,
+    "counts": {
+      "verifier_reserve": {
+        "eligible": 665,
+        "accepted": 312,
+        "wrong": 0,
+        "risk": 0.0,
+        "coverage": 0.4691729323308271,
+        "upper_95_one_sided": 0.008597063224245546
+      },
+      "model_select": {
+        "eligible": 380,
+        "accepted": 167,
+        "wrong": 19,
+        "risk": 0.11377245508982035,
+        "coverage": 0.4394736842105263,
+        "upper_95_one_sided": 0.16049316220334411
+      },
+      "temperature_calibration": {
+        "eligible": 380,
+        "accepted": 219,
+        "wrong": 30,
+        "risk": 0.136986301369863,
+        "coverage": 0.5763157894736842,
+        "upper_95_one_sided": 0.17965648623033892
+      },
+      "policy_tuning": {
+        "eligible": 380,
+        "accepted": 178,
+        "wrong": 0,
+        "risk": 0.0,
+        "coverage": 0.46842105263157896,
+        "upper_95_one_sided": 0.014972110995491963
+      },
+      "final_test": {
+        "eligible": 285,
+        "accepted": 116,
+        "wrong": 0,
+        "risk": 0.0,
+        "coverage": 0.4070175438596491,
+        "upper_95_one_sided": 0.022792056506962314
+      }
+    }
+  },
+  "threshold_pairs_examined": 144,
+  "candidate_count_passing_tuning_and_audit": 0,
+  "best_audited_candidate": null,
+  "research_auto_accept_enabled": false,
+  "execution_authorized": false,
+  "route_default": "review",
+  "reason": "No validated transfer from synthetic policy to live Windows; previously inspected splits cannot certify deployment.",
+  "notes": [
+    "Scores were produced by V3.1; neural weights are unchanged.",
+    "Only programmatic_pair virtual PASS observations are comparable across splits.",
+    "Missing/ambiguous/stale evidence never receives automatic acceptance.",
+    "A registry exact match is not OS existence/permission evidence.",
+    "FIND_FILE and unscored Q_task remain unsupported.",
+    "Final_test was inspected in earlier iterations and is retrospective."
+  ]
+}
