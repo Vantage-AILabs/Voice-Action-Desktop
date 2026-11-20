@@ -271,7 +271,7 @@ def _task_postcondition(c, state, result, *, proposal_matches_goal=True, tree_de
         if not isinstance(matches,list):
             return None
         return tree_delta_ok and proposal_matches_goal and any(Path(p).name.casefold() == c['source_file'].casefold() for p in matches)
-    if result.get('status') not in {'success','failed','blocked','unverified'}:
+    if result.get('status') not in {'success','failed','unverified'}:
         return None
     good = (tree_delta_ok and proposal_matches_goal and state['target_exists'] is True and
             (state['target_is_directory'] is True if intent == 'CREATE_FOLDER'
@@ -389,7 +389,7 @@ def run(out, *, backend, execute_reviewed=False, config_file=None):
                 after = _state(root,c)
                 after_tree = _tree_state(root,c)
                 tree_ok = _tree_delta_matches(c, before_tree, after_tree,
-                             action_executed=result.get('status') != 'not_executed')
+                             action_executed=result.get('status') not in {'not_executed','blocked'})
                 observed = (observation or {}).get('observation') or {}
                 proposal = observed.get('action_proposal')
                 verifier = observed.get('verifier_result') or {}
@@ -469,13 +469,17 @@ def report(out):
         if (len(ids_ro)!=len(set(ids_ro)) or len(ids_confirm)!=len(set(ids_confirm))
                 or set(ids)-set(cases)):
             raise ValueError('Duplicate or non-frozen observed case IDs')
-        executed = [r for r in rows if r['execution']['status'] != 'not_executed']
+        attempted = [r for r in rows if r['execution']['status'] != 'not_executed']
+        blocked_without_execution = [r for r in rows if r['execution']['status'] == 'blocked']
+        executor_responses = [r for r in rows if r['execution']['status'] in {'success','failed','unverified'}]
         supported = [r for r in rows if r['task_postcondition'] is not None]
         positive = sum(r['task_postcondition'] is True for r in supported)
         false = sum(r['task_postcondition'] is False for r in supported)
         findings['backends'][backend]={'recorded':len(rows),'read_only_records':len(observed_ro),
             'confirmation_session_records':len(observed_confirm),'missing':len(cases)-len(rows),
-            'manual_or_confirmed_outcomes':len(executed),
+            'manual_or_confirmed_outcomes':len(attempted),
+            'blocked_without_execution':len(blocked_without_execution),
+            'executor_returned_outcomes':len(executor_responses),
             'task_postcondition_known':len(supported),'task_postcondition_positive':positive,
             'task_postcondition_negative':false,
             'neural_sem_scored':sum(r['verifier']['q_sem'] is not None for r in rows),
