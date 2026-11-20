@@ -114,3 +114,70 @@ def test_selection_output_write_once_and_lock_tamper(monkeypatch, tmp_path):
     )
     with pytest.raises(ValueError, match="source-locked"):
         b.load_selection(selection, by_id, report)
+
+
+def test_complete_corpus_selection_is_full_3040_paired_texts_all_source_splits():
+    goals, _ = source_audit()
+    goal_map = {g["record_id"]: g for g in goals}
+    rows = b.all_frozen_cases(goal_map, _paired_archive(goal_map))
+    assert len(rows) == 3040
+    assert len({x["case_id"] for x in rows}) == 3040
+    assert len({x["family_id"] for x in rows}) == 1520
+    assert {x["source_split"] for x in rows} == {
+        "verifier_fit", "verifier_reserve", "model_select",
+        "temperature_calibration", "policy_tuning", "final_test",
+    }
+    assert {x["stratum"] for x in rows} == {"complete_frozen_corpus"}
+    pairs = {(x["record_id"], x["variant"]) for x in rows}
+    assert all((goal["record_id"], variant) in pairs
+               for goal in goals for variant in (0, 1))
+
+
+def test_complete_corpus_freeze_and_reject_missing_variant(monkeypatch, tmp_path):
+    goals, source = source_audit()
+    goal_map = {g["record_id"]: g for g in goals}
+    report = {"observations_sha256": "frozen-bytes",
+              "source": {"source_manifest_sha256": source["source_manifest_sha256"]}}
+    monkeypatch.setattr(b, "_archive", lambda folder: (goal_map, _paired_archive(goal_map), report))
+    monkeypatch.setattr(b, "_private_target", lambda path: Path(path))
+    archive = tmp_path / "archive"
+    archive.mkdir()
+    (archive / "FINAL_REPORT.json").write_text(json.dumps(report), encoding="utf-8")
+    selection = tmp_path / "full-selection"
+    lock = b.prepare(archive, selection, full_corpus=True)
+    assert lock["selection_scope"] == "complete_frozen_corpus"
+    assert lock["case_count"] == 3040
+    assert lock["family_count"] == 1520
+    rows, _ = b.load_selection(selection, goal_map, report)
+    assert len(rows) * 2 == 6080
+    path = selection / "SELECTION.jsonl"
+    original_rows = path.read_text(encoding="utf-8").splitlines()
+    path.write_text("\n".join(original_rows[:-1]) + "\n", encoding="utf-8")
+    lock_data = json.loads((selection / "SELECTION_LOCK.json").read_text())
+    lock_data["selection_sha256"] = b.digest(path)
+    (selection / "SELECTION_LOCK.json").write_text(json.dumps(lock_data))
+    with pytest.raises(ValueError, match="Full-corpus"):
+        b.load_selection(selection, goal_map, report)
+
+
+def test_full_corpus_results_separate_fit_and_final_and_keep_head_enabled():
+    row = {"backend": "qwen", "source_split": "final_test",
+           "source_intent": "OPEN_APP",
+           "stratum": "complete_frozen_corpus",
+           "synthetic_y_sem_proxy": 1, "synthetic_y_task_proxy": 1,
+           "verifier_state": "research_dual_calibrated",
+           "verifier_result": {"status": "research_dual_calibrated",
+                               "q_sem": .96, "q_task": .97,
+                               "task_head_enabled": True,
+                               "task_head_validated": False}}
+    result = b._summarize([row], {
+        "selection_scope": "complete_frozen_corpus",
+        "case_count": 1, "verifier_model_sha256": "hash",
+        "observations_sha256": "digest",
+    })
+    assert result["selection_scope"] == "complete_frozen_corpus"
+    assert result["per_backend_split_and_intent"]["qwen/final_test"]["task"]["neural_scores_obtained"] == 1
+    assert result["task_head_enabled"] is True
+    assert result["validation_scope"] == "synthetic_frozen_source_only"
+    assert result["deployment_validated"] is False
+    assert result["execution_authorized"] is False
