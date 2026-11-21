@@ -61,3 +61,30 @@ R2 training corpus SHA256:
 
 Current state: notebook authored and synthetic-data preparation smoke-tested; **R3 GPU
 weights have not yet been trained, so R3 empirical metrics are not claimed**.
+
+
+## Actual R3 Colab result received 2026-11-21 — NEEDS_REPAIR (not promoted)
+
+The operator returned `R3_RESULTS_READY_FOR_WINDOWS.zip` (sanitized summary only).
+This package does NOT contain neural weights, so it validates metadata consistency
+but does not independently verify the `model.safetensors` contents.
+
+- Baseline R2 SHA: `7332cb41790fa7baa93289855d2c35d939c5fad36f806b0096a06758da8f7732`.
+- Candidate R3 reported SHA: `07b44d53c802d39e7509af2269fffe62b12122e45433462b4a8a8061b6ace463`.
+- Selected checkpoint epoch: **2/4** (selection BCE 1.2588 vs epoch1 1.9270).
+- Synthetic holdout FIND_FILE Q_sem F1: **R2 0.5505 -> R3 1.0000** (n=600).
+- Synthetic holdout COPY_FILE Q_sem F1: **R2 0.9645 -> R3 0.7762** (n=560);
+  recall 0.9314 -> 0.6343, false negatives 24 -> 128.
+- Synthetic holdout COPY_FILE Q_task F1: **R2 0.9492 -> R3 0.7536** (n=490);
+  recall 0.9333 -> 0.6190, false negatives 14 -> 80.
+- NO FIND_FILE Q_task labels; outcome remains `UNKNOWN` until verified search results.
+- Notebook's reported gate: **NEEDS_REPAIR**. It must NOT load as the
+  R3 Windows release; code inspection requires `RESEARCH_CANDIDATE_REVIEW`.
+- Synthetic templated FIND_FILE 1.0000 is not evidence of real-user generalization.
+
+Suggested one targeted R3.1 repair from the ORIGINAL R2 weights (not from failed R3):
+rehearse all original 400 fit families (10,240 rows) rather than just 180;
+reduce the new FIND_FILE loss dominance; consider frozen-R2 distillation on
+original intents and freeze old Task head at first; require a per-intent
+COPY_FILE semantic/task non-regression gate on unchanged holdout.
+Keep R3 results and R2 Stage02 observation files immutable.
