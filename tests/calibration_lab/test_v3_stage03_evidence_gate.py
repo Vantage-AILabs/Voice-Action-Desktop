@@ -5,7 +5,7 @@ from pathlib import Path
 import importlib.util
 import pytest
 
-MODULE = Path(__file__).with_name('v3_stage03_evidence_gate.py')
+MODULE = Path(__file__).resolve().parents[2] / 'scripts' / 'v3_stage03_evidence_gate.py'
 spec=importlib.util.spec_from_file_location('v3_stage03_evidence_gate', MODULE)
 m=importlib.util.module_from_spec(spec)
 spec.loader.exec_module(m)
