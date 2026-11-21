@@ -75,7 +75,10 @@ def inspect_full_release(path):
                 or final.get("find_file_task_head_trained") is not False
                 or scope.get("training_data_manifest_sha256")
                    != final.get("r3_data_manifest_sha256")
-                or calibration.get("find_file_task_head_eligible") is not False):
+                or calibration.get("find_file_task_head_eligible") is not False
+                or final.get("r3_evaluation_gate") != "RESEARCH_CANDIDATE_REVIEW"):
+            # An experimental model that failed its synthetic non-regression
+            # gate must never become selectable just by changing file paths.
             raise ValueError("Invalid R3 FIND_FILE semantic-only scope")
     elif scope_path.exists() or final.get("find_file_semantic_trained") is not None:
         raise ValueError("Unexpected FIND_FILE capability metadata")
