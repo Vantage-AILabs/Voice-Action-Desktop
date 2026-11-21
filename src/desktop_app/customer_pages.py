@@ -9,7 +9,7 @@ from PySide6.QtCore import QSignalBlocker, QSize, Qt, QUrl
 from PySide6.QtGui import QDesktopServices
 from PySide6.QtWidgets import (
     QAbstractItemView, QComboBox, QFileDialog, QFormLayout,
-    QHBoxLayout, QLineEdit, QListWidget, QListWidgetItem, QMessageBox,
+    QHBoxLayout, QKeySequenceEdit, QLineEdit, QListWidget, QListWidgetItem, QMessageBox,
     QPlainTextEdit, QSizePolicy, QTabWidget, QVBoxLayout, QWidget,
 )
 
@@ -20,7 +20,7 @@ from .model_setup import MANIFEST, find_release, prepare_models, safe_extract
 from .models import COMPONENTS, DEVICE_OPTIONS, inspect_release, validate_spec
 from .service import observe
 from .workspace import Workspace, approved_root
-from .customer_style import CheckBox, button, label, panel
+from .customer_style import AppSwitch, CheckBox, button, label, panel
 
 USER_ROLE = Qt.ItemDataRole.UserRole
 MODEL_LABELS = {"whisper": "Whisper", "qwen": "Qwen", "distilbert": "DistilBERT T36",
@@ -62,31 +62,33 @@ def approve(parent, title, details):
 class PermissionsPage(QWidget):
     def __init__(self, window):
         super().__init__()
-        self.window = window
+        self.owner = window
         self.inventory = None
         self.picked = set()
         outer = QVBoxLayout(self)
         outer.setContentsMargins(0, 0, 0, 0)
-        tabs = QTabWidget()
+        tabs = QTabWidget(objectName="permissionTabs")
         outer.addWidget(tabs)
         apps, app_layout = panel()
         tabs.addTab(apps, "Applications")
         self.app_query = QLineEdit(placeholderText="Search installed applications")
         self.installed = choice_list(multiple=True)
+        self.installed.setObjectName("installedApps")
+        self.installed.setMinimumHeight(140)
         self.installed.setAccessibleName("Installed applications")
         self.approved = choice_list(multiple=True)
         self.approved.setAccessibleName("Approved applications")
         self.app_query.textChanged.connect(self.refresh_apps)
         self.installed.itemSelectionChanged.connect(self.remember_apps)
-        discover = button("Discover installed apps")
-        discover.clicked.connect(self.discover)
+        self.discover_button = button("Discover installed apps")
+        self.discover_button.clicked.connect(self.discover)
         self.add_apps = button("Approve selected", "primary")
         self.add_apps.clicked.connect(self.approve_apps)
         revoke = button("Revoke selected")
         revoke.setEnabled(False)
         self.approved.itemSelectionChanged.connect(lambda: revoke.setEnabled(bool(self.approved.selectedItems())))
         revoke.clicked.connect(self.revoke_apps)
-        app_layout.addLayout(row(discover))
+        app_layout.addLayout(row(self.discover_button))
         app_layout.addWidget(self.app_query)
         app_layout.addWidget(self.installed, 2)
         self.count = label("0 selected", "caption")
@@ -116,7 +118,7 @@ class PermissionsPage(QWidget):
 
     @property
     def config(self):
-        return self.window.config
+        return self.owner.config
 
     def remember_apps(self):
         self.picked.difference_update(self.installed.item(i).data(USER_ROLE)
@@ -138,51 +140,64 @@ class PermissionsPage(QWidget):
             current_ids.add(app_id)
             text = f"{name}  |  {app_id}"
             if query in text.casefold():
-                item = add_item(self.installed, text, app_id)
-                item.setSizeHint(QSize(0, 43))
+                # The row widget owns all drawing. The item's text stays
+                # empty so Qt cannot paint it again underneath the labels.
+                item = add_item(self.installed, "", app_id)
+                item.setData(Qt.ItemDataRole.AccessibleTextRole, text)
+                item.setToolTip(text)
+                item.setSizeHint(QSize(0, 57))
                 item.setSelected(app_id in self.picked)
                 entry = QWidget()
                 content = QHBoxLayout(entry)
-                content.setContentsMargins(8, 1, 7, 1)
-                title = label(text)
-                title.setToolTip(text)
-                title.setMinimumWidth(0)
-                title.setSizePolicy(QSizePolicy.Policy.Ignored, QSizePolicy.Policy.Preferred)
-                title.setAttribute(Qt.WidgetAttribute.WA_TransparentForMouseEvents)
-                content.addWidget(title, 1)
-                approved = app_id in active
-                toggle = button("On" if approved else "Off", "switch")
-                toggle.setCheckable(True)
-                toggle.setChecked(approved)
+                content.setContentsMargins(10, 4, 10, 4)
+                labels = QVBoxLayout()
+                labels.setSpacing(1)
+                for value, role in ((name, None), (app_id, "caption")):
+                    title = label(value, role)
+                    title.setSizePolicy(QSizePolicy.Policy.Ignored, QSizePolicy.Policy.Preferred)
+                    title.setAttribute(Qt.WidgetAttribute.WA_TransparentForMouseEvents)
+                    labels.addWidget(title)
+                content.addLayout(labels, 1)
+                toggle = AppSwitch(checked=app_id in active,
+                                   reduce_motion=lambda: self.config.get("reduce_motion") is True)
                 toggle.setAccessibleName(f"Approve {name} ({app_id})")
-                toggle.clicked.connect(lambda on, key=app_id, caption=name:
-                                       self.toggle_app(key, caption, on))
+                toggle.clicked.connect(lambda _, key=app_id, caption=name, control=toggle:
+                                       self.toggle_app(key, caption, control))
                 content.addWidget(toggle)
                 self.installed.setItemWidget(item, entry)
         self.installed.blockSignals(False)
+        self.refresh_approved(current_ids)
+        self.count.setText(f"{len(self.picked)} selected across filters")
+        self.add_apps.setEnabled(bool(self.picked))
+
+    def refresh_approved(self, current_ids=None):
+        if current_ids is None:
+            current_ids = {app["AppID"] for app in self.inventory or ()}
         self.approved.clear()
         for app in self.config["apps"]["entities"]:
             app_id = app["windows_app_id"]
             missing = "  (unavailable)" if self.inventory is not None and app_id not in current_ids else ""
             add_item(self.approved, f"{app['name']}  |  {app_id}{missing}", app_id)
-        self.count.setText(f"{len(self.picked)} selected across filters")
-        self.add_apps.setEnabled(bool(self.picked))
 
     def discover(self):
         def done(apps):
             self.inventory = apps
             self.picked.intersection_update(item["AppID"] for item in apps)
             self.refresh_apps()
-            self.window.notice(f"{len(apps)} installed applications found.")
-        self.window.run_job("Discovering installed applicationsâ€¦", discover_start_apps, done)
+            self.owner.notice(f"{len(apps)} installed applications found.")
+        self.owner.run_job("Discovering installed applications...", discover_start_apps, done)
 
-    def toggle_app(self, app_id, name, enabled):
+    def toggle_app(self, app_id, name, control):
+        enabled = not control.isChecked()
         title = "Approve this application?" if enabled else "Revoke this app permission?"
-        if approve(self, title, f"{name}  |  {app_id}"):
-            changes = {"approve_ids": [app_id]} if enabled else {"revoke_ids": [app_id]}
-            self.change_apps(**changes)
+        if not approve(self, title, f"{name}  |  {app_id}"):
+            return
+        changes = {"approve_ids": [app_id]} if enabled else {"revoke_ids": [app_id]}
+        if self.change_apps(**changes):
             self.picked.discard(app_id)
-        self.refresh_apps()
+            control.setChecked(enabled)
+            self.remember_apps()
+            self.refresh_approved()
 
     def approve_apps(self):
         chosen = [item for item in self.inventory or () if item["AppID"] in self.picked]
@@ -202,9 +217,11 @@ class PermissionsPage(QWidget):
         try:
             updated = build_registry(self.inventory or [], previous=self.config["apps"],
                                      preserve_unavailable=True, **changes)
-            self.window.update_settings(apps=updated)
+            self.owner.update_settings(apps=updated)
         except (OSError, ValueError) as exc:
-            self.window.notice(str(exc), error=True)
+            self.owner.notice(str(exc), error=True)
+            return False
+        return True
 
     def refresh_folders(self):
         self.folders.clear()
@@ -220,22 +237,22 @@ class PermissionsPage(QWidget):
         try:
             path = str(approved_root(selected))
             if path not in self.config["roots"] and approve(self, "Approve this workspace?", path):
-                self.window.update_settings(roots=[*self.config["roots"], path])
+                self.owner.update_settings(roots=[*self.config["roots"], path])
                 self.refresh_folders()
         except (OSError, ValueError) as exc:
-            self.window.notice(str(exc), error=True)
+            self.owner.notice(str(exc), error=True)
 
     def revoke_folders(self):
         values = {item.data(USER_ROLE) for item in self.folders.selectedItems()}
         if values and approve(self, "Revoke these workspace permissions?", "\n".join(sorted(values))):
-            self.window.update_settings(roots=[x for x in self.config["roots"] if x not in values])
+            self.owner.update_settings(roots=[x for x in self.config["roots"] if x not in values])
             self.refresh_folders()
 
 
 class ModelsPage(QWidget):
     def __init__(self, window):
         super().__init__()
-        self.window = window
+        self.owner = window
         self.drafts = {}
         self.active_component = None
         outer = QVBoxLayout(self)
@@ -266,7 +283,7 @@ class ModelsPage(QWidget):
                            ("overlay", "Verifier overlay"), ("calibration", "Calibration file")):
             field = QLineEdit()
             field.setAccessibleName(title)
-            browse = button("Browseâ€¦")
+            browse = button("Browse")
             browse.clicked.connect(lambda _, k=key: self.browse(k))
             line = QWidget()
             line.setLayout(row(field, browse))
@@ -282,7 +299,7 @@ class ModelsPage(QWidget):
         save.clicked.connect(self.save_spec)
         inspect = button("Inspect release")
         inspect.clicked.connect(self.inspect)
-        import_zip = button("Import ZIPâ€¦")
+        import_zip = button("Import ZIP...")
         import_zip.clicked.connect(self.import_archive)
         source = button("Release source")
         source.clicked.connect(self.open_source)
@@ -305,14 +322,14 @@ class ModelsPage(QWidget):
     def refresh_status(self):
         state = []
         for name in COMPONENTS:
-            if name in self.window.daily.loaded:
+            if name in self.owner.daily.loaded:
                 status = "Loaded"
-            elif name in self.window.daily.errors:
+            elif name in self.owner.daily.errors:
                 status = "Load failed"
             else:
-                status = "Configured" if self.window.config["models"].get(name, {}).get("path") else "Not configured"
+                status = "Configured" if self.owner.config["models"].get(name, {}).get("path") else "Not configured"
             state.append(f"{MODEL_LABELS[name]}  {status}")
-        self.summary.setText("    Â·    ".join(state))
+        self.summary.setText("    -    ".join(state))
 
     def change_component(self):
         if self.active_component is not None:
@@ -322,7 +339,7 @@ class ModelsPage(QWidget):
     def refresh_spec(self):
         component = self.component.currentData()
         self.active_component = component
-        spec = self.drafts.get(component, self.window.config["models"].get(component, {}))
+        spec = self.drafts.get(component, self.owner.config["models"].get(component, {}))
         for key, field in self.fields.items():
             field.setText(spec.get(key, ""))
             visible = key == "path" or key == "base_path" and component == "qwen" or (
@@ -357,18 +374,18 @@ class ModelsPage(QWidget):
         component, spec = self.spec()
         try:
             validate_spec(component, spec)
-            self.window.update_settings(models={**self.window.config["models"], component: spec})
+            self.owner.update_settings(models={**self.owner.config["models"], component: spec})
             self.refresh_status()
-            self.window.notice(f"{MODEL_LABELS[component]} settings saved. Load saved models to apply them.")
+            self.owner.notice(f"{MODEL_LABELS[component]} settings saved. Load saved models to apply them.")
         except (OSError, ValueError) as exc:
-            self.window.notice(str(exc), error=True)
+            self.owner.notice(str(exc), error=True)
 
     def show_output(self, result):
         self.output.setPlainText(json.dumps(result, ensure_ascii=False, indent=2, default=str))
 
     def inspect(self):
         component, spec = self.spec()
-        self.window.run_job("Inspecting releaseâ€¦", lambda: inspect_release(component, spec), self.show_output)
+        self.owner.run_job("Inspecting release...", lambda: inspect_release(component, spec), self.show_output)
 
     def open_source(self):
         entry = json.loads(MANIFEST.read_text(encoding="utf-8"))["components"][self.active_component]
@@ -377,19 +394,19 @@ class ModelsPage(QWidget):
     def prepare_releases(self):
         if not approve(self, "Prepare models?", "Reuse local models first. Missing releases may download several GiB."):
             return
-        models = {**self.window.config["models"], **self.drafts, self.active_component: self.field_values()}
+        models = {**self.owner.config["models"], **self.drafts, self.active_component: self.field_values()}
         roots = [Path(__file__).resolve().parents[2] / "models",
-                 self.window.settings_path.parent / "models", Path.home() / "Downloads"]
+                 self.owner.settings_path.parent / "models", Path.home() / "Downloads"]
         roots.extend(Path(spec["path"]).parent for spec in models.values() if spec.get("path"))
 
         def done(result):
-            self.window.update_settings(models=result["models"])
+            self.owner.update_settings(models=result["models"])
             self.drafts.clear()
             self.refresh_spec()
             self.refresh_status()
             self.show_output(result["components"])
 
-        self.window.run_job("Preparing model releasesâ€¦",
+        self.owner.run_job("Preparing model releases...",
                             lambda: prepare_models(models, search_roots=roots), done)
 
     def import_archive(self):
@@ -397,7 +414,7 @@ class ModelsPage(QWidget):
         if not path:
             return
         component, _ = self.spec()
-        target = self.window.settings_path.parent / "imports" / f"{component}-{uuid4().hex[:8]}"
+        target = self.owner.settings_path.parent / "imports" / f"{component}-{uuid4().hex[:8]}"
 
         def import_release():
             safe_extract(Path(path), target)
@@ -406,11 +423,11 @@ class ModelsPage(QWidget):
                 raise ValueError("Choose the extracted release manually. The archive must contain exactly one matching release.")
             return selected[0]
 
-        self.window.run_job("Validating and extracting archiveâ€¦", import_release,
+        self.owner.run_job("Validating and extracting archive...", import_release,
                             lambda result: self.fields["path"].setText(str(result)))
 
     def unload_model(self):
-        self.window.run_job("Unloading Model Labâ€¦", self.window.lab.unload,
+        self.owner.run_job("Unloading Model Lab...", self.owner.lab.unload,
                             lambda _: self.show_output({"status": "unloaded"}))
 
     def test_model(self):
@@ -418,17 +435,17 @@ class ModelsPage(QWidget):
         command = self.test_text.text().strip()
 
         def test():
-            lab = self.window.lab
+            lab = self.owner.lab
             loaded = lab.load(component, spec)
             if component == "whisper" or not command:
                 return loaded
             if component == "verifier":
-                mode = self.window.config["nlu_mode"]
+                mode = self.owner.config["nlu_mode"]
                 if mode == "compare_no_execute":
                     raise ValueError("Select a single command model in Settings to test the verifier.")
                 nlu = "qwen" if mode == "qwen_only" else "distilbert"
-                lab.load(nlu, self.window.config["models"].get(nlu, {}))
-                workspace = Workspace(self.window.config["roots"], self.window.config["apps"])
+                lab.load(nlu, self.owner.config["models"].get(nlu, {}))
+                workspace = Workspace(self.owner.config["roots"], self.owner.config["apps"])
                 asr = ASRResult("0.1", uuid4().hex, command, "ok", "model-lab-text", 0.0)
                 return observe(lab, workspace, asr, nlu_mode=mode)
             return lab.check(component, command)
@@ -436,9 +453,9 @@ class ModelsPage(QWidget):
         def done(result):
             self.show_output(result)
             if component == "whisper":
-                self.window.start_recording(lab_check=True)
+                self.owner.start_recording(lab_check=True)
 
-        self.window.run_job("Testing in Model Labâ€¦", test, done)
+        self.owner.run_job("Testing in Model Lab...", test, done)
 
 
 class SettingsPage(QWidget):
@@ -484,7 +501,15 @@ class SettingsPage(QWidget):
             lambda state: self.save_choice(window, "voice_confirmation", state, voice_confirmation,
                                            lambda current: voice_confirmation.setChecked(current is not False)))
         layout.addWidget(voice_confirmation)
-        layout.addWidget(label("Hold F8 while Voice Action is focused to talk. Release to finish.", "muted"))
+        layout.addWidget(label("Push-to-talk shortcut", "heading"))
+        self.shortcut_editor = QKeySequenceEdit(window.microphone_shortcut)
+        self.shortcut_editor.setMaximumSequenceLength(1)
+        self.shortcut_editor.setAccessibleName("Push-to-talk shortcut")
+        save_shortcut = button("Save shortcut")
+        save_shortcut.clicked.connect(lambda: self.save_shortcut(window))
+        layout.addLayout(row(self.shortcut_editor, save_shortcut))
+        self.shortcut_help = label(self.shortcut_instruction(window), "muted", wrap=True)
+        layout.addWidget(self.shortcut_help)
         layout.addSpacing(12)
         layout.addWidget(label("Appearance", "heading"))
         motion = CheckBox("Reduce motion")
@@ -492,6 +517,20 @@ class SettingsPage(QWidget):
         motion.toggled.connect(lambda state: self.save_choice(window, "reduce_motion", state, motion,
                                                              lambda current: motion.setChecked(current is True)))
         layout.addWidget(motion)
+
+    @staticmethod
+    def shortcut_instruction(window):
+        return f"Hold {window.shortcut_text()} while Voice Action is focused. Release to finish."
+
+    def save_shortcut(self, window):
+        try:
+            window.save_microphone_shortcut(self.shortcut_editor.keySequence())
+        except (OSError, ValueError) as exc:
+            self.shortcut_editor.setKeySequence(window.microphone_shortcut)
+            window.notice(str(exc), error=True)
+            return
+        self.shortcut_help.setText(self.shortcut_instruction(window))
+        window.notice(f"Microphone shortcut saved: {window.shortcut_text()}.")
 
     @staticmethod
     def save_choice(window, key, value, widget, restore):

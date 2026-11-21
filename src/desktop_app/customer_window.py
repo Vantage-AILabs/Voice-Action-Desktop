@@ -13,8 +13,9 @@ from time import monotonic
 from PySide6.QtCore import (
     QEasingCurve, QEvent, QPropertyAnimation, QSize, Qt, QTimer, Signal, Slot,
 )
+from PySide6.QtGui import QKeySequence
 from PySide6.QtWidgets import (
-    QApplication, QButtonGroup, QGraphicsOpacityEffect, QGridLayout, QHBoxLayout, QLineEdit,
+    QApplication, QButtonGroup, QGraphicsOpacityEffect, QGridLayout, QHBoxLayout, QKeySequenceEdit, QLineEdit,
     QMainWindow, QPlainTextEdit, QProgressBar, QScrollArea, QSizePolicy, QStackedWidget, QVBoxLayout, QWidget,
 )
 
@@ -40,6 +41,11 @@ class CustomerWindow(QMainWindow):
         if settings_path.is_file():
             self.config.update(json.loads(settings_path.read_text(encoding="utf-8-sig")))
         self.config["nlu_mode"] = normalize_v3_daily_mode(self.config.get("nlu_mode"))
+        shortcut = self.config.get("microphone_shortcut", "F8")
+        self.microphone_shortcut = QKeySequence.fromString(
+            shortcut if isinstance(shortcut, str) else "F8", QKeySequence.SequenceFormat.PortableText)
+        if not self.valid_microphone_shortcut(self.microphone_shortcut):
+            self.microphone_shortcut = QKeySequence("F8")
         self.capture_factory = capture_factory
         self.capture = None
         self.speech = SpokenPrompts()
@@ -72,6 +78,7 @@ class CustomerWindow(QMainWindow):
         self.progress_timer.setInterval(250)
         self.progress_timer.timeout.connect(self.render_job_progress)
         self.update_availability()
+        self.update_microphone_control()
         QApplication.instance().installEventFilter(self)
         if autoload and any(spec.get("path") for spec in self.config["models"].values()):
             QTimer.singleShot(0, self.load_models)
@@ -388,25 +395,58 @@ class CustomerWindow(QMainWindow):
             self.invalidate_active_command()
             self.run_job("Interpreting command…", lambda: self.service.prepare(text=command), self.show_response)
 
+    @staticmethod
+    def valid_microphone_shortcut(sequence):
+        if sequence.count() != 1:
+            return False
+        combo = sequence[0]
+        key, modifiers = combo.key(), combo.keyboardModifiers()
+        if key in {Qt.Key.Key_unknown, Qt.Key.Key_Control, Qt.Key.Key_Shift,
+                   Qt.Key.Key_Alt, Qt.Key.Key_Meta, Qt.Key.Key_Escape, Qt.Key.Key_Tab}:
+            return False
+        if key == Qt.Key.Key_F4 and modifiers & Qt.KeyboardModifier.AltModifier:
+            return False
+        function = Qt.Key.Key_F2 <= key <= Qt.Key.Key_F12
+        modifier = modifiers & (Qt.KeyboardModifier.ControlModifier |
+                                Qt.KeyboardModifier.AltModifier | Qt.KeyboardModifier.MetaModifier)
+        return bool(function or modifier)
+
+    def save_microphone_shortcut(self, sequence):
+        if not self.valid_microphone_shortcut(sequence):
+            raise ValueError("Choose one F2-F12 key or a key combination with Ctrl, Alt, or Win.")
+        self.update_settings(microphone_shortcut=sequence.toString(QKeySequence.SequenceFormat.PortableText))
+        self.microphone_shortcut = sequence
+        self.update_microphone_control()
+
+    def shortcut_text(self):
+        return self.microphone_shortcut.toString(QKeySequence.SequenceFormat.NativeText)
+
     def eventFilter(self, watched, event):
-        event_type = event.type()
-        if watched is self and event_type == QEvent.Type.WindowDeactivate and self.ptt_held:
-            self.ptt_held = False
+        kind = event.type()
+        if watched is self and kind == QEvent.Type.WindowDeactivate and self.ptt_held:
             self.stop_recording(discard=True)
-        elif (event_type in {QEvent.Type.KeyPress, QEvent.Type.KeyRelease}
-              and isinstance(watched, QWidget) and watched.window() is self
-              and event.key() == Qt.Key.Key_F8):
-            if event.isAutoRepeat():
+        elif (kind in {QEvent.Type.KeyPress, QEvent.Type.KeyRelease}
+              and isinstance(watched, QWidget) and QWidget.window(watched) is self):
+            if isinstance(watched, QKeySequenceEdit) or isinstance(watched.parentWidget(), QKeySequenceEdit):
+                return super().eventFilter(watched, event)
+            combo = self.microphone_shortcut[0]
+            if kind == QEvent.Type.KeyPress and event.keyCombination() == combo:
+                if not event.isAutoRepeat() and self.capture is None:
+                    self.start_recording()
+                    self.ptt_held = self.capture is not None
+                    if self.ptt_held and self.stack.currentIndex() != 0:
+                        self.navigate(0)
                 return True
-            if event_type == QEvent.Type.KeyPress and self.capture is None:
-                self.start_recording()
-                self.ptt_held = self.capture is not None
-                if self.ptt_held and self.stack.currentIndex() != 0:
-                    self.navigate(0)
-            elif event_type == QEvent.Type.KeyRelease and self.ptt_held:
-                self.ptt_held = False
-                self.stop_recording()
-            return True
+            if kind == QEvent.Type.KeyRelease and self.ptt_held:
+                modifier = {Qt.Key.Key_Control: Qt.KeyboardModifier.ControlModifier,
+                            Qt.Key.Key_Shift: Qt.KeyboardModifier.ShiftModifier,
+                            Qt.Key.Key_Alt: Qt.KeyboardModifier.AltModifier,
+                            Qt.Key.Key_Meta: Qt.KeyboardModifier.MetaModifier}.get(
+                                event.key(), Qt.KeyboardModifier.NoModifier)
+                if event.key() == combo.key() or modifier & combo.keyboardModifiers():
+                    if not event.isAutoRepeat():
+                        self.stop_recording()
+                    return True
         return super().eventFilter(watched, event)
 
     def stop_prompt(self):
@@ -436,10 +476,11 @@ class CustomerWindow(QMainWindow):
         self.record_button.setProperty("role", {"answer": "clarifyMic", "confirm": "confirmMic"}.get(purpose, "record"))
         self.record_button.style().unpolish(self.record_button)
         self.record_button.style().polish(self.record_button)
+        key = self.shortcut_text()
         title, hint, caption = {
-            "answer": ("Waiting for your choice", "Hold F8 and say an option number or the exact name.", "Speak your choice"),
-            "confirm": ("Waiting for confirmation", 'Hold F8 and say “Confirm action” or “Cancel”.', "Speak confirmation"),
-        }.get(purpose, ("Speak a command", "Hold F8 to talk, or click Start and Stop to record.", "Start recording"))
+            "answer": ("Waiting for your choice", f"Hold {key} and say an option number or the exact name.", "Speak your choice"),
+            "confirm": ("Waiting for confirmation", f'Hold {key} and say “Confirm action” or “Cancel”.', "Speak confirmation"),
+        }.get(purpose, ("Speak a command", f"Hold {key} to talk, or click Start and Stop to record.", "Start recording"))
         self.voice_title.setText(title)
         self.voice_hint.setText(hint)
         self.record_button.setText(caption)
@@ -475,7 +516,7 @@ class CustomerWindow(QMainWindow):
         titles = {"lab": "Microphone check", "answer": "Listening for your answer",
                   "confirm": "Listening for confirmation", "command": "Recording…"}
         self.voice_title.setText(titles[self.recording_purpose])
-        self.voice_hint.setText("Release F8 or click Stop to finish this recording.")
+        self.voice_hint.setText(f"Release {self.shortcut_text()} or click Stop to finish this recording.")
         self.record_button.setText("Stop recording")
         self.record_button.setIcon(glyph("stop", "#25190f"))
         self.clock_label.setText("00:00")

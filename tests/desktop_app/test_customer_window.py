@@ -9,8 +9,10 @@ pytest.importorskip("PySide6")
 os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
 
 from PySide6.QtCore import Qt
+from PySide6.QtGui import QKeySequence
 from PySide6.QtTest import QTest
 from PySide6.QtWidgets import QApplication, QCheckBox, QLineEdit, QListWidget, QPushButton
+from src.desktop_app.customer_style import AppSwitch
 from src.desktop_app.customer_window import CustomerWindow
 from src.shared.contracts import ASRResult
 
@@ -248,10 +250,63 @@ def test_app_switch_remains_searchable_after_approval(window, monkeypatch):
     page.refresh_apps()
     page.app_query.setText("calc.app")
     monkeypatch.setattr("src.desktop_app.customer_pages.approve", lambda *_: True)
-    toggle = page.installed.itemWidget(page.installed.item(0)).findChild(QPushButton)
-    assert toggle.text() == "Off"
+    item = page.installed.item(0)
+    assert item.text() == ""
+    toggle = page.installed.itemWidget(item).findChild(AppSwitch)
+    assert not toggle.isChecked()
     toggle.click()
     assert page.app_query.text() == "calc.app"
     assert page.installed.count() == 1
-    assert page.installed.itemWidget(page.installed.item(0)).findChild(QPushButton).text() == "On"
+    assert toggle.isChecked()
+    assert toggle.position == 0.0
+    QTest.qWait(210)
+    assert toggle.position == 1.0
     assert window.config["apps"]["entities"][0]["windows_app_id"] == "Calc.App"
+
+
+def test_typing_in_permissions_does_not_break_keyboard_dispatch(window, qt):
+    page = window.permissions
+    assert page.window() is window
+    page.inventory = [{"Name": "Spotify", "AppID": "Spotify.App"},
+                      {"Name": "Calculator", "AppID": "Calc.App"}]
+    page.refresh_apps()
+    window.navigate(1)
+    page.app_query.setFocus()
+    QTest.keyClick(page, Qt.Key.Key_S)
+    QTest.keyClicks(page.app_query, "sp")
+    qt.processEvents()
+    assert page.app_query.text() == "sp"
+    assert page.installed.count() == 1
+    assert page.installed.item(0).toolTip() == "Spotify  |  Spotify.App"
+    assert page.discover_button.isVisible()
+
+
+def test_custom_microphone_shortcut_updates_hint_and_persists(window, qt, monkeypatch):
+    press = []
+
+    class Capture:
+        error = None
+        started_at = monotonic()
+
+        def request_stop(self):
+            press.append("stop")
+
+    window.daily.loaded["whisper"] = object()
+    window.capture_factory = Capture
+    monkeypatch.setattr("src.desktop_app.customer_window.transcribe_capture",
+                        lambda *_: ASRResult("0.1", "test", "", "no_speech", "test", 0))
+    page = window.preferences
+    page.shortcut_editor.setKeySequence(QKeySequence("Ctrl+F9"))
+    page.save_shortcut(window)
+    assert window.config["microphone_shortcut"] == "Ctrl+F9"
+    assert "Ctrl+F9" in window.voice_hint.text()
+    QTest.keyClick(window, Qt.Key.Key_F8)
+    assert window.capture is None
+    QTest.keyPress(window, Qt.Key.Key_F9, Qt.KeyboardModifier.ControlModifier)
+    assert window.capture is not None
+    QTest.keyRelease(window, Qt.Key.Key_F9, Qt.KeyboardModifier.ControlModifier)
+    wait_job(qt, window)
+    assert press == ["stop"]
+    again = CustomerWindow(window.settings_path, autoload=False)
+    assert again.shortcut_text() == "Ctrl+F9"
+    again.close()

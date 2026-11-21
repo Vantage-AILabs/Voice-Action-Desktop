@@ -3,10 +3,10 @@ from __future__ import annotations
 
 import math
 
-from PySide6.QtCore import QPointF, QRectF, QSize, Qt
+from PySide6.QtCore import QEasingCurve, QPointF, QRectF, QSize, Qt, QVariantAnimation
 from PySide6.QtGui import QColor, QIcon, QPainter, QPen, QPixmap, QRadialGradient
 from PySide6.QtWidgets import (
-    QCheckBox, QFrame, QLabel, QPushButton, QStyle, QStyleOptionButton, QVBoxLayout, QWidget,
+    QAbstractButton, QCheckBox, QFrame, QLabel, QPushButton, QStyle, QStyleOptionButton, QVBoxLayout, QWidget,
 )
 
 ORANGE = "#ff8b42"
@@ -57,10 +57,6 @@ QPushButton[role="primary"]:pressed, QPushButton[role="record"]:pressed { backgr
 QPushButton[role="primary"]:disabled, QPushButton[role="record"]:disabled {
     background: #393438; border-color: #584849; color: #aaa2a1;
 }
-QPushButton[role="switch"] {
-    min-width: 44px; padding: 3px 9px; border-radius: 11px; background: #272c35;
-}
-QPushButton[role="switch"]:checked { background: #b3e4ca; border-color: #c2efd7; color: #14291e; }
 QPushButton[role="clarifyMic"] { background: #afe6f4; color: #12242a; border-color: #b9ecfa; }
 QPushButton[role="clarifyMic"]:hover { background: #c8f2fc; }
 QPushButton[role="confirmMic"] { background: #ddd1ff; color: #25183e; border-color: #eadfff; }
@@ -88,8 +84,15 @@ QListWidget::item:selected { background: #5a3a2c; color: #ffe8d9; }
 QLineEdit:disabled, QComboBox:disabled { color: #a6acb4; }
 QComboBox QAbstractItemView, QMenu { background: #20242b; color: #f1f3f5; selection-background-color: #68442f; }
 QTabWidget::pane { border: 0; }
-QTabBar::tab { background: #23272f; border: 1px solid #505866; padding: 9px 14px; margin-right: 3px; }
-QTabBar::tab:selected { background: #524036; color: #ffd0ae; border-color: #aa724e; }
+QTabWidget#permissionTabs QTabBar::tab {
+    background: #242930; border: 1px solid #515a66; border-radius: 14px;
+    padding: 8px 15px; margin-right: 7px; margin-bottom: 9px;
+}
+QTabWidget#permissionTabs QTabBar::tab:selected {
+    background: #4b3c35; color: #ffd0ae; border-color: #a27356;
+}
+QTabWidget#permissionTabs QTabBar::tab:hover { border-color: #c99776; }
+QListWidget#installedApps::item { padding: 0; }
 QCheckBox { spacing: 9px; border: 2px solid transparent; }
 QCheckBox::indicator {
     width: 17px; height: 17px; border-radius: 4px; background: #20252e; border: 1px solid #87919f;
@@ -182,6 +185,60 @@ def glyph(name, color="#bec6d0"):
             painter.drawArc(QRectF(4, 6, 12, 10), 180 * 16, 180 * 16)
             painter.drawLine(QPointF(10, 16), QPointF(10, 19))
     return QIcon(bitmap)
+
+
+class AppSwitch(QAbstractButton):
+    """A status switch whose thumb moves only after the permission is saved."""
+
+    def __init__(self, *, checked, reduce_motion):
+        super().__init__()
+        self.setCheckable(True)
+        self.setChecked(checked)
+        self.setCursor(Qt.CursorShape.PointingHandCursor)
+        self.setFocusPolicy(Qt.FocusPolicy.StrongFocus)
+        self.setFixedSize(63, 31)
+        self.position = float(checked)
+        self.reduce_motion = reduce_motion
+        self.animation = QVariantAnimation(self)
+        self.animation.setDuration(175)
+        self.animation.setEasingCurve(QEasingCurve.Type.OutCubic)
+        self.animation.valueChanged.connect(self.set_position)
+        self.toggled.connect(self.animate_to_state)
+        self.setToolTip("On" if checked else "Off")
+
+    def nextCheckState(self):
+        # The approval dialog and save decide when the visible state changes.
+        pass
+
+    def set_position(self, value):
+        self.position = value
+        self.update()
+
+    def animate_to_state(self, checked):
+        self.setToolTip("On" if checked else "Off")
+        self.animation.stop()
+        target = float(checked)
+        if self.reduce_motion():
+            self.set_position(target)
+            return
+        self.animation.setStartValue(self.position)
+        self.animation.setEndValue(target)
+        self.animation.start()
+
+    def paintEvent(self, event):
+        track = QRectF(2, 3, 59, 25)
+        position = self.position
+        with QPainter(self) as painter:
+            painter.setRenderHint(QPainter.RenderHint.Antialiasing)
+            painter.setPen(QPen(QColor("#ffb480" if self.hasFocus() else "#7d8794"), 1))
+            painter.setBrush(QColor("#99d4b7" if self.isChecked() else "#343b45"))
+            painter.drawRoundedRect(track, 12.5, 12.5)
+            painter.setPen(QColor("#193125" if self.isChecked() else "#e6eaf0"))
+            area = QRectF(7 if self.isChecked() else 28, 4, 25, 23)
+            painter.drawText(area, Qt.AlignmentFlag.AlignCenter, self.toolTip())
+            painter.setPen(Qt.PenStyle.NoPen)
+            painter.setBrush(QColor("#f2f6f7"))
+            painter.drawEllipse(QPointF(15 + 33 * position, 15.5), 9.5, 9.5)
 
 
 class CheckBox(QCheckBox):
