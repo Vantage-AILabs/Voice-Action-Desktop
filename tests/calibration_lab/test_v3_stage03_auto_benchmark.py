@@ -9,7 +9,7 @@ import types
 
 import pytest
 
-SRC=Path(__file__).with_name('v3_stage03_auto_benchmark.py')
+SRC=Path(__file__).resolve().parents[2] / 'scripts' / 'v3_stage03_auto_benchmark.py'
 spec=importlib.util.spec_from_file_location('v3_stage03_auto_benchmark',SRC)
 m=importlib.util.module_from_spec(spec)
 spec.loader.exec_module(m)
