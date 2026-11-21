@@ -1,0 +1,160 @@
+"""Exercise the real Qt widgets with isolated settings and synthetic commands/audio."""
+import os
+from time import monotonic, sleep
+
+import pytest
+
+pytest.importorskip("PySide6")
+os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
+
+from PySide6.QtCore import Qt
+from PySide6.QtWidgets import QApplication, QCheckBox, QLineEdit, QPushButton
+from src.desktop_app.customer_window import CustomerWindow
+from src.shared.contracts import ASRResult
+
+
+@pytest.fixture(scope="module")
+def qt():
+    return QApplication.instance() or QApplication([])
+
+
+@pytest.fixture
+def window(qt, tmp_path):
+    app = CustomerWindow(tmp_path / "settings.json", autoload=False)
+    app.show()
+    qt.processEvents()
+    yield app
+    app.close()
+    qt.processEvents()
+
+
+def wait_job(qt, app):
+    end = monotonic() + 5
+    while app.working and monotonic() < end:
+        qt.processEvents()
+        sleep(0.01)
+    assert not app.working
+
+
+def test_navigation_and_independent_model_pages(window):
+    for index, title in enumerate(("Assistant", "Permissions", "Models", "Settings")):
+        window.nav.button(index).click()
+        assert window.title.text() == title
+        assert window.stack.currentIndex() == index
+    assert window.config.get("automatic_search") is not True
+    window.models_page.component.setCurrentIndex(window.models_page.component.findData("qwen"))
+    assert not window.models_page.field_rows["base_path"].isHidden()
+    assert window.models_page.field_rows["calibration"].isHidden()
+    window.models_page.fields["base_path"].setText("D:/Model base")
+    window.models_page.component.setCurrentIndex(window.models_page.component.findData("whisper"))
+    window.models_page.component.setCurrentIndex(window.models_page.component.findData("qwen"))
+    assert window.models_page.fields["base_path"].text() == "D:/Model base"
+
+
+def test_record_button_uses_explicit_stop_and_same_review_path(window, qt, monkeypatch):
+    events = []
+
+    class Capture:
+        error = None
+        started_at = monotonic() - 90
+        level = 0.7
+
+        def __init__(self):
+            events.append("started")
+
+        def request_stop(self):
+            events.append("stopped")
+
+    asr = ASRResult("0.1", "req", "find report dot txt", "ok", "test", 90)
+    window.capture_factory = Capture
+    window.daily.loaded["whisper"] = object()
+    monkeypatch.setattr("src.desktop_app.customer_window.transcribe_capture", lambda *_: asr)
+
+    def prepare(**kwargs):
+        assert events[-1] == "stopped"
+        assert kwargs["asr"] == asr
+        events.append("prepared")
+        return {"review": {"intent": "FIND_FILE", "query": "report dot txt",
+                           "phrase": "CONFIRM AA", "token": "review"}}
+
+    monkeypatch.setattr(window.service, "prepare", prepare)
+    window.record_button.click()
+    window.update_meter()
+    assert window.record_button.text() == "Stop recording"
+    assert window.clock_label.text() == "01:30"
+    assert events == ["started"]
+    window.record_button.click()
+    wait_job(qt, window)
+    assert events == ["started", "stopped", "prepared"]
+    assert window.command.text() == "find report dot txt"
+    assert window.review["token"] == "review"
+
+
+def test_mutation_requires_exact_confirmation_even_when_auto_search_enabled(window, qt, monkeypatch):
+    sent = []
+    window.config["automatic_search"] = True
+    monkeypatch.setattr(window.service, "execute", lambda token, phrase, **kw:
+                        sent.append((token, phrase, kw)) or {"status": "success", "target": r"C:\Approved\Moved.txt"})
+    window.show_response({"review": {"intent": "MOVE_FILE", "token": "move-1",
+                                     "phrase": "CONFIRM AB", "target": r"C:\Approved\Moved.txt"}})
+    run = next(x for x in window.action_panel.findChildren(QPushButton) if x.text() == "Run reviewed action")
+    exact = next(x for x in window.action_panel.findChildren(QLineEdit) if x.accessibleName() == "Confirmation code")
+    exact.setText("yes")
+    assert not run.isEnabled()
+    assert sent == []
+    exact.setText("CONFIRM AB")
+    run.click()
+    wait_job(qt, window)
+    assert sent == [("move-1", "CONFIRM AB", {"automatic_search": False})]
+
+
+def test_filtered_apps_preserve_selected_ids(window):
+    page = window.permissions
+    page.inventory = [{"Name": "Reader", "AppID": "Alpha.Reader"},
+                      {"Name": "Reader", "AppID": "Beta.Reader"}]
+    page.refresh_apps()
+    page.installed.item(0).setSelected(True)
+    page.app_query.setText("Beta")
+    page.installed.item(0).setSelected(True)
+    page.app_query.setText("Alpha")
+    assert page.picked == {"Alpha.Reader", "Beta.Reader"}
+    assert page.installed.selectedItems()[0].data(Qt.ItemDataRole.UserRole) == "Alpha.Reader"
+
+
+def test_lab_microphone_result_never_prepares_an_action(window, qt, monkeypatch):
+    class Capture:
+        error = None
+        started_at = monotonic()
+
+        def request_stop(self):
+            pass
+
+    window.capture_factory = Capture
+    window.lab.loaded["whisper"] = object()
+    asr = ASRResult("0.1", "lab", "move notes to Reports", "ok", "test", 2)
+
+    def transcribe(_, models):
+        assert models is window.lab
+        return asr
+
+    monkeypatch.setattr("src.desktop_app.customer_window.transcribe_capture", transcribe)
+    monkeypatch.setattr(window.service, "prepare", lambda **_: pytest.fail("Lab prepared a desktop action"))
+    window.start_recording(lab_check=True)
+    assert window.voice_title.text() == "Microphone check"
+    window.stop_recording()
+    wait_job(qt, window)
+    assert window.stack.currentIndex() == 2
+    assert asr.recognized_text in window.models_page.output.toPlainText()
+    assert window.review is None
+
+
+def test_preference_persistence_failure_restores_checkbox_state(window, monkeypatch):
+    def fail(*_):
+        raise OSError("disk unavailable")
+
+    monkeypatch.setattr("src.desktop_app.customer_window.save_registry", fail)
+    auto = window.preferences.findChildren(QCheckBox)[0]
+    auto.click()
+    assert not auto.isChecked()
+    assert window.config.get("automatic_search") is not True
+    assert "could not be saved" in window.status.text()

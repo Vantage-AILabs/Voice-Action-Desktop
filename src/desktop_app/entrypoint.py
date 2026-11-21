@@ -1,4 +1,4 @@
-"""Windowed entry point with persistent startup and Tk callback error logging."""
+"""Windowed entry point with persistent Qt startup and error logging."""
 from __future__ import annotations
 import faulthandler
 import os
@@ -16,17 +16,21 @@ def main():
     try:
         from datetime import datetime
         print('\nStarting desktop app:', datetime.now().isoformat())
-        import tkinter as tk
-        from tkinter import messagebox
-        from .gui import App
-        root = tk.Tk()
+        from PySide6.QtWidgets import QApplication, QMessageBox
+        from .customer_window import CustomerWindow
+
+        app = QApplication(sys.argv)
+        app.setApplicationName('Voice Action')
+        app.setStyle('Fusion')
+
         def report(kind, value, tb):
             traceback.print_exception(kind, value, tb, file=log)
-            messagebox.showerror('Voice Action Assistant', str(value)+'\n\nDetails: '+str(folder/'desktop.log'))
-        root.report_callback_exception = report
-        App(root)
-        root.mainloop()
-        return 0
+            QMessageBox.critical(None, 'Voice Action', str(value)+'\n\nLog: '+str(folder/'desktop.log'))
+
+        sys.excepthook = report
+        window = CustomerWindow(folder.parent/'desktop-config.json')
+        window.show()
+        return app.exec()
     except Exception as exc:
         traceback.print_exc(file=log)
         if os.name == 'nt':

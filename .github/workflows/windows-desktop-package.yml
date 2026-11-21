@@ -1,7 +1,7 @@
 name: Windows desktop package
 on:
   push:
-    branches: [feature/voice-assistant-v2-product-research, v3]
+    branches: [feature/voice-assistant-v2-product-research, feature/windows-customer-app, v3]
     paths:
       - 'src/**'
       - 'v33_integration/**'
@@ -35,7 +35,7 @@ jobs:
           python-version: '3.11'
           architecture: x64
       - name: Install build and focused test dependencies (no model weights)
-        run: python -m pip install -r packaging/windows/requirements-build.txt pytest numpy jsonschema rapidfuzz requests
+        run: python -m pip install -r packaging/windows/requirements-build.txt pytest numpy jsonschema rapidfuzz requests PySide6-Essentials
       - name: Native Windows and integration gate checks
         run: >-
           python -m pytest -q tests/desktop_app/test_windows_native.py
@@ -47,6 +47,7 @@ jobs:
           tests/desktop_app/test_v2_contextual_candidates.py
           tests/desktop_app/test_v4_clarification_reverification.py
           tests/desktop_app/test_safety.py
+          tests/desktop_app/test_customer_window.py tests/desktop_app/test_customer_audio.py
           tests/integration/test_dialogue_routing.py
           tests/packaging tests/integration/test_unified_nlu_runtime.py
           tests/integration/test_v2_nlu_modes.py

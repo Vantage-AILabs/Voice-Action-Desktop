@@ -23,7 +23,7 @@ def inspect_system(root=ROOT):
     add('windows', sys.platform == 'win32', platform.platform())
     add('python', sys.version_info[:2] == (3, 11) and struct.calcsize('P') == 8, sys.version)
     versions = {}
-    for module, package in [('tkinter',None), ('numpy','numpy'), ('jsonschema','jsonschema'),
+    for module, package in [('PySide6.QtWidgets','PySide6-Essentials'), ('numpy','numpy'), ('jsonschema','jsonschema'),
                             ('rapidfuzz','rapidfuzz'), ('torch','torch'), ('transformers','transformers'),
                             ('peft','peft'), ('accelerate','accelerate'), ('safetensors','safetensors'),
                             ('sounddevice','sounddevice'), ('faster_whisper','faster-whisper')]:
