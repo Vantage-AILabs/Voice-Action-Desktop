@@ -1,0 +1,63 @@
+# R3 — FIND_FILE semantic Verifier extension (research-only)
+
+## Motivation
+The current R2 FULL dual-head verifier is intentionally trained/scored for exactly five intents:
+OPEN_APP, COPY_FILE, MOVE_FILE, RENAME_FILE, CREATE_FOLDER. FIND_FILE is recognized by
+the NLU and handled structurally by the product, but receives no neural Q_sem/Q_task.
+NO_ACTION and OOS remain safety/abstain intents and must not receive executable Task success labels.
+
+## Experimental training (Colab notebook)
+
+Notebook: `R3_FIND_FILE_EXTENSION_FROM_R2_Colab.ipynb` (prepared separately for
+upload/open in Colab). The training notebook is self-contained: it does not need
+private GitHub checkout or token. Input assets are in the operator's authenticated
+My Drive:
+`Whisper-Powered-Voice-to-Action-Desktop-Assistant/02-experiments/verifier/02-runs/V3_STAGE01_QSEM_QTASK_REPAIR_20261120_R2/`.
+
+R2 model SHA256:
+`7332cb41790fa7baa93289855d2c35d939c5fad36f806b0096a06758da8f7732`.
+R2 training corpus SHA256:
+`36dfc35fb47c1aeb44b98e3289beadcfa9481908465582c18c77df0277d1c`.
+
+- R3 starts from the **entire R2** model.safetensors and updates encoder + both heads.
+- Synthetic FIND_FILE semantic pairs are generated with right/wrong query and negated-decoy cases.
+  Candidate query must appear in the observed text; no artificial gold/prediction leakage.
+- For FIND_FILE, **all task labels remain UNKNOWN**, as no verified search results
+  are observed. Only Q_sem is supervised on FIND_FILE, never a fabricated Q_task.
+- Old R2 verifier_fit families are replayed during training to reduce forgetting.
+  Split boundaries are preserved; new FIND_FILE families are split-disjoint.
+- Epoch selection on model_select only; separate temperature calibration and
+  synthetic reserve comparisons; experimental candidate is never auto-promoted.
+- The notebook produces a write-once R3 folder and two ZIPs: a small
+  `R3_RESULTS_READY_FOR_WINDOWS.zip` for review and large
+  `R3_CANDIDATE_VERIFIER_PORTABLE.zip` for later Windows testing.
+
+## Windows runtime behavior on this branch (no weight changes)
+
+- Legacy R2: **unchanged** — FIND_FILE remains non-scoring.
+- An R3 candidate advertises `find_file_semantic_trained=true` in FINAL_REPORT.json
+  and carries `FIND_FILE_SCOPE.json` with a matching dataset manifest SHA.
+- The Full Verifier's read-only release validation requires
+  `FIND_FILE_SCOPE.json.semantic_eligible=true`,
+  `task_eligible=false` and production execution disabled.
+- Only then does the scorer accept **a bound, structurally valid FIND_FILE Query**
+  and return `Q_sem`; `Q_task` is hard-masked to null.
+- Existing V3.3 pipeline treats missing Task evidence as a review/abstain signal.
+  All local workspace checks and human confirmation requirements remain unchanged.
+
+## Acceptance checklist
+
+1. Run R3 Colab training and inspect `EVALUATION_REPORT.json`: compare FIND_FILE
+   synthetic F1 (R2 baseline vs R3 candidate), plus **per-head and per-intent**
+   regressions on all old five intents.
+2. Verify checkpoint hash, encoder and head changes, fresh load logits, separation of
+   training/select/calibration/holdout families and no trained FIND_FILE y_task labels.
+3. Validate Windows R3 release inspection and ensure original R2 support remains unchanged.
+4. On a **new** frozen Stage02 research run, record Qwen/T36/Verifier R3 observations.
+   Existing R2 640 observations are immutable and remain an R2 baseline.
+5. Require independently verified FIND_FILE search results before adding any task-success
+   label or using Q_task for FIND_FILE.
+6. **Never** interpret synthetic-calibrated model output as OS execution authority.
+
+Current state: notebook authored and synthetic-data preparation smoke-tested; **R3 GPU
+weights have not yet been trained, so R3 empirical metrics are not claimed**.
