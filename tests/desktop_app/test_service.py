@@ -237,3 +237,46 @@ def test_spoken_file_search_ranks_and_lists_distinct_approved_paths(tmp_path):
     result = service.execute(review['token'], None, automatic_search=True)
     assert set(result['matches'][:2]) == set(map(str, exact))
     assert result['matches'][2] == str(extra)
+
+
+def test_automatic_app_setting_cannot_bypass_confirmation_for_file_changes(tmp_path):
+    root, conf = config(tmp_path)
+    conf["automatic_open"] = True
+    service = DesktopService(Models(), conf)
+    review = service.prepare(text="copy a.txt to dest")["review"]
+    assert service.execute(review["token"], "", automatic_open=True)["status"] == "blocked"
+    assert not (root / "dest" / "a.txt").exists()
+
+
+def test_automatic_open_is_opt_in_and_rechecks_installed_app(tmp_path, monkeypatch):
+    from src.desktop_app.executor import ConfirmedExecutor
+
+    class OpenParser:
+        def predict(self, text):
+            return {"intent": "OPEN_APP", "slots": [{"role": "APP", "value": "Calculator"}]}
+
+    _, conf = config(tmp_path)
+    installed = [{"Name": "Calculator", "AppID": "Microsoft.WindowsCalculator_8wekyb3d8bbwe!App"}]
+    conf["apps"] = build_registry(installed, approve_ids=[installed[0]["AppID"]])
+    checks, launches = [], []
+
+    def inventory():
+        checks.append(True)
+        return installed
+
+    def launch(plan, confirmation):
+        assert confirmation == plan["confirmation_phrase"]
+        launches.append(plan["windows_app_id"])
+        return {"status": "success"}
+
+    monkeypatch.setattr("src.desktop_app.executor.launch_confirmed_manual_app", launch)
+    models = Models()
+    models.loaded["qwen"] = OpenParser()
+    service = DesktopService(models, conf, executor_factory=lambda w: ConfirmedExecutor(w, inventory=inventory))
+    review = service.prepare(text="Open Calculator")["review"]
+    assert service.execute(review["token"], "", automatic_open=True)["status"] == "blocked"
+    assert not launches
+    conf["automatic_open"] = True
+    assert service.execute(review["token"], "", automatic_open=True)["status"] == "success"
+    assert launches == [installed[0]["AppID"]]
+    assert len(checks) == 2

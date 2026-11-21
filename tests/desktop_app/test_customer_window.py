@@ -9,7 +9,8 @@ pytest.importorskip("PySide6")
 os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
 
 from PySide6.QtCore import Qt
-from PySide6.QtWidgets import QApplication, QCheckBox, QLineEdit, QPushButton
+from PySide6.QtTest import QTest
+from PySide6.QtWidgets import QApplication, QCheckBox, QLineEdit, QListWidget, QPushButton
 from src.desktop_app.customer_window import CustomerWindow
 from src.shared.contracts import ASRResult
 
@@ -22,6 +23,7 @@ def qt():
 @pytest.fixture
 def window(qt, tmp_path):
     app = CustomerWindow(tmp_path / "settings.json", autoload=False)
+    app.config["spoken_prompts"] = False
     app.show()
     qt.processEvents()
     yield app
@@ -180,3 +182,76 @@ def test_local_jobs_reuse_a_python_worker_and_report_progress(window, qt):
     assert results == ["ok", "ok"]
     assert type(workers[0]) is Thread
     assert workers[0] is workers[1] and workers[0] is not main_thread
+
+
+def test_push_to_talk_binds_spoken_choice_then_separate_confirmation(window, qt, monkeypatch):
+    calls = []
+    lines = []
+
+    class Capture:
+        error = None
+        started_at = monotonic()
+        level = 0.1
+
+        def request_stop(self):
+            calls.append("stop")
+
+    window.daily.loaded["whisper"] = object()
+    window.capture_factory = Capture
+    window.config["spoken_prompts"] = True
+    monkeypatch.setattr(window.speech, "speak", lines.append)
+    texts = iter(["Option two.", "Confirm action."])
+    monkeypatch.setattr("src.desktop_app.customer_window.transcribe_capture",
+                        lambda *_: ASRResult("0.1", "voice", next(texts), "ok", "test", 1))
+    review = {"intent": "MOVE_FILE", "source": "report final.txt", "target": "Inbox/report final.txt",
+              "token": "move", "phrase": "CONFIRM ID"}
+
+    def answer(text):
+        calls.append(text)
+        return {"review": review, "clarified_proposal": {"intent": "MOVE_FILE"}}
+
+    def execute(token, phrase, **options):
+        calls.append((token, phrase, options))
+        return {"status": "success", "target": "Inbox/report final.txt"}
+
+    monkeypatch.setattr(window.service, "answer_clarification", answer)
+    monkeypatch.setattr(window.service, "execute", execute)
+    candidates = [{"number": n, "name": name, "detail": f"C:/{name}", "entity_id": name}
+                  for n, name in enumerate(("report.txt", "report final.txt"), 1)]
+    window.show_response({"dialogue": {"status": "awaiting_reply", "question": "Which file?"},
+                          "candidates": candidates, "workspace_choices": candidates + [
+                              {"number": 3, "name": "random.mp4", "entity_id": "other", "detail": "C:/random.mp4"}]})
+    qt.processEvents()
+    choices = next(x for x in window.action_panel.findChildren(QListWidget) if x.isVisible())
+    assert choices.count() == 2
+    assert "Option 2, report final.txt" in lines[-1]
+    assert window.record_button.property("role") == "clarifyMic"
+    QTest.keyPress(window.command, Qt.Key.Key_F8)
+    assert window.capture is not None and calls == []
+    QTest.keyRelease(window.command, Qt.Key.Key_F8)
+    wait_job(qt, window)
+    assert calls == ["stop", "Option two."]
+    assert window.record_button.property("role") == "confirmMic"
+    window.confirm_from_voice("confirm action", "stale")
+    assert calls == ["stop", "Option two."]
+
+    QTest.keyPress(window, Qt.Key.Key_F8)
+    QTest.keyRelease(window, Qt.Key.Key_F8)
+    wait_job(qt, window)
+    assert calls[-1] == ("move", "CONFIRM ID", {"automatic_search": False})
+
+
+def test_app_switch_remains_searchable_after_approval(window, monkeypatch):
+    page = window.permissions
+    page.inventory = [{"Name": "Calculator", "AppID": "Calc.App"},
+                      {"Name": "Reader", "AppID": "Reader.App"}]
+    page.refresh_apps()
+    page.app_query.setText("calc.app")
+    monkeypatch.setattr("src.desktop_app.customer_pages.approve", lambda *_: True)
+    toggle = page.installed.itemWidget(page.installed.item(0)).findChild(QPushButton)
+    assert toggle.text() == "Off"
+    toggle.click()
+    assert page.app_query.text() == "calc.app"
+    assert page.installed.count() == 1
+    assert page.installed.itemWidget(page.installed.item(0)).findChild(QPushButton).text() == "On"
+    assert window.config["apps"]["entities"][0]["windows_app_id"] == "Calc.App"

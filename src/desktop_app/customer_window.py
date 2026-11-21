@@ -2,15 +2,19 @@
 from __future__ import annotations
 
 from concurrent.futures import ThreadPoolExecutor
+from collections import Counter
 from copy import deepcopy
+from pathlib import Path
 import json
+import re
+import subprocess
 from time import monotonic
 
 from PySide6.QtCore import (
-    QEasingCurve, QPropertyAnimation, QSize, Qt, QTimer, Signal, Slot,
+    QEasingCurve, QEvent, QPropertyAnimation, QSize, Qt, QTimer, Signal, Slot,
 )
 from PySide6.QtWidgets import (
-    QApplication, QButtonGroup, QGraphicsOpacityEffect, QHBoxLayout, QLineEdit,
+    QApplication, QButtonGroup, QGraphicsOpacityEffect, QGridLayout, QHBoxLayout, QLineEdit,
     QMainWindow, QPlainTextEdit, QProgressBar, QScrollArea, QSizePolicy, QStackedWidget, QVBoxLayout, QWidget,
 )
 
@@ -18,6 +22,7 @@ from src.integration.windows_apps import build_registry, save_registry
 from src.nlu.unified_runtime import normalize_v3_daily_mode
 from .customer_audio import VoiceCapture, transcribe_capture
 from .customer_pages import ModelsPage, PermissionsPage, SettingsPage, USER_ROLE, add_item, choice_list, row
+from .customer_speech import SpokenPrompts
 from .customer_style import ORANGE, STYLE, VoiceVisual, button, glyph, label, panel
 from .models import Models
 from .service import DesktopService
@@ -37,6 +42,9 @@ class CustomerWindow(QMainWindow):
         self.config["nlu_mode"] = normalize_v3_daily_mode(self.config.get("nlu_mode"))
         self.capture_factory = capture_factory
         self.capture = None
+        self.speech = SpokenPrompts()
+        self.voice_prompt = None
+        self.ptt_held = False
         self.recording_purpose = "command"
         self.daily, self.lab = Models(), Models()
         self.service = DesktopService(self.daily, self.config, progress=self.progress_stage.emit)
@@ -64,6 +72,7 @@ class CustomerWindow(QMainWindow):
         self.progress_timer.setInterval(250)
         self.progress_timer.timeout.connect(self.render_job_progress)
         self.update_availability()
+        QApplication.instance().installEventFilter(self)
         if autoload and any(spec.get("path") for spec in self.config["models"].values()):
             QTimer.singleShot(0, self.load_models)
 
@@ -148,7 +157,7 @@ class CustomerWindow(QMainWindow):
         content.setSpacing(10)
         content.addStretch()
         self.voice_title = label("Speak a command", "heroTitle", wrap=True)
-        self.voice_hint = label("Start recording, speak naturally, then click Stop to review.", "muted", wrap=True)
+        self.voice_hint = label("Hold F8 to talk, or click Start and Stop to record.", "muted", wrap=True)
         content.addWidget(self.voice_title)
         content.addWidget(self.voice_hint)
         content.addSpacing(10)
@@ -184,21 +193,25 @@ class CustomerWindow(QMainWindow):
         layout.addWidget(composer)
         self.examples, examples_box = panel()
         examples_box.addWidget(label("Quick commands", "heading"))
-        examples = QHBoxLayout()
+        examples = QGridLayout()
         examples.setSpacing(10)
         self.example_buttons = []
-        for title, template, icon in (
+        for index, (title, template, icon) in enumerate((
             ("Find a file", "Find report.txt", "file"),
             ("Open an application", "Open Calculator", "apps"),
             ("Create a folder", "Create a folder Archive in Reports", "folder"),
-        ):
+            ("Copy a file", "Copy report.txt to Inbox", "file"),
+            ("Move a file", "Move report.txt to Inbox", "folder"),
+            ("Rename a file", "Rename report.txt to summary.txt", "file"),
+        )):
             shortcut = button(title, "shortcut")
             shortcut.setToolTip(template)
             shortcut.setIcon(glyph(icon, "#f2a275"))
             shortcut.setIconSize(QSize(19, 19))
             shortcut.clicked.connect(lambda _, text=template: self.fill_example(text))
             self.example_buttons.append(shortcut)
-            examples.addWidget(shortcut, 1)
+            examples.addWidget(shortcut, index // 3, index % 3)
+            examples.setColumnStretch(index % 3, 1)
         examples_box.addLayout(examples)
         layout.addWidget(self.examples)
         self.action_panel, self.action_box = panel()
@@ -365,6 +378,7 @@ class CustomerWindow(QMainWindow):
             return
         self.service.cancel()
         self.review = None
+        self.set_voice_prompt(None)
         self.action_panel.hide()
         self.examples.show()
 
@@ -373,6 +387,63 @@ class CustomerWindow(QMainWindow):
         if command and not self.working and self.capture is None:
             self.invalidate_active_command()
             self.run_job("Interpreting command…", lambda: self.service.prepare(text=command), self.show_response)
+
+    def eventFilter(self, watched, event):
+        event_type = event.type()
+        if watched is self and event_type == QEvent.Type.WindowDeactivate and self.ptt_held:
+            self.ptt_held = False
+            self.stop_recording(discard=True)
+        elif (event_type in {QEvent.Type.KeyPress, QEvent.Type.KeyRelease}
+              and isinstance(watched, QWidget) and watched.window() is self
+              and event.key() == Qt.Key.Key_F8):
+            if event.isAutoRepeat():
+                return True
+            if event_type == QEvent.Type.KeyPress and self.capture is None:
+                self.start_recording()
+                self.ptt_held = self.capture is not None
+                if self.ptt_held and self.stack.currentIndex() != 0:
+                    self.navigate(0)
+            elif event_type == QEvent.Type.KeyRelease and self.ptt_held:
+                self.ptt_held = False
+                self.stop_recording()
+            return True
+        return super().eventFilter(watched, event)
+
+    def stop_prompt(self):
+        try:
+            self.speech.stop()
+            return True
+        except (OSError, subprocess.TimeoutExpired) as exc:
+            self.notice(f"Could not stop spoken guidance. {exc}", error=True)
+            return False
+
+    def set_voice_prompt(self, purpose):
+        self.stop_prompt()
+        self.voice_prompt = purpose
+        self.update_microphone_control()
+
+    def speak_prompt(self, text, *, manual=False):
+        if not manual and self.config.get("spoken_prompts", True) is not True:
+            return
+        try:
+            self.speech.speak(text)
+        except (OSError, subprocess.TimeoutExpired):
+            # The text prompt remains available if Windows speech is unavailable.
+            pass
+
+    def update_microphone_control(self):
+        purpose = self.voice_prompt
+        self.record_button.setProperty("role", {"answer": "clarifyMic", "confirm": "confirmMic"}.get(purpose, "record"))
+        self.record_button.style().unpolish(self.record_button)
+        self.record_button.style().polish(self.record_button)
+        title, hint, caption = {
+            "answer": ("Waiting for your choice", "Hold F8 and say an option number or the exact name.", "Speak your choice"),
+            "confirm": ("Waiting for confirmation", 'Hold F8 and say “Confirm action” or “Cancel”.', "Speak confirmation"),
+        }.get(purpose, ("Speak a command", "Hold F8 to talk, or click Start and Stop to record.", "Start recording"))
+        self.voice_title.setText(title)
+        self.voice_hint.setText(hint)
+        self.record_button.setText(caption)
+        self.record_button.setIcon(glyph("mic", "#25190f"))
 
     def toggle_recording(self):
         if self.capture is not None:
@@ -387,21 +458,24 @@ class CustomerWindow(QMainWindow):
         if "whisper" not in models.loaded:
             self.notice("Load Whisper in Models to use the microphone. You can also type a command.", error=True)
             return
-        if not answer:
+        purpose = "lab" if lab_check else "answer" if answer else self.voice_prompt or "command"
+        if purpose in {"command", "lab"}:
             self.invalidate_active_command()
+        if not self.stop_prompt():
+            return
         try:
             self.capture = self.capture_factory()
         except (OSError, RuntimeError) as exc:
             self.notice(str(exc), error=True)
             return
-        self.recording_purpose = "lab" if lab_check else "answer" if answer else "command"
+        self.recording_purpose = purpose
         if lab_check:
             self.navigate(0)
         self.state.setText("Microphone starting")
-        titles = {"lab": "Microphone check", "answer": "Listening for your answer", "command": "Recording…"}
+        titles = {"lab": "Microphone check", "answer": "Listening for your answer",
+                  "confirm": "Listening for confirmation", "command": "Recording…"}
         self.voice_title.setText(titles[self.recording_purpose])
-        self.voice_hint.setText("Click Stop to see the Model Lab transcript." if lab_check else
-                                "Click Stop to transcribe and review this recording.")
+        self.voice_hint.setText("Release F8 or click Stop to finish this recording.")
         self.record_button.setText("Stop recording")
         self.record_button.setIcon(glyph("stop", "#25190f"))
         self.clock_label.setText("00:00")
@@ -434,12 +508,11 @@ class CustomerWindow(QMainWindow):
             return
         capture.request_stop()
         purpose = self.recording_purpose
+        self.ptt_held = False
+        review_token = (self.review or {}).get("token")
         self.meter.stop()
         self.visual.set_meter(False)
-        self.voice_title.setText("Speak a command")
-        self.voice_hint.setText("Start recording, speak naturally, then click Stop to review.")
-        self.record_button.setText("Start recording")
-        self.record_button.setIcon(glyph("mic", "#25190f"))
+        self.update_microphone_control()
         self.clock_label.hide()
         self.discard_button.hide()
 
@@ -449,7 +522,7 @@ class CustomerWindow(QMainWindow):
                     return None
             models = self.lab if purpose == "lab" else self.daily
             asr = transcribe_capture(capture, models)
-            if asr.status != "ok" or purpose == "lab":
+            if asr.status != "ok" or purpose in {"lab", "confirm"}:
                 return asr, None
             response = (self.service.answer_clarification(asr.recognized_text) if purpose == "answer"
                         else self.service.prepare(asr=asr))
@@ -467,6 +540,9 @@ class CustomerWindow(QMainWindow):
                                               "duration_s": asr.audio_duration_s})
                 self.notice("Microphone check complete.")
                 return
+            if purpose == "confirm" and asr.status == "ok":
+                self.confirm_from_voice(asr.recognized_text, review_token)
+                return
             if not response:
                 self.notice("No speech detected. Record again or type a command.", error=True)
                 return
@@ -477,6 +553,7 @@ class CustomerWindow(QMainWindow):
         self.run_job("Discarding recording…" if discard else "Transcribing locally…", process, done)
 
     def clear_action(self, heading):
+        self.set_voice_prompt(None)
         while self.action_box.count():
             item = self.action_box.takeAt(0)
             self._dispose_item(item)
@@ -514,6 +591,10 @@ class CustomerWindow(QMainWindow):
         elif conflict := response.get("conflict"):
             self.show_conflict(conflict)
         elif self.review:
+            if (self.review["intent"] == "OPEN_APP" and self.config.get("automatic_open") is True
+                    and not response.get("clarified_proposal")):
+                self.execute_review("", automatic_open=True)
+                return
             if self.review["intent"] == "FIND_FILE" and self.config.get("automatic_search") is True:
                 self.execute_review("", automatic=True)
                 return
@@ -537,31 +618,44 @@ class CustomerWindow(QMainWindow):
             self.add_detail("That answer matched more than one item or no approved item. Choose a path or enter its exact name.")
         else:
             self.add_detail(dialogue.get("question") or "Enter the missing detail.")
-        candidates = {x["entity_id"]: (x, x["number"]) for x in response.get("candidates", [])}
-        for item in response.get("workspace_choices", []):
-            candidates.setdefault(item["entity_id"], (item, None))
-        if candidates:
+        candidates = response.get("candidates", [])
+        workspace = response.get("workspace_choices", [])
+        if candidates or workspace:
             query = QLineEdit(placeholderText="Filter by name or full path")
             choices = choice_list()
             choices.setAccessibleName("Approved choices")
-            choices.setFixedHeight(142)
+            choices.setFixedHeight(min(325, max(148, len(candidates) * 40 + 16)))
+            browse = button("Browse all approved items")
+            browse.setCheckable(True)
+            browse.setVisible(bool(workspace))
+            if not candidates:
+                self.add_detail("No close names found. Browse approved items or enter the exact name.")
+            else:
+                self.add_detail(f"{len(candidates)} suggested options")
 
-            def populate(text=""):
+            def populate():
+                text = query.text().strip().casefold()
+                items = {item["entity_id"]: item for item in candidates}
+                if browse.isChecked() or text:
+                    for item in workspace:
+                        items.setdefault(item["entity_id"], {**item, "number": None})
                 choices.clear()
-                for info, number in candidates.values():
-                    detail = info.get("detail") or ""
-                    if text.strip().casefold() in (info["name"] + " " + detail).casefold():
+                for item in items.values():
+                    detail = item.get("detail") or ""
+                    if text in (item["name"] + " " + detail).casefold():
+                        number = item.get("number")
                         prefix = f"{number}. " if number else ""
-                        add_item(choices, f"{prefix}{info['name']}  |  {detail}".strip(" |"), info["entity_id"])
+                        add_item(choices, f"{prefix}{item['name']}  |  {detail}".strip(" |"), item["entity_id"])
 
             def choose():
-                item = choices.currentItem()
-                if item:
+                if item := choices.currentItem():
                     self.submit_answer(entity_id=item.data(USER_ROLE))
 
             query.textChanged.connect(populate)
+            browse.toggled.connect(populate)
             choices.itemDoubleClicked.connect(lambda _: choose())
             populate()
+            self.action_box.addLayout(row(browse))
             self.action_box.addWidget(query)
             self.action_box.addWidget(choices)
             select = button("Use selected path", "primary")
@@ -569,17 +663,32 @@ class CustomerWindow(QMainWindow):
             choices.currentItemChanged.connect(lambda current, _: select.setEnabled(current is not None))
             select.clicked.connect(choose)
             self.action_box.addWidget(select, alignment=Qt.AlignmentFlag.AlignLeft)
+        self.set_voice_prompt("answer")
+        question = dialogue.get("question") or "Please provide the missing detail."
+        counts = Counter(item["name"].casefold() for item in candidates)
+        spoken_options = []
+        for item in candidates:
+            caption = item["name"]
+            if counts[caption.casefold()] > 1 and item.get("detail"):
+                caption += f" in {Path(item['detail']).parent.name}"
+            spoken_options.append(f"Option {item['number']}, {caption}")
+        options = ". ".join(spoken_options)
+        speech = f"{question} {options}".strip()
+        self.speak_prompt(speech)
         exact = QLineEdit(placeholderText="Enter exact name, path, or option number")
         send = button("Submit answer")
         send.clicked.connect(lambda: self.submit_answer(text=exact.text()))
         exact.returnPressed.connect(lambda: self.submit_answer(text=exact.text()))
         voice = button("Say answer")
         voice.clicked.connect(lambda: self.start_recording(answer=True))
+        replay = button("Read options aloud")
+        replay.clicked.connect(lambda: self.speak_prompt(speech, manual=True))
         self.action_box.addWidget(exact)
-        self.action_box.addLayout(row(send, voice))
+        self.action_box.addLayout(row(send, voice, replay))
 
     def submit_answer(self, *, text="", entity_id=None):
         if text.strip() or entity_id is not None:
+            self.stop_prompt()
             self.run_job("Checking the answer…",
                          lambda: self.service.answer_clarification(text, selected_entity_id=entity_id),
                          self.show_response)
@@ -614,6 +723,12 @@ class CustomerWindow(QMainWindow):
                                  ("app_name", "Application"), ("query", "Search")):
             if review.get(key):
                 self.add_detail(f"{description}  {review[key]}")
+        voice_enabled = self.config.get("voice_confirmation", True) is True
+        if voice_enabled:
+            self.set_voice_prompt("confirm")
+        targets = [str(review[key]) for key in ("app_name", "source", "target", "query") if review.get(key)]
+        prompt = f"{review['intent'].replace('_', ' ').title()}. " + ". ".join(targets)
+        self.speak_prompt(prompt + ". Please review and confirm or cancel.")
         phrase = review["phrase"]
         self.add_detail(f"Confirmation code   {phrase}")
         exact = QLineEdit(placeholderText="Enter the exact confirmation code")
@@ -626,15 +741,39 @@ class CustomerWindow(QMainWindow):
         proceed.clicked.connect(lambda: self.execute_review(exact.text()))
         exact.returnPressed.connect(lambda: proceed.click() if proceed.isEnabled() else None)
         self.action_box.addWidget(exact)
-        self.action_box.addLayout(row(copy, proceed))
+        controls = [copy, proceed]
+        if voice_enabled:
+            voice = button("Say confirmation")
+            voice.clicked.connect(self.start_recording)
+            controls.append(voice)
+        self.action_box.addLayout(row(*controls))
 
-    def execute_review(self, phrase, *, automatic=False):
+    def confirm_from_voice(self, transcript, token):
+        if self.config.get("voice_confirmation", True) is not True:
+            self.notice("Spoken confirmation is disabled.", error=True)
+            return
+        if not self.review or not token or self.review["token"] != token:
+            self.notice("The review is no longer active.", error=True)
+            return
+        answer = re.sub(r'\s+', ' ', transcript.casefold().strip().rstrip(".!?"))
+        if answer == "cancel":
+            self.invalidate_active_command()
+            self.notice("Action cancelled.")
+        elif answer == "confirm action":
+            self.execute_review(self.review["phrase"])
+        else:
+            self.notice('Say “Confirm action” or “Cancel”, or enter the confirmation code.', error=True)
+
+    def execute_review(self, phrase, *, automatic=False, automatic_open=False):
         if not self.review or self.working or self.capture is not None:
             return
         token = self.review["token"]
         self.review = None
-        self.run_job("Searching approved folders…" if automatic else "Running the reviewed action…",
-                     lambda: self.service.execute(token, phrase, automatic_search=automatic),
+        self.set_voice_prompt(None)
+        options = {"automatic_open": True} if automatic_open else {"automatic_search": automatic}
+        message = ("Opening approved application…" if automatic_open else
+                   "Searching approved folders…" if automatic else "Running the reviewed action…")
+        self.run_job(message, lambda: self.service.execute(token, phrase, **options),
                      self.show_result)
 
     def show_result(self, result):
@@ -699,6 +838,8 @@ class CustomerWindow(QMainWindow):
             self.notice("Closing when the current operation finishes…")
             event.ignore()
         else:
+            QApplication.instance().removeEventFilter(self)
+            self.stop_prompt()
             self.service.cancel()
             self.pool.shutdown(wait=False)
             event.accept()

@@ -5,12 +5,12 @@ import json
 from pathlib import Path
 from uuid import uuid4
 
-from PySide6.QtCore import QSignalBlocker, Qt, QUrl
+from PySide6.QtCore import QSignalBlocker, QSize, Qt, QUrl
 from PySide6.QtGui import QDesktopServices
 from PySide6.QtWidgets import (
     QAbstractItemView, QComboBox, QFileDialog, QFormLayout,
     QHBoxLayout, QLineEdit, QListWidget, QListWidgetItem, QMessageBox,
-    QPlainTextEdit, QTabWidget, QVBoxLayout, QWidget,
+    QPlainTextEdit, QSizePolicy, QTabWidget, QVBoxLayout, QWidget,
 )
 
 from src.integration.windows_apps import build_registry, discover_start_apps
@@ -121,7 +121,9 @@ class PermissionsPage(QWidget):
     def remember_apps(self):
         self.picked.difference_update(self.installed.item(i).data(USER_ROLE)
                                       for i in range(self.installed.count()))
-        self.picked.update(item.data(USER_ROLE) for item in self.installed.selectedItems())
+        active = {item["windows_app_id"] for item in self.config["apps"]["entities"]}
+        self.picked.update(item.data(USER_ROLE) for item in self.installed.selectedItems()
+                           if item.data(USER_ROLE) not in active)
         self.count.setText(f"{len(self.picked)} selected across filters")
         self.add_apps.setEnabled(bool(self.picked))
 
@@ -135,9 +137,28 @@ class PermissionsPage(QWidget):
             name, app_id = app["Name"], app["AppID"]
             current_ids.add(app_id)
             text = f"{name}  |  {app_id}"
-            if app_id not in active and query in text.casefold():
+            if query in text.casefold():
                 item = add_item(self.installed, text, app_id)
+                item.setSizeHint(QSize(0, 43))
                 item.setSelected(app_id in self.picked)
+                entry = QWidget()
+                content = QHBoxLayout(entry)
+                content.setContentsMargins(8, 1, 7, 1)
+                title = label(text)
+                title.setToolTip(text)
+                title.setMinimumWidth(0)
+                title.setSizePolicy(QSizePolicy.Policy.Ignored, QSizePolicy.Policy.Preferred)
+                title.setAttribute(Qt.WidgetAttribute.WA_TransparentForMouseEvents)
+                content.addWidget(title, 1)
+                approved = app_id in active
+                toggle = button("On" if approved else "Off", "switch")
+                toggle.setCheckable(True)
+                toggle.setChecked(approved)
+                toggle.setAccessibleName(f"Approve {name} ({app_id})")
+                toggle.clicked.connect(lambda on, key=app_id, caption=name:
+                                       self.toggle_app(key, caption, on))
+                content.addWidget(toggle)
+                self.installed.setItemWidget(item, entry)
         self.installed.blockSignals(False)
         self.approved.clear()
         for app in self.config["apps"]["entities"]:
@@ -153,7 +174,15 @@ class PermissionsPage(QWidget):
             self.picked.intersection_update(item["AppID"] for item in apps)
             self.refresh_apps()
             self.window.notice(f"{len(apps)} installed applications found.")
-        self.window.run_job("Discovering installed applications…", discover_start_apps, done)
+        self.window.run_job("Discovering installed applicationsâ€¦", discover_start_apps, done)
+
+    def toggle_app(self, app_id, name, enabled):
+        title = "Approve this application?" if enabled else "Revoke this app permission?"
+        if approve(self, title, f"{name}  |  {app_id}"):
+            changes = {"approve_ids": [app_id]} if enabled else {"revoke_ids": [app_id]}
+            self.change_apps(**changes)
+            self.picked.discard(app_id)
+        self.refresh_apps()
 
     def approve_apps(self):
         chosen = [item for item in self.inventory or () if item["AppID"] in self.picked]
@@ -237,7 +266,7 @@ class ModelsPage(QWidget):
                            ("overlay", "Verifier overlay"), ("calibration", "Calibration file")):
             field = QLineEdit()
             field.setAccessibleName(title)
-            browse = button("Browse…")
+            browse = button("Browseâ€¦")
             browse.clicked.connect(lambda _, k=key: self.browse(k))
             line = QWidget()
             line.setLayout(row(field, browse))
@@ -253,7 +282,7 @@ class ModelsPage(QWidget):
         save.clicked.connect(self.save_spec)
         inspect = button("Inspect release")
         inspect.clicked.connect(self.inspect)
-        import_zip = button("Import ZIP…")
+        import_zip = button("Import ZIPâ€¦")
         import_zip.clicked.connect(self.import_archive)
         source = button("Release source")
         source.clicked.connect(self.open_source)
@@ -283,7 +312,7 @@ class ModelsPage(QWidget):
             else:
                 status = "Configured" if self.window.config["models"].get(name, {}).get("path") else "Not configured"
             state.append(f"{MODEL_LABELS[name]}  {status}")
-        self.summary.setText("    ·    ".join(state))
+        self.summary.setText("    Â·    ".join(state))
 
     def change_component(self):
         if self.active_component is not None:
@@ -339,7 +368,7 @@ class ModelsPage(QWidget):
 
     def inspect(self):
         component, spec = self.spec()
-        self.window.run_job("Inspecting release…", lambda: inspect_release(component, spec), self.show_output)
+        self.window.run_job("Inspecting releaseâ€¦", lambda: inspect_release(component, spec), self.show_output)
 
     def open_source(self):
         entry = json.loads(MANIFEST.read_text(encoding="utf-8"))["components"][self.active_component]
@@ -360,7 +389,7 @@ class ModelsPage(QWidget):
             self.refresh_status()
             self.show_output(result["components"])
 
-        self.window.run_job("Preparing model releases…",
+        self.window.run_job("Preparing model releasesâ€¦",
                             lambda: prepare_models(models, search_roots=roots), done)
 
     def import_archive(self):
@@ -377,11 +406,11 @@ class ModelsPage(QWidget):
                 raise ValueError("Choose the extracted release manually. The archive must contain exactly one matching release.")
             return selected[0]
 
-        self.window.run_job("Validating and extracting archive…", import_release,
+        self.window.run_job("Validating and extracting archiveâ€¦", import_release,
                             lambda result: self.fields["path"].setText(str(result)))
 
     def unload_model(self):
-        self.window.run_job("Unloading Model Lab…", self.window.lab.unload,
+        self.window.run_job("Unloading Model Labâ€¦", self.window.lab.unload,
                             lambda _: self.show_output({"status": "unloaded"}))
 
     def test_model(self):
@@ -409,7 +438,7 @@ class ModelsPage(QWidget):
             if component == "whisper":
                 self.window.start_recording(lab_check=True)
 
-        self.window.run_job("Testing in Model Lab…", test, done)
+        self.window.run_job("Testing in Model Labâ€¦", test, done)
 
 
 class SettingsPage(QWidget):
@@ -436,7 +465,26 @@ class SettingsPage(QWidget):
         auto.toggled.connect(lambda state: self.save_choice(window, "automatic_search", state, auto,
                                                            lambda current: auto.setChecked(current is True)))
         layout.addWidget(auto)
-        layout.addWidget(label("App launches and file changes require your confirmation.", "muted"))
+        app_open = CheckBox("Open approved applications without asking")
+        app_open.setChecked(window.config.get("automatic_open") is True)
+        app_open.toggled.connect(lambda state: self.save_choice(window, "automatic_open", state, app_open,
+                                                                lambda current: app_open.setChecked(current is True)))
+        layout.addWidget(app_open)
+        layout.addWidget(label("File changes always need explicit voice or typed confirmation.", "muted"))
+        layout.addSpacing(12)
+        layout.addWidget(label("Voice interaction", "heading"))
+        spoken = CheckBox("Read clarification and confirmation prompts aloud")
+        spoken.setChecked(window.config.get("spoken_prompts", True) is True)
+        spoken.toggled.connect(lambda state: self.save_choice(window, "spoken_prompts", state, spoken,
+                                                               lambda current: spoken.setChecked(current is not False)))
+        layout.addWidget(spoken)
+        voice_confirmation = CheckBox("Allow spoken confirmation of reviewed actions")
+        voice_confirmation.setChecked(window.config.get("voice_confirmation", True) is True)
+        voice_confirmation.toggled.connect(
+            lambda state: self.save_choice(window, "voice_confirmation", state, voice_confirmation,
+                                           lambda current: voice_confirmation.setChecked(current is not False)))
+        layout.addWidget(voice_confirmation)
+        layout.addWidget(label("Hold F8 while Voice Action is focused to talk. Release to finish.", "muted"))
         layout.addSpacing(12)
         layout.addWidget(label("Appearance", "heading"))
         motion = CheckBox("Reduce motion")

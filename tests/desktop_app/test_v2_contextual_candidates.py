@@ -274,3 +274,27 @@ def test_two_same_stem_files_remain_separate_user_choices(tmp_path):
     assert {c['name'] for c in first['candidates']} == {'loca.txt', 'loca.pdf'}
     assert first['review'] is None
     assert svc.executor is None
+
+
+def test_move_with_missing_source_slot_offers_ten_relevant_names_and_accepts_spoken_choice(tmp_path):
+    root = tmp_path / "approved"
+    root.mkdir()
+    (root / "inbox").mkdir()
+    (root / "Reports").mkdir()
+    (root / "Reports" / "random.mp4").write_text("unrelated")
+    for index in range(12):
+        (root / f"report {index}.txt").write_text("a report")
+
+    class MoveParser:
+        def predict(self, text):
+            return {"intent": "MOVE_FILE", "slots": [{"role": "DESTINATION", "value": "inbox"}]}
+
+    service = DesktopService(Models(MoveParser()), {"roots": [str(root)], "apps": build_registry([])})
+    response = service.prepare(text="Move file report to inbox")
+    choices = response["candidates"]
+    assert len(choices) == 10
+    assert all(row["name"].startswith("report ") for row in choices)
+    assert response["review"] is None
+    revised = service.answer_clarification("Option ten.")
+    assert revised["review"]["target"].endswith(choices[9]["name"])
+    assert not any((root / "inbox").iterdir())

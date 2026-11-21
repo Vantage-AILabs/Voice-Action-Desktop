@@ -132,6 +132,7 @@ class DesktopService:
         self.executor_factory = executor_factory
         self.progress = progress or (lambda _: None)
         self.executor = None
+        self.automatic_open_token = None
         self.last_trace = None
         # Bounded time per clarification question; manual Windows review and
         # reading long candidate paths need more than the original 60 seconds.
@@ -145,6 +146,7 @@ class DesktopService:
         if self.executor:
             self.executor.cancel_all()
         self.executor = None
+        self.automatic_open_token = None
         self.last_trace = None
         self.dialogue.cancel()
         self.pending_question = None
@@ -231,6 +233,8 @@ class DesktopService:
             return response
         self.executor = executor
         response['review'] = review.preview()
+        if proposal['intent'] == 'OPEN_APP':
+            self.automatic_open_token = response['review']['token']
         trace['execution'] = {'status': 'awaiting_manual_confirmation',
                               'preview_available': True}
         return response
@@ -249,9 +253,18 @@ class DesktopService:
             question = ('Which approved file should I use?' if field == 'source_id'
                         else 'Which approved folder should I use?')
             decision = replace(decision, clarification_field=field, question=question)
+        if decision.route == 'clarify' and decision.clarification_field in {'source_id', 'destination_id'}:
+            ambiguity = next((item for item in proposal.get('ambiguities', [])
+                              if item['field'] == decision.clarification_field), None)
+            if ambiguity:
+                ids = set(ambiguity['candidate_ids'])
+                choices = tuple(c for c in workspace_choices(workspace, decision.clarification_field)
+                                if c.entity_id in ids)[:10]
+                if choices:
+                    return replace(decision, route='choose', candidates=choices)
         if (decision.route == 'clarify' and decision.clarification_field == 'destination_id'
                 and not decision.candidates):
-            candidates = workspace_choices(workspace, 'destination_id')
+            candidates = workspace_choices(workspace, 'destination_id')[:10]
             if candidates:
                 decision = replace(decision, route='choose', candidates=candidates)
         return decision
@@ -475,11 +488,17 @@ class DesktopService:
         except (ValueError, OSError) as exc:
             return {'status': 'blocked', 'reason': str(exc), 'review': None}
 
-    def execute(self, token, phrase, *, automatic_search=False):
+    def execute(self, token, phrase, *, automatic_search=False, automatic_open=False):
         executor = self.executor
         if executor is None:
             return {'status': 'blocked', 'reason': 'Prepare and review a command first'}
-        if automatic_search:
+        if automatic_open:
+            if self.config.get('automatic_open') is not True:
+                return {'status': 'blocked', 'reason': 'Automatic app opening is disabled'}
+            if not token or token != self.automatic_open_token:
+                return {'status': 'blocked', 'reason': 'This action requires explicit confirmation'}
+            result = executor.execute(token, None, automatic_open=True)
+        elif automatic_search:
             if self.config.get('automatic_search') is not True:
                 return {'status': 'blocked', 'reason': 'Automatic search is disabled'}
             result = executor.execute(token, None, automatic_search=True)

@@ -3,15 +3,16 @@
 This only ranks names from the *approved* Workspace registry. A suggestion is
 not an entity resolution, an OS permission, or evidence that the speech was
 transcribed correctly. No fuzzy candidate may advance without a user choice,
-fresh proposal/workspace checks, and a separate typed action confirmation.
+fresh proposal/workspace checks, and a separate explicit action confirmation.
 """
 from __future__ import annotations
 
 from difflib import SequenceMatcher
 from pathlib import Path
+import re
 
 from src.integration.decision_engine import Candidate
-from src.resolver.er_runtime import Resolver, normalize
+from src.resolver.er_runtime import WRatio, normalize
 
 _FIELD_ROLE_AND_TYPE = {
     'source_id': ('SOURCE', 'file'),
@@ -31,7 +32,7 @@ _MIN_LEXICAL_SIMILARITY = 0.72  # suggestion-only, not an acceptance threshold
 
 
 def contextual_candidates(workspace, observation: dict, field: str) -> tuple[Candidate, ...]:
-    """Recommend up to five bounded, typed, real registered entities.
+    """Recommend up to ten bounded, typed, real registered entities.
 
     Ranks from local approved-root filenames only, never from arbitrary OS
     paths. Requires the parser to have extracted a specific unresolved mention;
@@ -49,32 +50,42 @@ def contextual_candidates(workspace, observation: dict, field: str) -> tuple[Can
     slots = nlu.get('slots') or []
     mentions = [slot.get('value') for slot in slots
                 if isinstance(slot, dict) and slot.get('role') == role]
-    if len(mentions) != 1 or not isinstance(mentions[0], str):
+    if len(mentions) == 1 and isinstance(mentions[0], str):
+        mention = normalize(mentions[0])
+    else:
+        mention = ""
+    if not mention or mention in {"file", "folder", "the file", "the folder"}:
+        transcript = (observation.get('asr_result') or {}).get('recognized_text') or ""
+        # Recover a ranking hint only for an already recognized file operation.
+        # This hint never fills an argument or grants execution.
+        verbs = {'COPY_FILE': 'copy', 'MOVE_FILE': 'move', 'RENAME_FILE': 'rename'}
+        verb = verbs.get(proposal.get('intent'))
+        if verb and role == 'SOURCE':
+            match = re.fullmatch(rf'{verb}\s+(.+?)(?:\s+(?:to|into|as)\s+.+)?[.!]?',
+                                 transcript.strip(), re.IGNORECASE)
+            if match:
+                mention = normalize(match[1])
+    mention = re.sub(r'^(?:the\s+)?(?:file|folder)\s+', '', mention)
+    if mention in {"file", "folder", "the file", "the folder", "it", "this", "that"}:
         return ()
-    mention = normalize(mentions[0])
     if len(mention) < 3:
         return ()
-    # Consider lexical aliases and, for extension-less spoken file names,
-    # the filename *stem* independently from its .txt/.pdf/etc extension.
-    # Example: Whisper "loka", actual filename "loca.txt":
-    # WRatio(full name) = 0.675, but stem similarity is 0.75.
-    # This is suggestion-only: neither score is an acceptance probability.
-    scores = {
-        item['entity_id']: item['score']
-        for item in Resolver(workspace.registry).rank(mention, entity_type, k=5)
-    }
-    if entity_type == 'file' and '.' not in mention:
-        for record in workspace.registry.records:
-            if record.get('entity_type') != 'file':
-                continue
-            filename = record['name']
-            stem = normalize(Path(filename).stem)
-            if len(stem) < 3 or stem == normalize(filename):
-                continue
-            similarity = SequenceMatcher(None, mention, stem).ratio()
-            if similarity >= _MIN_LEXICAL_SIMILARITY:
-                eid = record['entity_id']
-                scores[eid] = max(scores.get(eid, 0.0), similarity)
+    # Rank basenames so a folder named Reports cannot make unrelated files
+    # inside it look relevant. Include the stem for extensionless speech.
+    word = re.compile(rf'(?<!\w){re.escape(mention)}(?!\w)')
+    scores = {}
+    for record in workspace.registry.records:
+        if record['entity_type'] != entity_type:
+            continue
+        filename = normalize(record['name'])
+        score = WRatio(mention, filename) / 100.0
+        if entity_type == 'file' and '.' not in mention:
+            stem = normalize(Path(record['name']).stem)
+            score = max(score, SequenceMatcher(None, mention, stem).ratio())
+            if word.search(stem):
+                score = max(score, 0.91)
+        if score >= _MIN_LEXICAL_SIMILARITY:
+            scores[record['entity_id']] = score
 
     candidates = []
     for entity_id, similarity in sorted(
@@ -93,6 +104,6 @@ def contextual_candidates(workspace, observation: dict, field: str) -> tuple[Can
         except (ValueError, OSError, KeyError, TypeError):
             continue
         candidates.append(Candidate(entity_id, record['name'], str(path)))
-        if len(candidates) == 5:
+        if len(candidates) == 10:
             break
     return tuple(candidates)

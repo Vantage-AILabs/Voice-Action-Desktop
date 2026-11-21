@@ -57,6 +57,14 @@ QPushButton[role="primary"]:pressed, QPushButton[role="record"]:pressed { backgr
 QPushButton[role="primary"]:disabled, QPushButton[role="record"]:disabled {
     background: #393438; border-color: #584849; color: #aaa2a1;
 }
+QPushButton[role="switch"] {
+    min-width: 44px; padding: 3px 9px; border-radius: 11px; background: #272c35;
+}
+QPushButton[role="switch"]:checked { background: #b3e4ca; border-color: #c2efd7; color: #14291e; }
+QPushButton[role="clarifyMic"] { background: #afe6f4; color: #12242a; border-color: #b9ecfa; }
+QPushButton[role="clarifyMic"]:hover { background: #c8f2fc; }
+QPushButton[role="confirmMic"] { background: #ddd1ff; color: #25183e; border-color: #eadfff; }
+QPushButton[role="confirmMic"]:hover { background: #ede5ff; }
 QPushButton[role="shortcut"] {
     min-height: 35px; text-align: left; padding-left: 15px;
     background: qlineargradient(x1:0,y1:0,x2:0,y2:1,stop:0 #424955,stop:1 #353b45);

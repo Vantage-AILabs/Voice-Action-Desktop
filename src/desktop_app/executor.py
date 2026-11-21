@@ -99,13 +99,17 @@ class ConfirmedExecutor:
         self._pending[token] = review
         return review
 
-    def execute(self, token, typed_confirmation, *, automatic_search=False):
+    def execute(self, token, typed_confirmation, *, automatic_search=False, automatic_open=False):
         # Consume BEFORE validation or OS I/O: failures and duplicates cannot replay.
         plan = self._pending.pop(token, None)
         if plan is None:
             return {'status': 'blocked', 'reason': 'Unknown, cancelled or consumed review'}
-        authorized = (plan.intent == 'FIND_FILE' if automatic_search
-                      else typed_confirmation == plan.phrase)
+        if automatic_open:
+            authorized = plan.intent == 'OPEN_APP' and not automatic_search
+        elif automatic_search:
+            authorized = plan.intent == 'FIND_FILE'
+        else:
+            authorized = typed_confirmation == plan.phrase
         if not authorized or self.clock() >= plan.expires:
             return {'status': 'blocked', 'reason': 'Confirmation mismatch or expired review'}
         try:
