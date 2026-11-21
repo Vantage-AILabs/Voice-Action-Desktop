@@ -88,3 +88,42 @@ reduce the new FIND_FILE loss dominance; consider frozen-R2 distillation on
 original intents and freeze old Task head at first; require a per-intent
 COPY_FILE semantic/task non-regression gate on unchanged holdout.
 Keep R3 results and R2 Stage02 observation files immutable.
+
+
+## R3.1 Repair Notebook — 2026-11-21 (frozen R2, separate FIND adapter)
+
+**Previous full-model R3 failed its regression gate**, particularly COPY_FILE.
+Rather than full-model fine-tuning with potentially imperfect rehearsal,
+the R3.1 candidate uses a dedicated trainable FIND_FILE semantic head
+while **freezing the complete SHA-locked R2 encoder, projections, Q_sem and Q_task
+heads**. The original five intent logits cannot change because the full base
+checkpoint and its inference path remain identical.
+
+Colab Notebook: `R3_1_FIND_FILE_SAFE_ADAPTER_FROM_R2_Colab.ipynb`.
+The operator's private My Drive path is `Colab Notebooks/` and the notebook is
+provided directly through the conversation.
+
+The FIND adapter has the strict architecture:
+`Sequential(Linear(encoder_hidden_size + 128, 128), GELU(), Dropout(.1), Linear(128, 1))`.
+It consumes the concatenation of the frozen R2 masked-mean encoder pooling
+and `GELU(R2.text_projection(pooled))`.
+
+R3.1 audits all **10,240 original R2 fit rows** and preserves the original
+2,380 reserve examples; it trains the independent FIND adapter on
+**6,720 new synthetic FIND rows** with disjoint family splits, calibrates
+the FIND score on `temperature_calibration`, and evaluates on an untouched
+template-disjoint synthetic holdout. This is not a new full-model fine-tune,
+nor real-user or Windows validation.
+
+The output bundle includes:
+- `FIND_SEMANTIC_HEAD.safetensors` (new adapter, SHA256 checked).
+- **byte-identical R2** `model.safetensors` and tokenizer/config.
+- `FIND_FILE_SCOPE.json` (task_eligible=false and adapter SHA).
+- `R3_1_RESULTS_READY_FOR_WINDOWS.zip` (small report + adapter).
+- `R3_1_CANDIDATE_FULL_PORTABLE.zip` (full model package, separate).
+
+**Critical compatibility warning:** the existing PR #9 R3 neural branch
+does not implement `FIND_SEMANTIC_HEAD.safetensors` loading. An adapter-aware
+runtime is REQUIRED before Windows testing; PR #9 must NOT be merged as-is
+or used to activate R3.1. A failing R3.1 research gate is a hard stop.
+No new R3.1 weights or results are claimed until the operator runs Colab.
