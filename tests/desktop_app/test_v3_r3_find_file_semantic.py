@@ -47,7 +47,8 @@ def _release(tmp_path, *, r3):
     if r3:
         final.update({"find_file_semantic_trained": True,
             "find_file_task_head_trained": False,
-            "r3_data_manifest_sha256": "c"*64})
+            "r3_data_manifest_sha256": "c"*64,
+            "r3_evaluation_gate": "RESEARCH_CANDIDATE_REVIEW"})
         calibration["find_file_task_head_eligible"] = False
         scope = {"schema": "v3-find-file-r3-semantics-1",
             "semantic_eligible": True, "task_eligible": False,
