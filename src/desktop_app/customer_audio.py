@@ -83,15 +83,20 @@ def transcribe_capture(capture, models):
         rate = capture.sample_rate
         max_frames = rate * CHUNK_SECONDS
         while raw := audio.read(max_frames * SAMPLE_BYTES):
-            chunk = np.frombuffer(raw, dtype="<i2").astype(np.float32) / 32768
-            seconds = len(chunk) / rate
+            pcm = np.frombuffer(raw, dtype="<i2")
+            seconds = len(pcm) / rate
             duration += seconds
+            if not np.any(pcm):
+                continue
+            chunk = pcm.astype(np.float32) / 32768
             if rate != SAMPLE_RATE:
                 indices = np.arange(round(seconds * SAMPLE_RATE), dtype=np.float64) * rate / SAMPLE_RATE
                 chunk = np.interp(indices, np.arange(len(chunk)), chunk).astype(np.float32)
             if not len(chunk):
                 continue
-            result = models.transcribe(chunk, duration=seconds, vad_filter=True)
+            # Keep the same local Whisper decoder as the earlier desktop app.
+            # The optional ONNX silence detector can terminate this Windows process.
+            result = models.transcribe(chunk, duration=seconds)
             if result.status == "ok" and result.recognized_text.strip():
                 transcript_length += len(result.recognized_text.strip()) + bool(outputs)
                 if transcript_length > 4096:

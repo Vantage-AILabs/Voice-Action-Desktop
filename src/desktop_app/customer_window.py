@@ -1,16 +1,17 @@
 """Customer-facing Qt window. All command authority stays in DesktopService."""
 from __future__ import annotations
 
+from concurrent.futures import ThreadPoolExecutor
 from copy import deepcopy
 import json
 from time import monotonic
 
 from PySide6.QtCore import (
-    QEasingCurve, QObject, QPropertyAnimation, QRunnable, QSize, Qt, QThreadPool, QTimer, Signal, Slot,
+    QEasingCurve, QPropertyAnimation, QSize, Qt, QTimer, Signal, Slot,
 )
 from PySide6.QtWidgets import (
     QApplication, QButtonGroup, QGraphicsOpacityEffect, QHBoxLayout, QLineEdit,
-    QMainWindow, QPlainTextEdit, QScrollArea, QSizePolicy, QStackedWidget, QVBoxLayout, QWidget,
+    QMainWindow, QPlainTextEdit, QProgressBar, QScrollArea, QSizePolicy, QStackedWidget, QVBoxLayout, QWidget,
 )
 
 from src.integration.windows_apps import build_registry, save_registry
@@ -23,27 +24,10 @@ from .service import DesktopService
 from .workspace import safe_name
 
 
-class JobSignals(QObject):
-    completed = Signal(object, object)
-
-
-class Job(QRunnable):
-    def __init__(self, operation):
-        super().__init__()
-        self.operation = operation
-        self.signals = JobSignals()
-
-    @Slot()
-    def run(self):
-        try:
-            result = self.operation()
-        except Exception as exc:
-            self.signals.completed.emit(None, str(exc) or type(exc).__name__)
-        else:
-            self.signals.completed.emit(result, None)
-
-
 class CustomerWindow(QMainWindow):
+    progress_stage = Signal(str)
+    job_completed = Signal(object, object)
+
     def __init__(self, settings_path, *, capture_factory=VoiceCapture, autoload=True):
         super().__init__()
         self.settings_path = settings_path
@@ -55,10 +39,12 @@ class CustomerWindow(QMainWindow):
         self.capture = None
         self.recording_purpose = "command"
         self.daily, self.lab = Models(), Models()
-        self.service = DesktopService(self.daily, self.config)
-        self.worker = None
-        self.pool = QThreadPool(self)
-        self.pool.setMaxThreadCount(1)
+        self.service = DesktopService(self.daily, self.config, progress=self.progress_stage.emit)
+        self.progress_stage.connect(self.set_job_stage, Qt.ConnectionType.QueuedConnection)
+        self.job_completed.connect(self.job_finished, Qt.ConnectionType.QueuedConnection)
+        # Keep model loading and inference on one Python-managed thread.
+        # Qt pool threads use transient Python thread state between runnables.
+        self.pool = ThreadPoolExecutor(max_workers=1, thread_name_prefix="voice-models")
         self.working = False
         self.review = None
         self.last_details = {}
@@ -74,6 +60,9 @@ class CustomerWindow(QMainWindow):
         self.meter = QTimer(self)
         self.meter.setInterval(40)
         self.meter.timeout.connect(self.update_meter)
+        self.progress_timer = QTimer(self)
+        self.progress_timer.setInterval(250)
+        self.progress_timer.timeout.connect(self.render_job_progress)
         self.update_availability()
         if autoload and any(spec.get("path") for spec in self.config["models"].values()):
             QTimer.singleShot(0, self.load_models)
@@ -136,6 +125,12 @@ class CustomerWindow(QMainWindow):
         self.status = label("", "caption", wrap=True)
         self.status.setMinimumHeight(27)
         self.status.setTextInteractionFlags(Qt.TextInteractionFlag.TextSelectableByMouse)
+        self.progress_bar = QProgressBar()
+        self.progress_bar.setRange(0, 0)
+        self.progress_bar.setTextVisible(False)
+        self.progress_bar.setFixedHeight(5)
+        self.progress_bar.hide()
+        column.addWidget(self.progress_bar)
         column.addWidget(self.status)
         layout.addWidget(workspace, 1)
 
@@ -287,19 +282,38 @@ class CustomerWindow(QMainWindow):
         if self.working or self.capture is not None:
             return
         self.working = True
-        self.notice(message)
+        self.job_started_at = monotonic()
+        self.set_job_stage(message)
+        self.progress_bar.show()
+        self.progress_timer.start()
         self.state.setText("Working locally")
         self.update_availability()
-        job = Job(operation)
-        self.worker = job
         self.on_success = on_success
-        job.signals.completed.connect(self.job_finished, Qt.ConnectionType.QueuedConnection)
-        self.pool.start(job)
+        self.pool.submit(self.run_in_background, operation)
+
+    def run_in_background(self, operation):
+        try:
+            result = operation()
+        except Exception as exc:
+            self.job_completed.emit(None, str(exc) or type(exc).__name__)
+        else:
+            self.job_completed.emit(result, None)
+
+    @Slot(str)
+    def set_job_stage(self, message):
+        if self.working:
+            self.job_stage = message.rstrip("…")
+            self.render_job_progress()
+
+    def render_job_progress(self):
+        elapsed = int(monotonic() - self.job_started_at)
+        self.notice(f"{self.job_stage}…  {elapsed}s")
 
     @Slot(object, object)
     def job_finished(self, data, error):
         self.working = False
-        self.worker = None
+        self.progress_timer.stop()
+        self.progress_bar.hide()
         self.state.setText("On-device")
         self.update_availability()
         if self._close_when_idle:
@@ -326,6 +340,7 @@ class CustomerWindow(QMainWindow):
             results = {}
             for name in ("whisper", "qwen", "distilbert", "verifier"):
                 if specs.get(name, {}).get("path"):
+                    self.progress_stage.emit(f"Loading {name} model")
                     try:
                         results[name] = self.daily.load(name, specs[name])
                     except Exception as exc:
@@ -685,4 +700,5 @@ class CustomerWindow(QMainWindow):
             event.ignore()
         else:
             self.service.cancel()
+            self.pool.shutdown(wait=False)
             event.accept()

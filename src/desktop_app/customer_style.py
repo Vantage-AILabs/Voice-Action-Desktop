@@ -92,6 +92,8 @@ QCheckBox::indicator:disabled { background: #343941; border-color: #626972; }
 QScrollBar:vertical { background: #232932; width: 11px; margin: 0; }
 QScrollBar::handle:vertical { background: #6b7481; border-radius: 5px; min-height: 24px; }
 QScrollBar::add-line:vertical, QScrollBar::sub-line:vertical { height: 0; }
+QProgressBar { background: #1c2027; border: 0; border-radius: 2px; }
+QProgressBar::chunk { background: #ff8b42; border-radius: 2px; }
 QToolTip { color: #fff; background: #252830; border: 1px solid #737b84; padding: 4px; }
 QDialog, QMessageBox { background: #282d35; }
 """

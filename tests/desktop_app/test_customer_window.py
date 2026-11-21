@@ -1,5 +1,6 @@
 """Exercise the real Qt widgets with isolated settings and synthetic commands/audio."""
 import os
+from threading import Thread, current_thread
 from time import monotonic, sleep
 
 import pytest
@@ -158,3 +159,24 @@ def test_preference_persistence_failure_restores_checkbox_state(window, monkeypa
     assert not auto.isChecked()
     assert window.config.get("automatic_search") is not True
     assert "could not be saved" in window.status.text()
+
+
+def test_local_jobs_reuse_a_python_worker_and_report_progress(window, qt):
+    workers = []
+    main_thread = current_thread()
+
+    def operation():
+        workers.append(current_thread())
+        window.progress_stage.emit("Checking Windows targets")
+        return "ok"
+
+    results = []
+    for _ in range(2):
+        window.run_job("Interpreting command", operation, results.append)
+        assert window.working
+        assert window.progress_bar.isVisible()
+        wait_job(qt, window)
+        assert not window.progress_bar.isVisible()
+    assert results == ["ok", "ok"]
+    assert type(workers[0]) is Thread
+    assert workers[0] is workers[1] and workers[0] is not main_thread

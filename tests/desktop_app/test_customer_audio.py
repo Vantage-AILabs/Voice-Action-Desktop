@@ -49,16 +49,15 @@ def test_long_capture_has_bounded_chunks_and_preserves_whole_transcript():
 
         def finish(self):
             file = TemporaryFile()
-            file.write(bytes((CHUNK_SECONDS + 8) * SAMPLE_RATE * 2))
+            file.write(np.full((CHUNK_SECONDS + 8) * SAMPLE_RATE, 800, dtype="<i2").tobytes())
             file.seek(0)
             return file
 
     calls = []
 
     class Model:
-        def transcribe(self, audio, *, duration, vad_filter):
+        def transcribe(self, audio, *, duration):
             assert len(audio) == duration * SAMPLE_RATE
-            assert vad_filter
             calls.append(duration)
             return ASRResult("0.1", str(len(calls)), f"chunk {len(calls)}", "ok", "fixture", duration)
 
@@ -86,3 +85,18 @@ def test_audio_overflow_fails_closed():
     capture._thread.join(timeout=5)
     with pytest.raises(RuntimeError, match="audio was dropped"):
         capture.finish()
+
+
+def test_digital_silence_does_not_invoke_whisper():
+    class Recorded:
+        sample_rate = SAMPLE_RATE
+
+        def finish(self):
+            audio = TemporaryFile()
+            audio.write(bytes(2 * SAMPLE_RATE * 2))
+            audio.seek(0)
+            return audio
+
+    result = transcribe_capture(Recorded(), object())
+    assert result.status == "no_speech"
+    assert result.audio_duration_s == 2

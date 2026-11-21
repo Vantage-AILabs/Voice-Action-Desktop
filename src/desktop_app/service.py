@@ -127,9 +127,10 @@ def _choice_payload(candidates):
 
 
 class DesktopService:
-    def __init__(self, models, config, *, executor_factory=ConfirmedExecutor):
+    def __init__(self, models, config, *, executor_factory=ConfirmedExecutor, progress=None):
         self.models, self.config = models, config
         self.executor_factory = executor_factory
+        self.progress = progress or (lambda _: None)
         self.executor = None
         self.last_trace = None
         # Bounded time per clarification question; manual Windows review and
@@ -151,13 +152,16 @@ class DesktopService:
 
     def prepare(self, text=None, asr=None):
         self.cancel()
+        self.progress('Checking approved files and apps')
         workspace = Workspace(self.config['roots'], self.config['apps'])
         if workspace.truncated:
             raise SafetyError('Workspace exceeds 10,000 entries; approve a smaller root')
         asr = asr or ASRResult('0.1', uuid.uuid4().hex, text, 'ok', 'desktop-manual-text', 0.0)
         # Legacy primary_fallback config never silently activates T36 in V3.
         mode = normalize_v3_daily_mode(self.config.get('nlu_mode'))
+        self.progress('Interpreting command and checking model output')
         result = observe(self.models, workspace, asr, nlu_mode=mode)
+        self.progress('Checking Windows targets and permissions')
         proposal = result.get('action_proposal')
         snapshot = inspect_workspace_proposal(workspace, proposal)
         verification = explain_verifier(result, snapshot)

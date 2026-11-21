@@ -116,10 +116,10 @@ class Models:
             device=spec.get('device', 'cpu'), expected_base_sha256=BASE_SHA,
             expected_overlay_sha256=OVERLAY_SHA)
 
-    def transcribe(self, audio, *, duration, vad_filter=False):
+    def transcribe(self, audio, *, duration):
         from src.shared.contracts import ASRResult
         settings = dict(language='en', task='transcribe', beam_size=1, temperature=0.0,
-                        vad_filter=vad_filter, word_timestamps=False, condition_on_previous_text=False,
+                        vad_filter=False, word_timestamps=False, condition_on_previous_text=False,
                         without_timestamps=True, max_new_tokens=128, suppress_blank=True,
                         compression_ratio_threshold=None, log_prob_threshold=None, no_speech_threshold=None)
         metadata = self.specs['whisper'].get('export_metadata')
