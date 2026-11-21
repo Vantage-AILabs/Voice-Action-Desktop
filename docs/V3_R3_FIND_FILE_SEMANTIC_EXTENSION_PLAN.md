@@ -17,7 +17,7 @@ My Drive:
 R2 model SHA256:
 `7332cb41790fa7baa93289855d2c35d939c5fad36f806b0096a06758da8f7732`.
 R2 training corpus SHA256:
-`36dfc35fb47c1aeb44b98e3289beadcfa9481908465582c18c77df0277d1c`.
+`36dfc35fb47c1aeb44b98e3289beadcfa9481908465582c18a18c77df0277d1c`.
 
 - R3 starts from the **entire R2** model.safetensors and updates encoder + both heads.
 - Synthetic FIND_FILE semantic pairs are generated with right/wrong query and negated-decoy cases.
