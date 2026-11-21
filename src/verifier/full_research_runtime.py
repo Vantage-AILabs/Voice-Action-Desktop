@@ -306,7 +306,7 @@ class FullDualHeadResearchScorer:
             result.q_task = None if is_find else _sigmoid(tl / self.temperatures["task"])
             # They are real neural outputs on current input, but TRAINED /
             # CALIBRATED ONLY against synthetic proxies. No deployable Q_task.
-            # Q_task is ON and scored on every eligible proposal.
+            # Q_task is ON for five original intents only; FIND_FILE remains UNKNOWN.
             # The legacy validated flag represents deployment, not availability.
             result.task_head_enabled = not is_find
             result.task_head_synthetic_evaluated = not is_find
