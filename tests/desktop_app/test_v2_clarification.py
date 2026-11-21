@@ -198,3 +198,33 @@ def test_two_missing_fields_can_be_clarified_in_order_without_execution(tmp_path
     assert final['clarified_proposal']['arguments']['destination_id']
     assert final['trace']['verifier']['q_task'] is None
     assert not (root / 'dest' / 'a.txt').exists()
+
+
+def test_copy_missing_destination_accepts_clicked_id_and_distinguishes_duplicate_names(tmp_path):
+    parser = Parser('COPY_FILE', [{'role': 'SOURCE', 'value': 'notes.txt'}])
+    root, service = service_for(tmp_path, parser)
+    (root / 'notes.txt').write_text('notes')
+    for group in ('east', 'west'):
+        (root / group / 'Reports').mkdir(parents=True)
+
+    response = service.prepare(text='Copy notes.txt')
+    choices = [row for row in response['candidates'] if row['name'] == 'Reports']
+    assert {row['detail'] for row in choices} == {str(root / group / 'Reports') for group in ('east', 'west')}
+    retry = service.answer_clarification('Reports')
+    assert retry['dialogue']['status'] == 'awaiting_reply'
+    response = service.answer_clarification(selected_entity_id=choices[1]['entity_id'])
+    assert Path(response['review']['target']) == Path(choices[1]['detail']) / 'notes.txt'
+    assert not Path(response['review']['target']).exists()
+
+
+def test_create_folder_missing_name_then_implicit_destination(tmp_path):
+    root, service = service_for(tmp_path, Parser('CREATE_FOLDER', []))
+    destination = root / 'Reports'
+    destination.mkdir()
+
+    response = service.prepare(text='create a folder')
+    assert response['dialogue']['field'] == 'new_name'
+    response = service.answer_clarification('Archive')
+    assert response['dialogue']['field'] == 'destination_id'
+    response = service.answer_clarification(str(destination))
+    assert response['review']['target'] == str(destination / 'Archive')

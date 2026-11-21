@@ -13,7 +13,7 @@ from src.shared.contracts import ASRResult
 from src.nlu.unified_runtime import V3_DAILY_MODES, normalize_v3_daily_mode
 from .models import Models, COMPONENTS, DEVICE_OPTIONS, inspect_release, validate_spec
 from .service import DesktopService, observe
-from .workspace import Workspace, approved_root
+from .workspace import Workspace, approved_root, safe_name
 
 
 def config_path():
@@ -26,6 +26,21 @@ def record(models, seconds):
     samples = sd.rec(int(seconds*16000), samplerate=16000, channels=1, dtype='float32')
     sd.wait()
     return models.transcribe(np.asarray(samples[:, 0]), duration=seconds)
+
+
+def scrollable_list(parent, *, height, selectmode='browse'):
+    frame = ttk.Frame(parent)
+    box = tk.Listbox(frame, height=height, selectmode=selectmode, exportselection=False)
+    vertical = ttk.Scrollbar(frame, command=box.yview)
+    horizontal = ttk.Scrollbar(frame, orient='horizontal', command=box.xview)
+    box.configure(yscrollcommand=vertical.set, xscrollcommand=horizontal.set)
+    box.grid(row=0, column=0, sticky='nsew')
+    vertical.grid(row=0, column=1, sticky='ns')
+    horizontal.grid(row=1, column=0, sticky='ew')
+    frame.columnconfigure(0, weight=1)
+    frame.rowconfigure(0, weight=1)
+    frame.pack(fill='x')
+    return box
 
 
 class App:
@@ -46,6 +61,7 @@ class App:
         self.pending = None
         self.generation = 0
         self.discovered = []
+        self.selected_apps = set()
         self.preparation = {}
         report_path = self.path.parent/'logs/model-setup.json'
         if report_path.is_file():
@@ -124,7 +140,12 @@ class App:
         self.confirm.state(['disabled'])
         if hasattr(self, 'answer_button'):
             self.answer_button.state(['disabled'])
+            self.voice_answer.state(['disabled'])
             self.dialogue_question.set('')
+            self.choice_panel.pack_forget()
+            self.conflict_panel.pack_forget()
+            self.search_panel.pack_forget()
+            self.review_summary.set('')
 
     def _mode_changed(self, *_):
         if self.mode.get() not in V3_DAILY_MODES:
@@ -135,7 +156,9 @@ class App:
         self.trace_summary.set('Selected '+self.mode.get()+'; old review cancelled. Compare mode never executes.')
 
     def _assistant(self):
-        ttk.Label(self.run_tab, text='Every action requires a fresh preview and typed confirmation. Research scores never enable execution.').pack(anchor='w')
+        self.automatic_search = tk.BooleanVar(value=self.config.get('automatic_search') is True)
+        ttk.Checkbutton(self.run_tab, text='Run read-only file searches automatically',
+                        variable=self.automatic_search, command=self._set_automatic_search).pack(anchor='w')
         ttk.Button(self.run_tab, text='Load configured models for daily use', command=self.load_daily).pack(anchor='w', pady=8)
         mode_row = ttk.Frame(self.run_tab)
         mode_row.pack(fill='x', pady=4)
@@ -163,7 +186,10 @@ class App:
         self.confirmation_panel = ttk.LabelFrame(
             self.run_tab, text='ACTION CONFIRMATION — exact phrase', padding=10)
         self.confirmation_panel.pack(fill='x', pady=(10, 6))
-        ttk.Label(self.confirmation_panel, text='Copy the phrase below; paste it into the confirmation input. Review the action before executing.').pack(anchor='w')
+        self.review_summary = tk.StringVar()
+        ttk.Label(self.confirmation_panel, textvariable=self.review_summary,
+                  wraplength=1030, justify='left').pack(anchor='w')
+        ttk.Label(self.confirmation_panel, text='Check the details above, then paste the confirmation phrase to execute.').pack(anchor='w')
         confirmation_row = ttk.Frame(self.confirmation_panel)
         confirmation_row.pack(fill='x', pady=(5, 4))
         self.confirmation_display = tk.StringVar(
@@ -192,11 +218,43 @@ class App:
         answer_row = ttk.Frame(self.run_tab)
         answer_row.pack(fill='x', pady=2)
         self.answer = tk.StringVar()
-        ttk.Entry(answer_row, textvariable=self.answer, width=70).pack(side='left', fill='x', expand=True)
+        ttk.Entry(answer_row, textvariable=self.answer, width=55).pack(side='left', fill='x', expand=True)
         self.answer_button = ttk.Button(answer_row, text='Answer clarification',
                                         command=self.answer_clarification, state='disabled')
         self.answer_button.pack(side='left', padx=8)
-        ttk.Label(self.run_tab, text='Detailed observation / debug JSON (confirmation phrase is above):').pack(anchor='w', pady=(6, 0))
+        self.voice_answer = ttk.Button(answer_row, text='Say answer (5 seconds)', state='disabled',
+                                       command=lambda: self.answer_clarification(voice=True))
+        self.voice_answer.pack(side='left')
+        self.choice_panel = ttk.LabelFrame(self.run_tab, text='Choose an approved file or folder', padding=6)
+        self.choice_filter = tk.StringVar()
+        ttk.Label(self.choice_panel, text='Filter by name or full path').pack(anchor='w')
+        ttk.Entry(self.choice_panel, textvariable=self.choice_filter).pack(fill='x')
+        self.choice_rows = []
+        self.visible_choices = []
+        self.choice_box = scrollable_list(self.choice_panel, height=5)
+        self.choice_filter.trace_add('write', lambda *_: self._filter_choices())
+        self.choice_box.bind('<Double-Button-1>', lambda _: self.select_choice())
+        ttk.Button(self.choice_panel, text='Choose selected path', command=self.select_choice).pack(anchor='w')
+        self.conflict_panel = ttk.LabelFrame(self.run_tab, text='Destination name already exists', padding=6)
+        self.conflict_text = tk.StringVar()
+        ttk.Label(self.conflict_panel, textvariable=self.conflict_text, wraplength=1030,
+                  justify='left').pack(anchor='w')
+        conflict_row = ttk.Frame(self.conflict_panel)
+        conflict_row.pack(fill='x')
+        self.conflict_name = tk.StringVar()
+        ttk.Entry(conflict_row, textvariable=self.conflict_name).pack(side='left', fill='x', expand=True)
+        ttk.Button(conflict_row, text='Save with new name', command=self.save_with_new_name).pack(side='left')
+        ttk.Button(conflict_row, text='Skip / Cancel', command=self.invalidate).pack(side='left')
+        ttk.Button(conflict_row, text='Replace', state='disabled').pack(side='left')
+        self.search_panel = ttk.LabelFrame(self.run_tab, text='File search results', padding=6)
+        self.search_summary = tk.StringVar()
+        ttk.Label(self.search_panel, textvariable=self.search_summary).pack(anchor='w')
+        self.search_box = scrollable_list(self.search_panel, height=5)
+        self.search_paths = []
+        self.search_box.bind('<Double-Button-1>', lambda _: self.copy_search_path())
+        ttk.Button(self.search_panel, text='Copy selected path', command=self.copy_search_path).pack(anchor='w')
+        self.details_label = ttk.Label(self.run_tab, text='Detailed observation / debug JSON')
+        self.details_label.pack(anchor='w', pady=(6, 0))
         self.result = tk.Text(self.run_tab, height=18, wrap='word')
         self.result.pack(fill='both', expand=True, pady=(2, 8))
 
@@ -238,25 +296,78 @@ class App:
         self.root.update_idletasks()
         self.status.set('Exact confirmation phrase copied. Review the action, paste it, then execute.')
 
+    def _set_automatic_search(self):
+        if self.busy:
+            self.automatic_search.set(self.config.get('automatic_search') is True)
+            return
+        self.invalidate()
+        self.config['automatic_search'] = self.automatic_search.get()
+        self.save()
+
+    def _filter_choices(self):
+        query = self.choice_filter.get().strip().casefold()
+        self.visible_choices = [
+            (number, row) for number, row in self.choice_rows
+            if query in (row['name'] + ' ' + row['detail']).casefold()]
+        self.choice_box.delete(0, 'end')
+        for number, row in self.visible_choices:
+            prefix = f'{number}. ' if number else ''
+            self.choice_box.insert('end', f"{prefix}{row['name']}  |  {row['detail']}")
+
+    def select_choice(self):
+        selected = self.choice_box.curselection()
+        if selected:
+            self.answer_clarification(selected_id=self.visible_choices[selected[0]][1]['entity_id'])
+
+    def save_with_new_name(self):
+        if self.busy:
+            return
+        name = self.conflict_name.get().strip()
+        try:
+            safe_name(name)
+        except ValueError as exc:
+            self.status.set(str(exc))
+            return
+        generation = self.generation
+        self.job('Checking the new destination name…', lambda: self.service.resolve_conflict(name),
+                 lambda r: self.prepared(r) if generation == self.generation else self.invalidate())
+
     def prepared(self, response):
-        self.output(self.result, response)
+        self.output(self.result, {k: v for k, v in response.items() if k != 'workspace_choices'})
+        for panel in (self.choice_panel, self.conflict_panel, self.search_panel):
+            panel.pack_forget()
         dialogue = response.get('dialogue') or {}
         if dialogue.get('status') == 'awaiting_reply':
             candidates = response.get('candidates') or []
-            names = '; '.join(str(x.get('number'))+': '+str(x.get('name'))+
-                              (' ('+str(x['detail'])+')' if x.get('detail') else '')
-                              for x in candidates)
-            self.dialogue_question.set(
-                str(dialogue.get('question') or 'Please clarify the command.')+
-                ' (Answer within 3 minutes.)'+
-                (' Options: '+names if names else ''))
-            # A second clarification is a NEW question: do not leave the
-            # previous "option one" answer in the input box.
+            by_id = {row['entity_id']: (row['number'], row) for row in candidates}
+            for row in response.get('workspace_choices', []):
+                by_id.setdefault(row['entity_id'], (None, row))
+            self.choice_rows = list(by_id.values())
+            self.choice_filter.set('')
+            if self.choice_rows:
+                self.choice_panel.pack(fill='x', before=self.details_label)
+            question = dialogue.get('question') or 'Please clarify the command.'
+            if response.get('reason') == 'answer_must_identify_one_approved_entity':
+                question = 'That answer did not identify one item. Choose a path or enter its exact name or full path.'
+            elif dialogue.get('field') in {'source_id', 'destination_id'}:
+                question += ' You can also enter an exact name or full path.'
+            self.dialogue_question.set(question)
             self.answer.set('')
             self.answer_button.state(['!disabled'])
+            self.voice_answer.state(['!disabled'])
         else:
             self.dialogue_question.set('')
             self.answer_button.state(['disabled'])
+            self.voice_answer.state(['disabled'])
+        if conflict := response.get('conflict'):
+            source = conflict.get('source') or '(New folder)'
+            self.conflict_text.set(f"Source  {source}\nDestination  {conflict['target']}\n"
+                                   "Enter a different name and review the updated action. Overwriting is unavailable.")
+            self.conflict_name.set('')
+            self.conflict_panel.pack(fill='x', before=self.details_label)
+        elif response.get('status') == 'blocked' or response.get('clarification'):
+            if dialogue.get('status') != 'awaiting_reply':
+                self.status.set(str(response.get('reason') or response.get('clarification') or 'Action blocked'))
         trace = response.get('trace') or {}
         nlu, verifier, resolver = (trace.get('nlu') or {}), (trace.get('verifier') or {}), (trace.get('resolver') or {})
         attempts = ', '.join(a.get('backend','?')+':'+a.get('status','?')+
@@ -277,8 +388,18 @@ class App:
             ' | Q_task enabled '+str(diagnostic.get('task_head_enabled', False))+
             ' | Why: '+str(diagnostic.get('reason_code','not_checked'))+
             ' | Filesystem snapshot: '+str(snapshot.get('status','not_checked'))+
-            ' | Explicit review still required.')
+            ' | Changes and app launches require confirmation.')
         self.pending = response.get('review')
+        review = self.pending or {}
+        details = [review.get('intent', '').replace('_', ' ').title()]
+        for key, label in (('source', 'Source'), ('target', 'Destination'),
+                           ('app_name', 'Application'), ('query', 'Search for')):
+            if review.get(key):
+                details.append(f'{label}  {review[key]}')
+        self.review_summary.set('\n'.join(details))
+        if review.get('intent') == 'FIND_FILE' and self.config.get('automatic_search') is True:
+            self.execute(automatic_search=True)
+            return
         # Only the active executor-issued phrase is displayed; never derive it
         # from request_id, proposal fingerprint or arbitrary JSON text.
         phrase = self.pending.get('phrase') if isinstance(self.pending, dict) else None
@@ -311,73 +432,190 @@ class App:
             self.job('Recording for 5 seconds, then transcribing…', run,
                      lambda r: self.prepared(r) if generation == self.generation else self.invalidate())
 
-    def answer_clarification(self):
+    def answer_clarification(self, *, selected_id=None, voice=False):
         if self.busy or not self.answer_button.instate(['!disabled']):
             return
         answer = self.answer.get()
-        self.answer_button.state(['disabled'])
+        if selected_id is None and not voice and not answer.strip():
+            self.status.set('Choose an option or enter an answer.')
+            return
         generation = self.generation
-        self.job('Rechecking your answer against the current workspace…',
-                 lambda: self.service.answer_clarification(answer),
-                 lambda r: self.prepared(r) if generation == self.generation else self.invalidate())
 
-    def execute(self):
+        def run():
+            if voice:
+                asr = record(self.daily, 5)
+                if asr.status != 'ok':
+                    return {'status': 'speech_unavailable'}
+                return self.service.answer_clarification(asr.recognized_text)
+            return self.service.answer_clarification(
+                '' if selected_id is not None else answer, selected_entity_id=selected_id)
+
+        def done(result):
+            if generation != self.generation:
+                self.invalidate()
+            elif result.get('status') == 'speech_unavailable':
+                self.status.set('No usable speech. Say the answer again or select a path.')
+            else:
+                self.prepared(result)
+
+        self.job('Recording your clarification…' if voice else 'Checking the selected answer…',
+                 run, done)
+
+    def execute(self, *, automatic_search=False):
         if not self.pending or self.busy:
             return
         token, phrase = self.pending['token'], self.phrase.get()
         self.confirm.state(['disabled'])
         self.confirmation_copy.state(['disabled'])
-        self.confirmation_display.set('Confirmation submitted — preview again for a new phrase.')
+        self.confirmation_display.set('Preview again for a new confirmation.')
         self.phrase.set('')
         self.pending = None
-        self.job('Executing the confirmed action and checking postconditions…',
-                 lambda: self.service.execute(token, phrase), lambda r: self.output(self.result, r))
+        generation = self.generation
+        self.job('Searching approved folders…' if automatic_search else
+                 'Executing the confirmed action and checking the result…',
+                 lambda: self.service.execute(token, phrase, automatic_search=automatic_search),
+                 lambda r: self.show_execution(r) if generation == self.generation else self.invalidate())
+
+    def show_execution(self, result):
+        self.output(self.result, result)
+        if result.get('operation') != 'FIND_FILE' or result.get('status') != 'success':
+            self.status.set(result.get('reason') or str(result.get('status', 'Ready')).capitalize())
+            return
+        self.search_box.delete(0, 'end')
+        self.search_paths = [(path, '') for path in result['matches']]
+        self.search_paths.extend((row['path'], 'Similar  |  ') for row in result['suggestions'])
+        for path, prefix in self.search_paths:
+            self.search_box.insert('end', prefix + path)
+        label = f"{len(result['matches'])} matches, {len(result['suggestions'])} similar names"
+        self.search_summary.set(label + (' (results limited)' if result['truncated'] else ''))
+        self.search_panel.pack(fill='x', before=self.details_label)
+
+    def copy_search_path(self):
+        selected = self.search_box.curselection()
+        if selected:
+            path = self.search_paths[selected[0]][0]
+            self.root.clipboard_clear()
+            self.root.clipboard_append(path)
+            self.status.set('Selected path copied.')
 
     def _approvals(self):
-        ttk.Label(self.setup_tab, text='Installed apps are disabled until selected and explicitly approved. Refresh removes approval for missing apps.').pack(anchor='w')
-        ttk.Button(self.setup_tab, text='Discover installed apps (Get-StartApps)', command=self.discover).pack(anchor='w', pady=8)
-        self.apps = tk.Listbox(self.setup_tab, selectmode='extended', height=12, exportselection=False)
-        self.apps.pack(fill='x')
-        ttk.Button(self.setup_tab, text='Approve exactly the selected apps', command=self.approve_apps).pack(anchor='w', pady=8)
-        self.app_summary = tk.StringVar(value='Approved: '+', '.join(x['name'] for x in self.config['apps']['entities']))
-        ttk.Label(self.setup_tab, textvariable=self.app_summary, wraplength=1000).pack(anchor='w')
-        ttk.Label(self.setup_tab, text='Approved file workspaces (choose dedicated local folders):').pack(anchor='w', pady=10)
-        self.roots = tk.Listbox(self.setup_tab, height=6)
-        self.roots.pack(fill='x')
-        for p in self.config['roots']:
-            self.roots.insert('end', p)
-        ttk.Button(self.setup_tab, text='Choose and approve workspace folder', command=self.add_root).pack(anchor='w', pady=6)
-        ttk.Button(self.setup_tab, text='Revoke selected workspace', command=self.remove_root).pack(anchor='w')
+        installed = ttk.LabelFrame(self.setup_tab, text='Installed apps', padding=6)
+        installed.pack(fill='x')
+        actions = ttk.Frame(installed)
+        actions.pack(fill='x')
+        ttk.Button(actions, text='Discover installed apps', command=self.discover).pack(side='left')
+        self.app_filter = tk.StringVar()
+        ttk.Label(actions, text='Search').pack(side='left', padx=(12, 4))
+        ttk.Entry(actions, textvariable=self.app_filter).pack(side='left', fill='x', expand=True)
+        self.apps = scrollable_list(installed, height=8, selectmode='extended')
+        self.visible_apps = []
+        self.apps.bind('<<ListboxSelect>>', lambda _: self.remember_selected_apps())
+        self.app_filter.trace_add('write', lambda *_: self.filter_apps())
+        row = ttk.Frame(installed)
+        row.pack(fill='x')
+        ttk.Button(row, text='Approve selected apps', command=self.approve_apps).pack(side='left')
+        self.app_selection_count = tk.StringVar(value='0 selected')
+        ttk.Label(row, textvariable=self.app_selection_count).pack(side='left', padx=8)
+
+        approved = ttk.LabelFrame(self.setup_tab, text='Approved apps', padding=6)
+        approved.pack(fill='x', pady=6)
+        self.approved_apps = scrollable_list(approved, height=5, selectmode='extended')
+        ttk.Button(approved, text='Revoke selected app approvals', command=self.revoke_apps).pack(anchor='w')
+
+        folders = ttk.LabelFrame(self.setup_tab, text='Approved workspace folders', padding=6)
+        folders.pack(fill='x')
+        self.root_filter = tk.StringVar()
+        ttk.Label(folders, text='Search full paths').pack(anchor='w')
+        ttk.Entry(folders, textvariable=self.root_filter).pack(fill='x')
+        self.roots = scrollable_list(folders, height=6, selectmode='extended')
+        self.root_filter.trace_add('write', lambda *_: self.filter_roots())
+        row = ttk.Frame(folders)
+        row.pack(fill='x')
+        ttk.Button(row, text='Approve workspace folder', command=self.add_root).pack(side='left')
+        ttk.Button(row, text='Revoke selected folders', command=self.remove_root).pack(side='left', padx=6)
+        self.refresh_approved_apps()
+        self.filter_roots()
+
+    def remember_selected_apps(self):
+        visible_ids = {entry['AppID'] for entry in self.visible_apps}
+        self.selected_apps.difference_update(visible_ids)
+        self.selected_apps.update(self.visible_apps[i]['AppID'] for i in self.apps.curselection())
+        self.app_selection_count.set(f'{len(self.selected_apps)} selected (including filtered rows)')
+
+    def filter_apps(self):
+        approved_ids = {entry['windows_app_id'] for entry in self.config['apps']['entities']}
+        query = self.app_filter.get().casefold().strip()
+        self.visible_apps = [
+            entry for entry in self.discovered if entry['AppID'] not in approved_ids
+            and query in (entry['Name'] + ' ' + entry['AppID']).casefold()]
+        self.apps.delete(0, 'end')
+        for i, entry in enumerate(self.visible_apps):
+            self.apps.insert('end', entry['Name'] + '  |  ' + entry['AppID'])
+            if entry['AppID'] in self.selected_apps:
+                self.apps.selection_set(i)
+        self.app_selection_count.set(f'{len(self.selected_apps)} selected (including filtered rows)')
+
+    def refresh_approved_apps(self):
+        installed_ids = {entry['AppID'] for entry in self.discovered}
+        self.approved_apps.delete(0, 'end')
+        for entry in self.config['apps']['entities']:
+            app_id = entry['windows_app_id']
+            suffix = '  (not in current inventory)' if self.discovered and app_id not in installed_ids else ''
+            self.approved_apps.insert('end', entry['name'] + '  |  ' + app_id + suffix)
 
     def discover(self):
         if self.busy:
             return
-        self.invalidate()
+
         def done(entries):
             self.discovered = entries
-            self.apps.delete(0, 'end')
-            approved = {x['windows_app_id'] for x in self.config['apps']['entities']}
-            for i, entry in enumerate(entries):
-                self.apps.insert('end', entry['Name']+' | '+entry['AppID'])
-                if entry['AppID'] in approved:
-                    self.apps.selection_set(i)
-            # Fresh inventory revokes missing approvals; additions stay disabled.
-            self.config['apps'] = build_registry(entries, previous=self.config['apps'])
-            self.save()
+            self.selected_apps.intersection_update(entry['AppID'] for entry in entries)
+            self.filter_apps()
+            self.refresh_approved_apps()
+
         self.job('Reading Windows installed apps…', discover_start_apps, done)
 
     def approve_apps(self):
-        if self.busy or not self.discovered:
+        if self.busy:
             return
-        chosen = [self.discovered[i] for i in self.apps.curselection()]
-        if messagebox.askyesno('Approve apps', 'Enable exactly these apps?\n\n'+'\n'.join(x['Name']+' | '+x['AppID'] for x in chosen)):
-            try:
-                self.invalidate()
-                self.config['apps'] = build_registry(self.discovered, approve_names=[x['Name'] for x in chosen])
-                self.app_summary.set('Approved: '+', '.join(x['name'] for x in self.config['apps']['entities']))
-                self.save()
-            except ValueError as exc:
-                messagebox.showerror('Approval failed', str(exc))
+        self.remember_selected_apps()
+        chosen = [entry for entry in self.discovered if entry['AppID'] in self.selected_apps]
+        if not chosen:
+            return
+        names = '\n'.join(entry['Name'] + '  |  ' + entry['AppID'] for entry in chosen)
+        if messagebox.askyesno('Approve apps', 'Allow these apps to be opened after confirmation?\n\n' + names):
+            self.change_app_approvals(approve_ids=[entry['AppID'] for entry in chosen])
+            self.selected_apps.clear()
+            self.filter_apps()
+
+    def revoke_apps(self):
+        if self.busy:
+            return
+        chosen = [self.config['apps']['entities'][i] for i in self.approved_apps.curselection()]
+        if not chosen:
+            return
+        names = '\n'.join(entry['name'] + '  |  ' + entry['windows_app_id'] for entry in chosen)
+        if messagebox.askyesno('Revoke app approvals', 'Revoke approval for these apps?\n\n' + names):
+            self.change_app_approvals(revoke_ids=[entry['windows_app_id'] for entry in chosen])
+            self.filter_apps()
+
+    def change_app_approvals(self, **changes):
+        try:
+            registry = build_registry(self.discovered, previous=self.config['apps'],
+                                      preserve_unavailable=True, **changes)
+            self.invalidate()
+            self.config['apps'] = registry
+            self.save()
+            self.refresh_approved_apps()
+        except (ValueError, OSError) as exc:
+            messagebox.showerror('Approval failed', str(exc))
+
+    def filter_roots(self):
+        query = self.root_filter.get().casefold().strip()
+        self.visible_roots = [path for path in self.config['roots'] if query in path.casefold()]
+        self.roots.delete(0, 'end')
+        for path in self.visible_roots:
+            self.roots.insert('end', path)
 
     def add_root(self):
         if self.busy:
@@ -387,23 +625,28 @@ class App:
             return
         try:
             value = str(approved_root(value))
+            if value in self.config['roots']:
+                return
             if messagebox.askyesno('Approve workspace', 'Allow file search and confirmed changes within:\n'+value):
                 self.invalidate()
-                if value not in self.config['roots']:
-                    self.config['roots'].append(value)
-                    self.roots.insert('end', value)
+                self.config['roots'].append(value)
                 self.save()
+                self.filter_roots()
         except (ValueError, OSError) as exc:
             messagebox.showerror('Invalid workspace', str(exc))
 
     def remove_root(self):
         if self.busy:
             return
-        for i in reversed(self.roots.curselection()):
-            self.config['roots'].pop(i)
-            self.roots.delete(i)
-        self.invalidate()
-        self.save()
+        chosen = {self.visible_roots[i] for i in self.roots.curselection()}
+        if not chosen:
+            return
+        if messagebox.askyesno('Revoke workspace approvals',
+                               'Remove access to these folders?\n\n' + '\n'.join(sorted(chosen))):
+            self.invalidate()
+            self.config['roots'] = [path for path in self.config['roots'] if path not in chosen]
+            self.save()
+            self.filter_roots()
 
     def _lab(self):
         ttk.Label(self.lab_tab, text='Automatic preparation first; manual folder/file choices always remain available. Lab cannot execute desktop actions.').pack(anchor='w')

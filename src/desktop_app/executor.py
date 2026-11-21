@@ -2,7 +2,7 @@
 from __future__ import annotations
 from contextlib import nullcontext, ExitStack
 from dataclasses import dataclass, asdict
-import json
+from difflib import SequenceMatcher
 import os
 from pathlib import Path
 import secrets
@@ -11,9 +11,10 @@ from src.integration.dry_run import _adapt_proposal
 from src.policy.rules import decide, proposal_fingerprint
 from src.executor.windows_open_app import prepare_manual_open_app, launch_confirmed_manual_app
 from src.integration.windows_apps import discover_start_apps
-from .workspace import SafetyError, safe_name, checked_path, identity, digest, guarded_walk
+from .workspace import SafetyError, checked_path, identity, digest, guarded_walk, mutation_target
 from .windows_io import WindowsFiles, handle
 from .app_verification import verify_app
+from src.resolver.er_runtime import normalize
 
 
 @dataclass(frozen=True)
@@ -51,12 +52,13 @@ class ConfirmedExecutor:
     def cancel_all(self):
         self._pending.clear()
 
-    def prepare(self, proposal):
+    def prepare(self, proposal, *, allow_copy_move_new_name=False):
         self.cancel_all()
         p = _adapt_proposal(proposal)
         fp = proposal_fingerprint(p)
         decision = decide(p, current_workspace_version=self.workspace.registry.workspace_version,
-                          checked_fingerprint=fp)
+                          checked_fingerprint=fp,
+                          allow_copy_move_new_name=allow_copy_move_new_name)
         if decision.route != 'accept':
             raise SafetyError(decision.reason_code + ': clarify or repeat the request')
         a = proposal['arguments']
@@ -67,12 +69,13 @@ class ConfirmedExecutor:
             if not entity or entity['entity_type'] != 'app':
                 raise SafetyError('App is not approved')
             app_name, app_id = entity['name'], entity['windows_app_id']
-            plan = prepare_manual_open_app(app_name, self.workspace.app_registry, self.inventory())
+            plan = prepare_manual_open_app(app_name, self.workspace.app_registry, self.inventory(),
+                                           approved_app_id=app_id)
             if plan['status'] != 'ready_for_manual_confirmation':
                 raise SafetyError(plan['reason_code'])
         elif p.intent == 'FIND_FILE':
             query = a['query']
-            if len(query) > 255 or not query.strip() or any(c in query for c in '\\/:*?\x00'):
+            if len(query) > 255 or not normalize(query).strip() or any(c in query for c in '\\/:*?\x00'):
                 raise SafetyError('Search requires a plain filename fragment')
         else:
             if a['source_id']:
@@ -83,12 +86,7 @@ class ConfirmedExecutor:
                     checked_path(source, self.workspace.roots)
                     with handle(source) if os.name == 'nt' else nullcontext():
                         si = tuple(identity(source, content=True))
-            if p.intent == 'RENAME_FILE':
-                target = source.parent / safe_name(a['new_name'])
-            else:
-                folder = self.workspace.entity_path(a['destination_id'], 'folder')
-                target = folder / (safe_name(a['new_name']) if p.intent == 'CREATE_FOLDER' else source.name)
-            target = checked_path(target, self.workspace.roots, exists=False)
+            target = mutation_target(self.workspace, p.intent, a, source)
             if target.exists() or target.is_symlink():
                 raise SafetyError('Destination already exists; overwrites are forbidden')
             if source and source.stat().st_dev != target.parent.stat().st_dev and p.intent == 'MOVE_FILE':
@@ -101,16 +99,19 @@ class ConfirmedExecutor:
         self._pending[token] = review
         return review
 
-    def execute(self, token, typed_confirmation):
+    def execute(self, token, typed_confirmation, *, automatic_search=False):
         # Consume BEFORE validation or OS I/O: failures and duplicates cannot replay.
         plan = self._pending.pop(token, None)
         if plan is None:
             return {'status': 'blocked', 'reason': 'Unknown, cancelled or consumed review'}
-        if typed_confirmation != plan.phrase or self.clock() >= plan.expires:
+        authorized = (plan.intent == 'FIND_FILE' if automatic_search
+                      else typed_confirmation == plan.phrase)
+        if not authorized or self.clock() >= plan.expires:
             return {'status': 'blocked', 'reason': 'Confirmation mismatch or expired review'}
         try:
             if plan.intent == 'OPEN_APP':
-                current = prepare_manual_open_app(plan.app_name, self.workspace.app_registry, self.inventory())
+                current = prepare_manual_open_app(plan.app_name, self.workspace.app_registry, self.inventory(),
+                                                  approved_app_id=plan.app_id)
                 if current.get('windows_app_id') != plan.app_id:
                     raise SafetyError('App inventory changed')
                 result = launch_confirmed_manual_app(current, current.get('confirmation_phrase'))
@@ -176,35 +177,51 @@ class ConfirmedExecutor:
         return checks
 
     def _search(self, query):
-        # Read-only, literal substring matching, bounded and no link following.
-        results = []
-        truncated = False
+        query = normalize(query).strip()
+        ranked = {}
         visited = 0
+        truncated = False
         for root in self.workspace.roots:
-            with self.files.guard([root/'_search_guard_']):
-                checked_path(root, self.workspace.roots)
-                for current, dirs, files in guarded_walk(root, self.workspace.roots):
-                    visited += 1
-                    if visited > 10000:
-                        truncated = True
-                        break
-                    dirs[:] = [d for d in sorted(dirs) if self.workspace._eligible(Path(current)/d)]
-                    for name in sorted(files):
-                        if query.casefold() not in name.casefold():
+            for current, dirs, files in guarded_walk(root, self.workspace.roots):
+                dirs[:] = [d for d in dirs if self.workspace._eligible(Path(current) / d)]
+                visited += 1 + len(files)
+                if visited > 10000:
+                    truncated = True
+                    break
+                for name in files:
+                    filename = normalize(name)
+                    stem = normalize(Path(name).stem)
+                    if query == filename:
+                        rank = (0, 0, 'exact')
+                    elif query == stem:
+                        rank = (1, 0, 'stem')
+                    elif query in filename:
+                        rank = (2, 0, 'partial')
+                    else:
+                        if len(query) < 3:
                             continue
-                        path = Path(current)/name
-                        try:
-                            with self.files.guard([path]):
-                                checked_path(path, self.workspace.roots)
-                                if not path.is_file():
-                                    continue
-                                results.append(str(path))
-                        except (OSError, SafetyError):
+                        comparable = filename if '.' in query else stem
+                        similarity = SequenceMatcher(None, query, comparable).ratio()
+                        if similarity < 0.72:
                             continue
-                        if len(results) == 100:
-                            truncated = True
-                            break
-                    if truncated:
-                        break
-        return {'status': 'success', 'operation': 'FIND_FILE', 'matches': results,
-                'truncated': truncated, 'verified_postconditions': {'results_checked_inside_approved_roots': True}}
+                        rank = (3, -similarity, 'fuzzy')
+                    ranked[Path(current) / name] = rank
+            if truncated:
+                break
+        results = []
+        for path, rank in sorted(ranked.items(), key=lambda pair: (pair[1], str(pair[0]).casefold())):
+            try:
+                with self.files.guard([path]):
+                    if checked_path(path, self.workspace.roots) != path or not path.is_file():
+                        continue
+            except (OSError, SafetyError):
+                continue
+            if len(results) == 100:
+                truncated = True
+                break
+            results.append({'path': str(path), 'name': path.name, 'match': rank[-1]})
+        return {'status': 'success', 'operation': 'FIND_FILE',
+                'matches': [item['path'] for item in results if item['match'] != 'fuzzy'],
+                'suggestions': [item for item in results if item['match'] == 'fuzzy'],
+                'truncated': truncated,
+                'verified_postconditions': {'results_checked_inside_approved_roots': True}}

@@ -105,13 +105,22 @@ def test_windows_unsafe_names(name):
     with pytest.raises(SafetyError): safe_name(name)
 
 
-def test_escape_and_symlinks(setup,tmp_path):
+def test_paths_cannot_escape_workspace(setup, tmp_path):
     root,w=setup
     with pytest.raises(SafetyError): checked_path(root/'..'/'escape',w.roots,exists=False)
     with pytest.raises(SafetyError): checked_path(tmp_path/'outside',w.roots,exists=False)
-    outside=tmp_path/'outside'
+
+
+def test_symlinks_are_excluded(setup, tmp_path):
+    root, w = setup
+    outside = tmp_path / 'outside'
     outside.mkdir()
-    (root/'link').symlink_to(outside,target_is_directory=True)
+    try:
+        (root / 'link').symlink_to(outside, target_is_directory=True)
+    except OSError as exc:
+        if os.name != 'nt' or getattr(exc, 'winerror', None) != 1314:
+            raise
+        pytest.skip('Windows does not grant symbolic-link creation to this test user')
     with pytest.raises(SafetyError): checked_path(root/'link'/'new',w.roots,exists=False)
     assert all('link' not in Path(r.get('canonical_location','')).parts for r in Workspace([root],build_registry([])).registry.records)
 

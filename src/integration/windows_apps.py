@@ -70,6 +70,9 @@ def build_registry(
     approve_names: list[str] | None = None,
     custom_aliases: dict[str, list[str]] | None = None,
     revoke_names: list[str] | None = None,
+    approve_ids: list[str] | None = None,
+    revoke_ids: list[str] | None = None,
+    preserve_unavailable: bool = False,
 ) -> dict:
     """Only explicitly approved IDs can be resolved. Refresh never auto-approves."""
     installed = {entry["AppID"]: entry for entry in discovered}
@@ -81,7 +84,7 @@ def build_registry(
             if not isinstance(old, dict) or not isinstance(old.get("windows_app_id"), str):
                 raise ValueError("Invalid previous registry entry")
             app_id = old["windows_app_id"]
-            if app_id not in installed:
+            if app_id not in installed and not preserve_unavailable:
                 continue
             if old.get("entity_id") != _stable_id(app_id):
                 raise ValueError("Approved AppID/entity ID mismatch")
@@ -90,7 +93,15 @@ def build_registry(
                 isinstance(a, str) and a.strip() and len(a) <= 256 for a in old_aliases
             ):
                 raise ValueError("Invalid approved aliases")
-            approved[app_id] = (installed[app_id], old_aliases)
+            entry = {'Name': old['name'], 'AppID': app_id} if preserve_unavailable else installed[app_id]
+            approved[app_id] = (entry, old_aliases)
+    for app_id in revoke_ids or []:
+        approved.pop(app_id, None)
+    for app_id in approve_ids or []:
+        if app_id not in installed:
+            raise ValueError('Selected app is no longer in the inventory')
+        inherited = approved.get(app_id, (None, []))[1]
+        approved[app_id] = (installed[app_id], inherited)
     for name in revoke_names or []:
         matches = [key for key, (entry, _) in approved.items()
                    if entry["Name"].casefold() == name.strip().casefold()]

@@ -7,6 +7,7 @@ workspace and original parser result by DesktopService. No fuzzy auto-targeting.
 from __future__ import annotations
 
 from copy import deepcopy
+from pathlib import Path
 
 from src.resolver.er_runtime import INTENT_ROLES, ROLE_TO_FIELD, ROLE_TO_TYPE, validate_new_name
 from src.policy.rules import _SCHEMA
@@ -46,14 +47,12 @@ def complete_proposal(workspace, original: dict, field: str, *,
     if selected_entity_id is not None and answer_text is not None:
         raise ValueError('multiple_answers')
     if selected_entity_id is not None:
-        # An approximate suggestion is *not* an auto-resolution. The service
-        # must prove that its ID was explicitly offered in this bound dialogue
-        # AND appears again in a fresh ranking of the same approved workspace.
-        # Existing exact ambiguity selections retain the original contract.
+        # The service passes options from the version-bound clarification menu.
+        # The selected entity must still be registered and have the expected type.
         from_ambiguity = bool(item and
                               selected_entity_id in item.get('candidate_ids', []))
         from_suggestion = bool(
-            field in missing and
+            (field in missing or item is not None or is_implicit_destination) and
             isinstance(suggested_entity_ids, (list, tuple)) and
             selected_entity_id in suggested_entity_ids)
         if not (from_ambiguity or from_suggestion):
@@ -61,16 +60,26 @@ def complete_proposal(workspace, original: dict, field: str, *,
         record = workspace.registry.by_id.get(selected_entity_id)
         if not record or record.get('entity_type') != _FIELD_TYPES.get(field):
             raise ValueError('selection_type_mismatch')
+        if field != 'app_id':
+            workspace.entity_path(selected_entity_id, _FIELD_TYPES[field])
         value = selected_entity_id
     else:
-        if not isinstance(answer_text, str) or not answer_text.strip() or len(answer_text) > 255:
+        if not isinstance(answer_text, str) or not answer_text.strip() or len(answer_text) > (4096 if field in _FIELD_TYPES else 255):
             raise ValueError('invalid_answer')
         answer = answer_text.strip()
         if field in _FIELD_TYPES:
-            matching = workspace.registry.exact_ids(answer, _FIELD_TYPES[field])
+            kind = _FIELD_TYPES[field]
+            if kind != 'app' and Path(answer).is_absolute():
+                matching = [record['entity_id'] for record in workspace.registry.records
+                            if record['entity_type'] == kind
+                            and Path(record['canonical_location']) == Path(answer)]
+            else:
+                matching = workspace.registry.exact_ids(answer, kind)
             if len(matching) != 1:
                 raise ValueError('answer_must_identify_one_approved_entity')
             value = matching[0]
+            if kind != 'app':
+                workspace.entity_path(value, kind)
         elif field == 'new_name':
             if not validate_new_name(answer):
                 raise ValueError('unsafe_new_name')

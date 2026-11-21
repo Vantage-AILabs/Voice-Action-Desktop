@@ -37,6 +37,7 @@ def decide(
     hard_check_failure: str | None = None,
     cancelled: bool = False,
     clarification_turns: int = 0,
+    allow_copy_move_new_name: bool = False,
 ) -> DecisionResult:
     """Route a proposal. Pass checked_fingerprint only after trusted hard checks."""
     fingerprint = proposal_fingerprint(proposal)
@@ -63,7 +64,10 @@ def decide(
     required = _REQUIRED[proposal.intent]
     arguments = asdict(proposal.arguments)
     provided = {field for field, value in arguments.items() if value is not None}
-    if not provided <= required or any(not arguments[field].strip() for field in provided):
+    allowed = required
+    if allow_copy_move_new_name and proposal.intent in {"COPY_FILE", "MOVE_FILE"}:
+        allowed = required | {"new_name"}
+    if not provided <= allowed or any(not arguments[field].strip() for field in provided):
         return result("reject", "invalid_schema")
 
     # NLU permits CREATE_FOLDER without a spoken destination. Do not invent
@@ -94,7 +98,7 @@ def decide(
             return result("reject", "invalid_schema")
         return result("clarify", "missing_field", clarification_field=field)
 
-    if proposal.resolution_status != "complete" or provided != required:
+    if proposal.resolution_status != "complete" or not required <= provided:
         return result("reject", "invalid_schema")
     if checked_fingerprint != fingerprint:
         return result("reject", "hard_checks_required")

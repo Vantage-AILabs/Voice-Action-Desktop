@@ -158,3 +158,82 @@ def test_v3_explicit_distilbert_is_selected_over_qwen(tmp_path):
     assert out['trace']['nlu']['attempts'][0]['backend'] == 'distilbert_t36'
     assert out['review'] is None
     assert not (root/'dest'/'a.txt').exists()
+
+
+def test_copy_phrase_is_normalized_before_model_and_shows_original(tmp_path):
+    class CopyParser:
+        def predict(self, text):
+            assert text == 'copy notes.txt to Reports'
+            return {'intent': 'COPY_FILE', 'slots': {
+                'SOURCE': 'notes.txt', 'DESTINATION': 'Reports'}}
+
+    root, conf = config(tmp_path)
+    (root / 'notes.txt').write_text('notes')
+    (root / 'Reports').mkdir()
+    models = Models()
+    models.loaded['qwen'] = CopyParser()
+    service = DesktopService(models, conf)
+    response = service.prepare(text='Make a copy of notes.txt in Reports')
+
+    assert response['trace']['desktop_input']['original_text'] == 'Make a copy of notes.txt in Reports'
+    assert response['review']['target'] == str(root / 'Reports' / 'notes.txt')
+    assert not (root / 'Reports' / 'notes.txt').exists()
+
+
+def test_existing_destination_requires_new_review_and_keeps_existing_file(tmp_path):
+    root, conf = config(tmp_path)
+    original_target = root / 'dest' / 'a.txt'
+    original_target.write_text('existing')
+    service = DesktopService(Models(), conf)
+
+    response = service.prepare(text='copy a.txt to dest')
+    source = next(row for row in response['candidates'] if row['detail'] == str(root / 'a.txt'))
+    response = service.answer_clarification(selected_entity_id=source['entity_id'])
+    assert response['status'] == 'destination_conflict'
+    assert response['conflict'] == {'source': str(root / 'a.txt'), 'target': str(original_target)}
+    assert response['review'] is None
+    assert service.resolve_conflict('a.txt')['status'] == 'destination_conflict'
+    response = service.resolve_conflict('a copy.txt')
+
+    review = response['review']
+    assert review['target'] == str(root / 'dest' / 'a copy.txt')
+    assert response['verification']['reason_code'] == 'destination_name_changed_score_unavailable'
+    conf['automatic_search'] = True
+    assert service.execute(review['token'], None, automatic_search=True)['status'] == 'blocked'
+    assert not (root / 'dest' / 'a copy.txt').exists()
+
+    service.prepare(text='copy a.txt to dest')
+    assert service.answer_clarification(selected_entity_id=source['entity_id'])['status'] == 'destination_conflict'
+    review = service.resolve_conflict('a copy.txt')['review']
+    result = service.execute(review['token'], review['phrase'])
+    assert result['status'] == 'success', result
+    assert (root / 'dest' / 'a copy.txt').read_text() == 'original'
+    assert original_target.read_text() == 'existing'
+
+
+def test_spoken_file_search_ranks_and_lists_distinct_approved_paths(tmp_path):
+    class SearchParser:
+        def predict(self, text):
+            return {'intent': 'FIND_FILE', 'slots': {'QUERY': text.removeprefix('find ')}}
+
+    root, conf = config(tmp_path)
+    exact = [root / 'report.txt', root / 'dest' / 'report.txt']
+    fuzzy = root / 'reprot.txt'
+    for path in [*exact, fuzzy, tmp_path / 'report.txt']:
+        path.write_text('test')
+    models = Models()
+    models.loaded['qwen'] = SearchParser()
+    service = DesktopService(models, conf)
+    review = service.prepare(text='find report dot txt')['review']
+    assert service.execute(review['token'], None, automatic_search=True)['status'] == 'blocked'
+    result = service.execute(review['token'], review['phrase'])
+    assert set(result['matches']) == set(map(str, exact))
+    assert result['suggestions'] == [{'path': str(fuzzy), 'name': fuzzy.name, 'match': 'fuzzy'}]
+
+    conf['automatic_search'] = True
+    extra = root / 'report old.txt'
+    extra.write_text('partial')
+    review = service.prepare(text='find report')['review']
+    result = service.execute(review['token'], None, automatic_search=True)
+    assert set(result['matches'][:2]) == set(map(str, exact))
+    assert result['matches'][2] == str(extra)

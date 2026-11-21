@@ -84,7 +84,9 @@ class DialogueManager:
         return DialogueReply("cancelled", "user_cancelled", original)
 
     def reply(self, text: str, *, request_id: str, proposal_fingerprint: str,
-              current_workspace_version: str) -> DialogueReply:
+              current_workspace_version: str, selected_entity_id: str | None = None,
+              offered_entity_ids: tuple[str, ...] = (),
+              accept_exact_answer: bool = False) -> DialogueReply:
         if self._pending is None:
             return DialogueReply("no_action", "no_pending_question")
         state = self._pending
@@ -99,6 +101,14 @@ class DialogueManager:
             return DialogueReply("blocked", "stale_or_mismatched_dialogue", pending.request_id)
         if not isinstance(text, str):
             return DialogueReply("blocked", "invalid_response", pending.request_id)
+        if selected_entity_id is not None:
+            bound_ids = {item.entity_id for item in pending.candidates}
+            if selected_entity_id not in bound_ids and selected_entity_id not in offered_entity_ids:
+                return DialogueReply("blocked", "selection_not_grounded", pending.request_id)
+            self._pending = None
+            return DialogueReply("revalidate", "user_selected_candidate_revalidate_all",
+                                 pending.request_id, pending.clarification_field,
+                                 selected_entity_id=selected_entity_id)
         answer = _normalize(text)
         if answer in _NO:
             return self.cancel()
@@ -112,12 +122,17 @@ class DialogueManager:
             # Accept a single option word or a simple voice form ("option two").
             token = answer.removeprefix("option ").removeprefix("number ")
             i = _OPTIONS.get(token)
-            if i is not None and i < len(pending.candidates):
+            if i is None and re.fullmatch(r'[0-9]{1,5}', token):
+                i = int(token) - 1
+            if i is not None and 0 <= i < len(pending.candidates):
                 self._pending = None
                 return DialogueReply("revalidate", "user_selected_candidate_revalidate_all",
                                      pending.request_id, pending.clarification_field,
                                      selected_entity_id=pending.candidates[i].entity_id)
-        if pending.route == "clarify" and answer and answer not in _YES:
+        exact_answer = (accept_exact_answer and pending.route == "choose"
+                        and not answer.startswith(("option ", "number "))
+                        and answer not in _OPTIONS and not answer.isdecimal())
+        if (pending.route == "clarify" or exact_answer) and text.strip() and answer not in _YES:
             self._pending = None
             return DialogueReply("reparse", "user_supplied_clarification_reparse",
                                  pending.request_id, pending.clarification_field,

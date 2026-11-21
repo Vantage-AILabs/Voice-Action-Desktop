@@ -1,6 +1,9 @@
 """Daily command orchestration. Model Lab never obtains an executor."""
 from __future__ import annotations
-from dataclasses import asdict
+from copy import deepcopy
+from dataclasses import asdict, replace
+import re
+import time
 import uuid
 from src.integration.decision_engine import assess_dialogue, DialogueDecision
 from src.integration.dialogue_manager import DialogueManager
@@ -10,11 +13,11 @@ from src.nlu.unified_runtime import UnifiedNLURuntime, V3_DEFAULT_NLU_MODE, norm
 from src.resolver.er_runtime import Resolver
 from src.shared.contracts import ASRResult
 from v33_integration.pipeline import ResearchPipelineV33
-from .workspace import Workspace, SafetyError
+from .workspace import Workspace, SafetyError, safe_name
 from .executor import ConfirmedExecutor
 from .clarification import complete_proposal
 from .clarification_reverification import research_rescore_clarification
-from .contextual_candidates import contextual_candidates
+from .contextual_candidates import contextual_candidates, workspace_choices
 from .verifier_evidence import inspect_workspace_proposal
 from .verifier_diagnostics import explain_verifier
 
@@ -29,14 +32,25 @@ def observe(models, workspace, asr, *, nlu_mode=V3_DEFAULT_NLU_MODE):
     if 'verifier' not in models.loaded:
         raise SafetyError('Load the V3.3 verifier release before interpreting commands')
     scorer = models.scorer(workspace.registry)
-    return ResearchPipelineV33(DesktopDryRun(nlu, scorer), scorer).run_asr(asr)
+    parser_input = asr
+    if asr.status == 'ok' and isinstance(asr.recognized_text, str):
+        match = re.fullmatch(r'make a copy of\s+(.+?)\s+in\s+(.+)',
+                             asr.recognized_text.strip(), flags=re.IGNORECASE)
+        if match:
+            source, destination = match.groups()
+            parser_input = replace(asr, recognized_text=f'copy {source} to {destination}')
+    result = ResearchPipelineV33(DesktopDryRun(nlu, scorer), scorer).run_asr(parser_input)
+    if parser_input is not asr:
+        result['desktop_input'] = {'original_text': asr.recognized_text,
+                                   'parser_text': parser_input.recognized_text}
+    return result
 
 
 def _with_contextual_suggestions(decision: DialogueDecision, workspace, observed):
     """Offer approximate file/folder names ONLY as bound user choices.
 
-    Missing transcript slots and ordinary ambiguous-exact paths retain their
-    previous behavior. No ranked candidate is inserted into the proposal.
+    The complete approved workspace remains available through explicit browsing.
+    No ranked candidate is inserted into the proposal.
     """
     if (decision.route != 'clarify'
             or decision.reason_code != 'required_field_unresolved'):
@@ -46,7 +60,7 @@ def _with_contextual_suggestions(decision: DialogueDecision, workspace, observed
         return decision
     question = (decision.question or 'Which item did you mean?') + (
         ' Possible names in approved folders (approximate spelling only).'
-        ' Say the option number; nothing will execute automatically.')
+        ' Select a path or say the option number.')
     return DialogueDecision(
         decision.request_id, decision.proposal_fingerprint,
         decision.workspace_version, 'choose',
@@ -70,6 +84,7 @@ def _session_trace(observed, *, mode):
         'trace_version': 'v2.1', 'storage': 'session_memory_only',
         'request_id': observed.get('request_id'),
         'asr': observed.get('asr_result'),
+        'desktop_input': observed.get('desktop_input'),
         'nlu': {'mode': mode, 'selected_backend': nlu.get('backend'),
                 'loaded': nlu.get('backend_availability', {}),
                 'attempts': nlu.get('backend_attempts', []),
@@ -105,6 +120,12 @@ def _session_trace(observed, *, mode):
     }
 
 
+def _choice_payload(candidates):
+    return [{'number': i, 'entity_id': item.entity_id,
+             'name': item.name, 'detail': item.detail}
+            for i, item in enumerate(candidates, 1)]
+
+
 class DesktopService:
     def __init__(self, models, config, *, executor_factory=ConfirmedExecutor):
         self.models, self.config = models, config
@@ -117,6 +138,7 @@ class DesktopService:
         # still revalidated against current workspace before any preview.
         self.dialogue = DialogueManager(ttl_seconds=180, max_attempts=2)
         self.pending_question = None
+        self.pending_conflict = None
 
     def cancel(self):
         if self.executor:
@@ -125,6 +147,7 @@ class DesktopService:
         self.last_trace = None
         self.dialogue.cancel()
         self.pending_question = None
+        self.pending_conflict = None
 
     def prepare(self, text=None, asr=None):
         self.cancel()
@@ -159,13 +182,7 @@ class DesktopService:
                         'entities': workspace.registry.records}
             decision = assess_dialogue(result, registry=registry)
             decision = _with_contextual_suggestions(decision, workspace, result)
-            if destination_needed and not incomplete:
-                fingerprint = (result.get('decision') or {}).get('proposal_fingerprint')
-                decision = DialogueDecision(
-                    proposal['request_id'], fingerprint or '', proposal['workspace_version'],
-                    'clarify', 'create_folder_destination_required',
-                    'Which approved folder should contain the new folder?',
-                    'destination_id')
+            decision = self._desktop_question(decision, workspace, proposal)
             if decision.route in {'choose', 'clarify'}:
                 reply = self.dialogue.begin(decision)
                 if reply.status == 'awaiting_reply':
@@ -177,12 +194,9 @@ class DesktopService:
                         'answers': [],
                         'field': decision.clarification_field,
                         'decision': decision,
+                        'workspace_choices': workspace_choices(workspace, decision.clarification_field),
                     }
-                    response['dialogue'] = reply.to_dict()
-                    response['candidates'] = [
-                        {'number': i + 1, 'entity_id': item.entity_id,
-                         'name': item.name, 'detail': item.detail}
-                        for i, item in enumerate(decision.candidates)]
+                    response.update(self._question_response(reply))
                     trace['execution'] = {'status': 'awaiting_clarification',
                                           'reason': decision.reason_code}
                     return response
@@ -195,6 +209,8 @@ class DesktopService:
         # under the executor's native checks and exact typed confirmation.
         if snapshot['status'] != 'snapshot_passed':
             response['clarification'] = snapshot['reason_code']
+            if snapshot.get('conflict'):
+                response.update(self._save_conflict(proposal, snapshot))
             trace['execution'] = {'status': 'blocked_read_only_preflight',
                                   'reason_code': snapshot['reason_code']}
             return response
@@ -215,7 +231,34 @@ class DesktopService:
                               'preview_available': True}
         return response
 
-    def answer_clarification(self, text):
+    @staticmethod
+    def _desktop_question(decision, workspace, proposal):
+        if (decision.route == 'review_required' and proposal['intent'] == 'CREATE_FOLDER'
+                and proposal['arguments']['destination_id'] is None):
+            decision = replace(decision, route='clarify', reason_code='create_folder_destination_required',
+                               question='Which approved folder should contain the new folder?',
+                               clarification_field='destination_id')
+        if (decision.route == 'clarify' and decision.clarification_field is None
+                and proposal.get('ambiguities')):
+            item = proposal['ambiguities'][0]
+            field = item['field']
+            question = ('Which approved file should I use?' if field == 'source_id'
+                        else 'Which approved folder should I use?')
+            decision = replace(decision, clarification_field=field, question=question)
+        if (decision.route == 'clarify' and decision.clarification_field == 'destination_id'
+                and not decision.candidates):
+            candidates = workspace_choices(workspace, 'destination_id')
+            if candidates:
+                decision = replace(decision, route='choose', candidates=candidates)
+        return decision
+
+    def _question_response(self, reply):
+        pending = self.pending_question
+        return {'dialogue': reply.to_dict(),
+                'candidates': _choice_payload(pending['decision'].candidates),
+                'workspace_choices': _choice_payload(pending['workspace_choices'])}
+
+    def answer_clarification(self, text='', *, selected_entity_id=None):
         """Consume an answer only for its original, still-current request.
 
         An answer never calls execute(). The complete action receives a new
@@ -225,7 +268,7 @@ class DesktopService:
         if pending is None:
             return {'status': 'blocked', 'reason': 'No clarification pending',
                     'review': None}
-        if not isinstance(text, str) or len(text) > 255:
+        if not isinstance(text, str) or len(text) > 4096:
             self.cancel()
             return {'status': 'blocked', 'reason': 'Invalid clarification answer',
                     'review': None}
@@ -236,14 +279,12 @@ class DesktopService:
             reply = self.dialogue.reply(
                 text, request_id=pending['request_id'],
                 proposal_fingerprint=pending['fingerprint'],
-                current_workspace_version=workspace.registry.workspace_version)
+                current_workspace_version=workspace.registry.workspace_version,
+                selected_entity_id=selected_entity_id,
+                offered_entity_ids=tuple(c.entity_id for c in pending['workspace_choices']),
+                accept_exact_answer=bool(pending['workspace_choices']))
             if reply.status == 'awaiting_reply':
-                return {'status': 'awaiting_reply', 'review': None,
-                        'dialogue': reply.to_dict(),
-                        'candidates': [
-                            {'number': i+1, 'entity_id': x.entity_id, 'name': x.name,
-                             'detail': x.detail}
-                            for i, x in enumerate(pending['decision'].candidates)]}
+                return {'status': 'awaiting_reply', 'review': None, **self._question_response(reply)}
             if reply.status not in {'revalidate', 'reparse'}:
                 self.cancel()
                 return {'status': reply.status, 'reason': reply.reason_code,
@@ -263,27 +304,21 @@ class DesktopService:
                 'field': pending['field'],
                 'selected_entity_id': reply.selected_entity_id,
                 'answer_text': reply.clarified_text,
-                # Candidate IDs are bound to the *original* pending dialogue;
-                # revalidate them independently against fresh contextual rank.
-                'suggested_ids': tuple(
-                    c.entity_id for c in pending['decision'].candidates)
-                    if pending['decision'].reason_code ==
-                       'contextual_approximate_candidates_require_selection' else (),
+                # The same workspace version binds this choice to the original
+                # menu. complete_proposal rechecks the current path and type.
+                'offered_ids': tuple(c.entity_id for c in (
+                    *pending['decision'].candidates, *pending['workspace_choices'])),
             }]
             revised = original
             for item in answers:
-                originally_offered = set(item.get('suggested_ids', ()))
-                fresh_candidates = contextual_candidates(
-                    workspace, fresh, item['field']) if originally_offered else ()
-                bound_suggestions = tuple(
-                    c.entity_id for c in fresh_candidates
-                    if c.entity_id in originally_offered)
                 revised = complete_proposal(
                     workspace, revised, item['field'],
                     selected_entity_id=item['selected_entity_id'],
                     answer_text=item['answer_text'],
-                    suggested_entity_ids=bound_suggestions, allow_partial=True)
-            if revised['resolution_status'] in {'ambiguous', 'missing_fields'}:
+                    suggested_entity_ids=item['offered_ids'], allow_partial=True)
+            needs_destination = (revised['intent'] == 'CREATE_FOLDER'
+                                 and revised['arguments']['destination_id'] is None)
+            if revised['resolution_status'] in {'ambiguous', 'missing_fields'} or needs_destination:
                 if len(answers) >= 2:
                     raise ValueError('clarification_turn_limit_restate_complete_command')
                 revised_observation = dict(fresh)
@@ -299,6 +334,7 @@ class DesktopService:
                 # candidate list. Use the revised proposal's bound fingerprint.
                 next_decision = _with_contextual_suggestions(
                     next_decision, workspace, revised_observation)
+                next_decision = self._desktop_question(next_decision, workspace, revised)
                 if next_decision.route not in {'choose', 'clarify'}:
                     raise ValueError('next_field_cannot_be_clarified')
                 next_reply = self.dialogue.begin(next_decision)
@@ -308,6 +344,7 @@ class DesktopService:
                     **pending, 'fingerprint': next_decision.proposal_fingerprint,
                     'field': next_decision.clarification_field,
                     'decision': next_decision, 'answers': answers,
+                    'workspace_choices': workspace_choices(workspace, next_decision.clarification_field),
                 }
                 trace = _session_trace(fresh, mode=pending['mode'])
                 trace['resolver'].update({
@@ -324,13 +361,12 @@ class DesktopService:
                 self.last_trace = trace
                 return {'status': 'awaiting_reply', 'observation': fresh,
                         'review': None, 'trace': trace,
-                        'dialogue': next_reply.to_dict(),
-                        'candidates': [
-                            {'number': i+1, 'entity_id': x.entity_id,
-                             'name': x.name, 'detail': x.detail}
-                            for i, x in enumerate(next_decision.candidates)]}
+                        **self._question_response(next_reply)}
             snapshot = inspect_workspace_proposal(workspace, revised)
             if snapshot['status'] != 'snapshot_passed':
+                if snapshot.get('conflict'):
+                    self.cancel()
+                    return self._save_conflict(revised, snapshot)
                 raise ValueError('read_only_preflight_' + snapshot['reason_code'])
             # Stage 04: a revised proposal is NOT bound to the original R2
             # score. Try new NLU/Resolver/Verifier inference on explicit
@@ -396,14 +432,55 @@ class DesktopService:
                         'execution_authorized': False,
                     }}
         except (ValueError, OSError) as exc:
+            if str(exc) == 'answer_must_identify_one_approved_entity':
+                retry = self.dialogue.begin(pending['decision'])
+                return {'status': 'blocked', 'reason': str(exc), 'review': None,
+                        **self._question_response(retry)}
             self.cancel()
-            return {'status': 'blocked', 'reason': str(exc),
-                    'review': None}
+            return {'status': 'blocked', 'reason': str(exc), 'review': None}
 
-    def execute(self, token, phrase):
-        if not self.executor:
+    def _save_conflict(self, proposal, snapshot):
+        self.pending_conflict = (deepcopy(proposal), time.monotonic() + 180)
+        return {'status': 'destination_conflict', 'review': None,
+                'conflict': snapshot['conflict'], 'read_only_os_snapshot': snapshot}
+
+    def resolve_conflict(self, name):
+        pending = self.pending_conflict
+        self.cancel()
+        if pending is None:
+            return {'status': 'blocked', 'reason': 'No destination conflict pending'}
+        proposal, expires = pending
+        try:
+            if time.monotonic() >= expires:
+                raise SafetyError('Destination conflict expired. Preview the command again.')
+            workspace = Workspace(self.config['roots'], self.config['apps'])
+            if workspace.truncated or workspace.registry.workspace_version != proposal['workspace_version']:
+                raise SafetyError('Workspace changed. Preview the command again.')
+            proposal['arguments']['new_name'] = safe_name(name)
+            snapshot = inspect_workspace_proposal(workspace, proposal)
+            if snapshot.get('conflict'):
+                return self._save_conflict(proposal, snapshot)
+            if snapshot['status'] != 'snapshot_passed':
+                raise SafetyError('read_only_preflight_' + snapshot['reason_code'])
+            executor = self.executor_factory(workspace)
+            review = executor.prepare(proposal, allow_copy_move_new_name=True)
+            self.executor = executor
+            return {'status': 'review_ready', 'review': review.preview(),
+                    'read_only_os_snapshot': snapshot,
+                    'verification': {'reason_code': 'destination_name_changed_score_unavailable'}}
+        except (ValueError, OSError) as exc:
+            return {'status': 'blocked', 'reason': str(exc), 'review': None}
+
+    def execute(self, token, phrase, *, automatic_search=False):
+        executor = self.executor
+        if executor is None:
             return {'status': 'blocked', 'reason': 'Prepare and review a command first'}
-        result = self.executor.execute(token, phrase)
+        if automatic_search:
+            if self.config.get('automatic_search') is not True:
+                return {'status': 'blocked', 'reason': 'Automatic search is disabled'}
+            result = executor.execute(token, None, automatic_search=True)
+        else:
+            result = executor.execute(token, phrase)
         trace = self.last_trace
         self.cancel()
         if trace is not None:

@@ -12,7 +12,7 @@ from typing import Any
 
 from src.policy.rules import proposal_fingerprint
 from src.integration.dry_run import _adapt_proposal
-from .workspace import Workspace, SafetyError, checked_path, safe_name
+from .workspace import Workspace, SafetyError, mutation_target
 
 _MUTATIONS = {'COPY_FILE', 'MOVE_FILE', 'RENAME_FILE', 'CREATE_FOLDER'}
 
@@ -74,19 +74,15 @@ def inspect_workspace_proposal(workspace: Workspace, proposal: dict | None) -> d
                 checks['source_single_link'] = source.stat().st_nlink == 1
                 if not checks['source_single_link']:
                     return _blocked(base, 'source_is_hardlinked')
-            if intent == 'RENAME_FILE':
-                target = source.parent / safe_name(args['new_name'])
-            else:
-                dest = workspace.entity_path(args['destination_id'], 'folder')
+            target = mutation_target(workspace, intent, args, source)
+            if intent != 'RENAME_FILE':
                 checks['destination_is_current_approved_folder'] = True
-                target = dest / (safe_name(args['new_name']) if intent == 'CREATE_FOLDER'
-                                 else source.name)
-            # No creation, deletion, movement or opening of writable handles.
-            target = checked_path(target, workspace.roots, exists=False)
             checks['target_inside_approved_roots'] = True
             checks['target_does_not_exist'] = not target.exists() and not target.is_symlink()
             if not checks['target_does_not_exist']:
-                return _blocked({**base, 'checks': checks}, 'target_already_exists')
+                return _blocked({**base, 'checks': checks, 'conflict': {
+                    'source': str(source) if source else None, 'target': str(target),
+                }}, 'target_already_exists')
             if intent == 'MOVE_FILE' and source.stat().st_dev != target.parent.stat().st_dev:
                 return _blocked({**base, 'checks': checks}, 'cross_volume_move_unsupported')
         else:

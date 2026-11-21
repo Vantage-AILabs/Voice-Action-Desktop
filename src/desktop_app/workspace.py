@@ -62,6 +62,16 @@ def checked_path(value, roots, *, exists=True):
     return resolved
 
 
+def mutation_target(workspace, intent, args, source):
+    if intent == 'RENAME_FILE':
+        folder = source.parent
+    else:
+        folder = workspace.entity_path(args['destination_id'], 'folder')
+    name = args.get('new_name')
+    return checked_path(folder / (safe_name(name) if name is not None else source.name),
+                        workspace.roots, exists=False)
+
+
 def digest(path):
     h = hashlib.sha256()
     with open(path, 'rb') as f:

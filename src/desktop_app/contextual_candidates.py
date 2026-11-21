@@ -17,6 +17,16 @@ _FIELD_ROLE_AND_TYPE = {
     'source_id': ('SOURCE', 'file'),
     'destination_id': ('DESTINATION', 'folder'),
 }
+def workspace_choices(workspace, field):
+    if field not in _FIELD_ROLE_AND_TYPE:
+        return ()
+    kind = _FIELD_ROLE_AND_TYPE[field][1]
+    rows = (r for r in workspace.registry.records if r['entity_type'] == kind)
+    return tuple(Candidate(r['entity_id'], r['name'], r['canonical_location'])
+                 for r in sorted(rows, key=lambda r: (r['name'].casefold(),
+                                                       r['canonical_location'].casefold())))
+
+
 _MIN_LEXICAL_SIMILARITY = 0.72  # suggestion-only, not an acceptance threshold
 
 
@@ -52,7 +62,6 @@ def contextual_candidates(workspace, observation: dict, field: str) -> tuple[Can
     scores = {
         item['entity_id']: item['score']
         for item in Resolver(workspace.registry).rank(mention, entity_type, k=5)
-        if not item['exact_alias']
     }
     if entity_type == 'file' and '.' not in mention:
         for record in workspace.registry.records:

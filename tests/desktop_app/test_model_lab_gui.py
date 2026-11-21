@@ -143,3 +143,45 @@ def test_v3_confirm_phrase_is_replaced_and_cleared_after_non_action(app):
     assert a.pending is None
     assert a.phrase.get() == ''
     assert 'No active confirmation' in a.confirmation_display.get()
+
+
+def test_approval_selection_survives_filter_and_discovery_does_not_revoke(app, monkeypatch):
+    a, gui = app
+    previous = gui.build_registry([{'Name': 'Unavailable', 'AppID': 'Missing.App'}],
+                                  approve_ids=['Missing.App'])
+    a.config['apps'] = previous
+    a.discovered = [{'Name': 'Same Name', 'AppID': 'One.App'},
+                    {'Name': 'Same Name', 'AppID': 'Two.App'}]
+    a.filter_apps()
+    a.apps.selection_set(0)
+    a.remember_selected_apps()
+    a.app_filter.set('Two.App')
+    a.apps.selection_set(0)
+    a.remember_selected_apps()
+    a.app_filter.set('One.App')
+    assert a.selected_apps == {'One.App', 'Two.App'}
+    assert a.apps.curselection() == (0,)
+
+    monkeypatch.setattr(a, 'job', lambda _, function, done: done(function()))
+    monkeypatch.setattr(gui, 'discover_start_apps', lambda: a.discovered)
+    monkeypatch.setattr(gui.messagebox, 'askyesno', lambda *_: True)
+    a.discover()
+    assert a.config['apps'] == previous
+    a.approve_apps()
+    assert {x['windows_app_id'] for x in a.config['apps']['entities']} == {
+        'Missing.App', 'One.App', 'Two.App'}
+
+
+def test_filtered_choice_submits_stable_id(app, monkeypatch):
+    a, _ = app
+    rows = [{'number': 1, 'entity_id': 'first', 'name': 'Notes.txt', 'detail': r'C:\East\Notes.txt'},
+            {'number': 2, 'entity_id': 'second', 'name': 'Notes.txt', 'detail': r'C:\West\Notes.txt'}]
+    a.prepared({'dialogue': {'status': 'awaiting_reply', 'field': 'source_id'},
+                'candidates': rows, 'review': None})
+    a.choice_filter.set('West')
+    assert a.choice_box.get(0).startswith('2. Notes.txt')
+    selected = []
+    monkeypatch.setattr(a, 'answer_clarification', lambda *, selected_id: selected.append(selected_id))
+    a.choice_box.selection_set(0)
+    a.select_choice()
+    assert selected == ['second']

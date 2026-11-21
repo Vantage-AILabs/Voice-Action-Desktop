@@ -28,7 +28,8 @@ _PROTECTED_NAMES = {
 }
 
 
-def prepare_manual_open_app(app_name: str, registry: dict, inventory: list[dict]) -> dict:
+def prepare_manual_open_app(app_name: str, registry: dict, inventory: list[dict], *,
+                            approved_app_id: str | None = None) -> dict:
     """Preview one locally approved app with a fresh Windows inventory."""
     result = {
         "status": "blocked", "reason_code": "invalid_target",
@@ -48,7 +49,8 @@ def prepare_manual_open_app(app_name: str, registry: dict, inventory: list[dict]
     try:
         # Check local registry content has its expected fingerprint. A stale or
         # edited registry cannot supply a valid authorization.
-        canonical = build_registry(inventory, previous=registry)
+        canonical = build_registry(inventory, previous=registry,
+                                   preserve_unavailable=approved_app_id is not None)
     except (TypeError, ValueError, KeyError):
         result["reason_code"] = "invalid_registry"
         return result
@@ -58,7 +60,8 @@ def prepare_manual_open_app(app_name: str, registry: dict, inventory: list[dict]
 
     selected = [entry for entry in registry.get("entities", [])
                 if isinstance(entry, dict)
-                and entry.get("name", "").casefold() == app_name.strip().casefold()]
+                and entry.get("name", "").casefold() == app_name.strip().casefold()
+                and (approved_app_id is None or entry.get("windows_app_id") == approved_app_id)]
     if len(selected) != 1:
         result["reason_code"] = "app_not_uniquely_approved"
         return result

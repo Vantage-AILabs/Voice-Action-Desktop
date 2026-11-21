@@ -14,6 +14,8 @@ on:
       - 'scripts/v3_stage1_model_lock.py'
       - 'docs/WINDOWS*'
       - '.github/workflows/windows-desktop-package.yml'
+  pull_request:
+    branches: [v3]
   workflow_dispatch:
 permissions:
   contents: read
@@ -43,6 +45,9 @@ jobs:
           tests/desktop_app/test_v2_clarification.py
           tests/desktop_app/test_v2_verifier_evidence.py
           tests/desktop_app/test_v2_contextual_candidates.py
+          tests/desktop_app/test_v4_clarification_reverification.py
+          tests/desktop_app/test_safety.py
+          tests/integration/test_dialogue_routing.py
           tests/packaging tests/integration/test_unified_nlu_runtime.py
           tests/integration/test_v2_nlu_modes.py
           tests/integration/test_windows_app_registry.py tests/integration/test_windows_preflight.py
