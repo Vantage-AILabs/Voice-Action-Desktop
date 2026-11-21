@@ -13,6 +13,7 @@ from v33_integration.pipeline import ResearchPipelineV33
 from .workspace import Workspace, SafetyError
 from .executor import ConfirmedExecutor
 from .clarification import complete_proposal
+from .clarification_reverification import research_rescore_clarification
 from .contextual_candidates import contextual_candidates
 from .verifier_evidence import inspect_workspace_proposal
 from .verifier_diagnostics import explain_verifier
@@ -331,6 +332,15 @@ class DesktopService:
             snapshot = inspect_workspace_proposal(workspace, revised)
             if snapshot['status'] != 'snapshot_passed':
                 raise ValueError('read_only_preflight_' + snapshot['reason_code'])
+            # Stage 04: a revised proposal is NOT bound to the original R2
+            # score. Try new NLU/Resolver/Verifier inference on explicit
+            # clarification context, with a NEW request ID. Show the score
+            # only when the fresh proposal exactly equals the selected action.
+            # Failure leaves Q_sem/Q_task UNKNOWN; manual review remains safe.
+            fresh_reverification = research_rescore_clarification(
+                observe_fn=observe, models=self.models, workspace=workspace,
+                original_asr=pending['asr'], answers=answers,
+                revised=revised, mode=pending['mode'])
             executor = self.executor_factory(workspace)
             review = executor.prepare(revised)
             self.executor = executor
@@ -340,17 +350,35 @@ class DesktopService:
                                       'missing_fields': [],
                                       'ambiguities': [],
                                       'clarification_source': 'explicit_user_answer'})
-            # Original verifier evidence cannot validate this changed proposal.
-            trace['verifier'].update({'state': 'not_scored_after_clarification',
-                                      'q_sem': None, 'q_task': None,
-                                      'task_head_validated': False})
+            # Never carry the *original* verifier score into a changed action.
+            new_score = fresh_reverification['verifier_result'] or {}
+            trace['verifier'].update({
+                'state': fresh_reverification['state'],
+                'status': new_score.get('status'),
+                'q_sem': new_score.get('q_sem'),
+                'q_task': new_score.get('q_task'),
+                'model_id': new_score.get('model_id'),
+                'calibration_id': new_score.get('calibration_id'),
+                'missing_mask': new_score.get('missing_mask'),
+                'task_head_validated': False,
+                'task_head_enabled': False,
+                'validation_scope': 'composite_text_research_only_not_deployable',
+                'clarification_reverification_reason': fresh_reverification['reason_code'],
+                'clarification_input_provenance': fresh_reverification['input_provenance'],
+            })
             trace['policy'].update({'route': 'manual_review_required',
                                     'reason_code': 'clarified_proposal_requires_confirmation'})
-            diagnostic_observation = dict(fresh)
-            diagnostic_observation['action_proposal'] = revised
-            diagnostic_observation['verifier_result'] = None
-            diagnostic_observation['verifier_state'] = 'not_scored_after_clarification'
+            diagnostic_observation = dict(fresh_reverification['observation'] or fresh)
+            if fresh_reverification['observation'] is None:
+                diagnostic_observation['action_proposal'] = revised
+                diagnostic_observation['verifier_result'] = None
+                diagnostic_observation['verifier_state'] = 'not_scored_after_clarification'
             verification = explain_verifier(diagnostic_observation, snapshot)
+            verification['clarification_reverification_reason'] = fresh_reverification['reason_code']
+            verification['input_provenance'] = fresh_reverification['input_provenance']
+            verification['calibration_scope'] = 'composite_text_research_only_not_real_domain'
+            verification['task_head_validated'] = False
+            verification['research_score_authorizes_execution'] = False
             trace['read_only_os_snapshot'] = snapshot
             trace['verification_diagnostics'] = verification
             trace['execution'] = {'status': 'awaiting_manual_confirmation',
@@ -360,7 +388,13 @@ class DesktopService:
             return {'status': 'review_ready', 'observation': fresh,
                     'clarified_proposal': revised, 'review': review.preview(),
                     'trace': trace, 'read_only_os_snapshot': snapshot,
-                    'verification': verification}
+                    'verification': verification,
+                    'clarification_reverification': {
+                        'state': fresh_reverification['state'],
+                        'reason_code': fresh_reverification['reason_code'],
+                        'input_provenance': fresh_reverification['input_provenance'],
+                        'execution_authorized': False,
+                    }}
         except (ValueError, OSError) as exc:
             self.cancel()
             return {'status': 'blocked', 'reason': str(exc),
