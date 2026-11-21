@@ -60,6 +60,25 @@ def inspect_full_release(path):
     trained = json.loads((root / "TRAINING_COMPLETE.json").read_text(encoding="utf-8"))
     verified = json.loads((root / "TWO_HEAD_RELOAD_VERIFIED.json").read_text(encoding="utf-8"))
     calibration = json.loads((root / "SYNTHETIC_CALIBRATION_ONLY.json").read_text(encoding="utf-8"))
+    # R3 is opt-in: a companion scope file is mandatory to enable FIND_FILE
+    # semantic scoring. R2 and all earlier full releases remain unchanged.
+    find_file_semantic_trained = final.get("find_file_semantic_trained") is True
+    scope_path = root / "FIND_FILE_SCOPE.json"
+    if find_file_semantic_trained:
+        if not scope_path.is_file():
+            raise ValueError("Missing R3 FIND_FILE_SCOPE.json")
+        scope = json.loads(scope_path.read_text(encoding="utf-8"))
+        if (scope.get("schema") != "v3-find-file-r3-semantics-1"
+                or scope.get("semantic_eligible") is not True
+                or scope.get("task_eligible") is not False
+                or scope.get("production_deployment_authorized") is not False
+                or final.get("find_file_task_head_trained") is not False
+                or scope.get("training_data_manifest_sha256")
+                   != final.get("r3_data_manifest_sha256")
+                or calibration.get("find_file_task_head_eligible") is not False):
+            raise ValueError("Invalid R3 FIND_FILE semantic-only scope")
+    elif scope_path.exists() or final.get("find_file_semantic_trained") is not None:
+        raise ValueError("Unexpected FIND_FILE capability metadata")
     checkpoint_sha = _digest(root / "model.safetensors")
     if (final.get("schema") != EXPECTED_SCHEMA
             or final.get("full_model_sha256") != checkpoint_sha
@@ -99,6 +118,7 @@ def inspect_full_release(path):
         "selected_best_epoch": final["selected_best_epoch"],
         "feature_schema_version": FEATURE_SCHEMA_VERSION,
         "deployable": False,
+        "find_file_semantic_trained": find_file_semantic_trained,
     }
 
 
@@ -189,6 +209,12 @@ class FullDualHeadResearchScorer:
         result = ResearchScore(rid, fp, FEATURE_SCHEMA_VERSION, producer,
                                model_id=self.model_id, calibration_id=self.calibration_id)
         try:
+            # R2 never scores FIND_FILE. R3 only opts into semantic scoring;
+            # the Task head remains unavailable until independently verified
+            # search-result evidence and labels exist.
+            eligible = dict(REQUIRED)
+            if self.details.get("find_file_semantic_trained") is True:
+                eligible["FIND_FILE"] = {"query": "QUERY"}
             text = ad.get("recognized_text")
             if (not isinstance(text, str) or not text.strip()
                     or ad.get("schema_version") != "0.1"
@@ -199,7 +225,7 @@ class FullDualHeadResearchScorer:
                     or nd.get("intent") != pd.get("intent")
                     or not all(producer.values())
                     or registry_id(self.registry) != resolver_config_id
-                    or pd.get("intent") not in REQUIRED):
+                    or pd.get("intent") not in eligible):
                 result.status = "invalid_identity_or_non_scoring_intent"
                 return result
             from v33_integration.dual_head import as_registry
@@ -211,7 +237,7 @@ class FullDualHeadResearchScorer:
             if proof.get("state") != "registry_verified":
                 result.status = "unresolved_or_unverified_registry"
                 return result
-            required = REQUIRED[pd["intent"]]
+            required = eligible[pd["intent"]]
             spans = sorted([data(s) for s in nd.get("slot_spans", ())],
                            key=lambda x: x["start"])
             if len(spans) != len(required):
@@ -270,18 +296,22 @@ class FullDualHeadResearchScorer:
             if not isfinite(sl) or not isfinite(tl):
                 result.status = "invalid_model_logits"
                 return result
-            result.semantic_logit, result.task_logit = sl, tl
+            is_find = pd["intent"] == "FIND_FILE"
+            result.semantic_logit = sl
+            result.task_logit = None if is_find else tl
             result.q_sem = _sigmoid(sl / self.temperatures["sem"])
-            result.q_task = _sigmoid(tl / self.temperatures["task"])
+            result.q_task = None if is_find else _sigmoid(tl / self.temperatures["task"])
             # They are real neural outputs on current input, but TRAINED /
             # CALIBRATED ONLY against synthetic proxies. No deployable Q_task.
             # Q_task is ON and scored on every eligible proposal.
             # The legacy validated flag represents deployment, not availability.
-            result.task_head_enabled = True
-            result.task_head_synthetic_evaluated = True
-            result.validation_scope = "synthetic_full_colab_v3_both_heads"
+            result.task_head_enabled = not is_find
+            result.task_head_synthetic_evaluated = not is_find
+            result.validation_scope = ("synthetic_find_file_semantic_only"
+                                       if is_find else "synthetic_full_colab_v3_both_heads")
             result.task_head_validated = False
-            result.status = "research_dual_calibrated"
+            result.status = ("research_semantic_only_find_file"
+                             if is_find else "research_dual_calibrated")
             return result
         except (TypeError, ValueError, KeyError, IndexError, AttributeError):
             result.status = "invalid_or_incomplete_runtime_evidence"
