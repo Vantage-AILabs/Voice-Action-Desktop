@@ -4,6 +4,7 @@ from contextlib import nullcontext, ExitStack
 from dataclasses import dataclass, asdict
 import json
 import os
+import re
 from pathlib import Path
 import secrets
 import time
@@ -176,7 +177,9 @@ class ConfirmedExecutor:
         return checks
 
     def _search(self, query):
-        # Read-only, literal substring matching, bounded and no link following.
+        # Read-only substring matching, bounded and no link following.
+        literal = query.casefold()
+        spoken_pdf = re.sub(r'\s+dot\s+pdf\Z', '.pdf', literal)
         results = []
         truncated = False
         visited = 0
@@ -190,7 +193,8 @@ class ConfirmedExecutor:
                         break
                     dirs[:] = [d for d in sorted(dirs) if self.workspace._eligible(Path(current)/d)]
                     for name in sorted(files):
-                        if query.casefold() not in name.casefold():
+                        filename = name.casefold()
+                        if literal not in filename and spoken_pdf not in filename:
                             continue
                         path = Path(current)/name
                         try:
