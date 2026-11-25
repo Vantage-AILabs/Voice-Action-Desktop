@@ -47,9 +47,10 @@ def discover_start_apps(*, runner=None) -> list[dict]:
         "[Console]::OutputEncoding = New-Object System.Text.UTF8Encoding($false); "
         "Get-StartApps | Select-Object Name, AppID | ConvertTo-Json -Compress -Depth 3"
     )
+    options = {"creationflags": subprocess.CREATE_NO_WINDOW} if runner is None else {}
     result = (runner or subprocess.run)(
         ["powershell.exe", "-NoProfile", "-NonInteractive", "-Command", command],
-        capture_output=True, text=True, encoding="utf-8-sig", timeout=45, check=True,
+        capture_output=True, text=True, encoding="utf-8-sig", timeout=45, check=True, **options,
     )
     return parse_start_apps_json(result.stdout)
 

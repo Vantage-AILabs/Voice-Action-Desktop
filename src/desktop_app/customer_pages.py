@@ -1,16 +1,17 @@
 """Permissions, model configuration, and preferences for the Qt application."""
 from __future__ import annotations
 
+from copy import deepcopy
 import json
 from pathlib import Path
 from uuid import uuid4
 
 from PySide6.QtCore import QSignalBlocker, QSize, Qt, QUrl
-from PySide6.QtGui import QDesktopServices
+from PySide6.QtGui import QColor, QDesktopServices, QIcon, QPainter, QPixmap
 from PySide6.QtWidgets import (
-    QAbstractItemView, QComboBox, QFileDialog, QFormLayout,
-    QHBoxLayout, QKeySequenceEdit, QLineEdit, QListWidget, QListWidgetItem, QMessageBox,
-    QPlainTextEdit, QSizePolicy, QTabWidget, QVBoxLayout, QWidget,
+    QAbstractItemView, QDialog, QFileDialog, QFormLayout,
+    QGridLayout, QHBoxLayout, QKeySequenceEdit, QLineEdit, QListWidget, QListWidgetItem, QMessageBox,
+    QPlainTextEdit, QSizePolicy, QVBoxLayout, QWidget,
 )
 
 from src.integration.windows_apps import build_registry, discover_start_apps
@@ -20,7 +21,7 @@ from .model_setup import MANIFEST, find_release, prepare_models, safe_extract
 from .models import COMPONENTS, DEVICE_OPTIONS, inspect_release, validate_spec
 from .service import observe
 from .workspace import Workspace, approved_root
-from .customer_style import AppSwitch, CheckBox, button, label, panel
+from .customer_style import PALETTES, AppSwitch, CheckBox, GlassComboBox, GlassTabs, GlassWorkspace, appearance_style, button, label, panel
 
 USER_ROLE = Qt.ItemDataRole.UserRole
 MODEL_LABELS = {"whisper": "Whisper", "qwen": "Qwen", "distilbert": "DistilBERT T36",
@@ -53,10 +54,41 @@ def row(*widgets):
     return layout
 
 
+def permission_dialog(parent, title, width=540, height=0):
+    dialog = QDialog(parent)
+    dialog.setWindowTitle(title)
+    dialog.setMinimumWidth(width)
+    if height:
+        dialog.resize(width, height)
+    config = parent.owner.config
+    theme = config.get("theme")
+    texture = config.get("glass_texture")
+    palette = config.get("color_palette", "ember")
+    backdrop = GlassWorkspace()
+    backdrop.setStyleSheet(appearance_style(theme, texture, palette))
+    backdrop.set_appearance(theme, texture, palette, config.get("reduce_motion") is True,
+                            config.get("motion_speed", 1.0))
+    outer = QVBoxLayout(dialog)
+    outer.setContentsMargins(0, 0, 0, 0)
+    outer.addWidget(backdrop)
+    container = QVBoxLayout(backdrop)
+    container.setContentsMargins(14, 14, 14, 14)
+    card, fields = panel()
+    container.addWidget(card)
+    return dialog, fields
+
+
 def approve(parent, title, details):
-    return QMessageBox.question(parent, title, details,
-                                QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.Cancel,
-                                QMessageBox.StandardButton.Cancel) == QMessageBox.StandardButton.Yes
+    dialog, fields = permission_dialog(parent, title)
+    fields.addWidget(label(title, "heading", wrap=True))
+    fields.addWidget(label(details, wrap=True))
+    accept = button("Confirm", "primary")
+    cancel = button("Cancel")
+    accept.clicked.connect(dialog.accept)
+    cancel.clicked.connect(dialog.reject)
+    cancel.setFocus()
+    fields.addLayout(row(accept, cancel))
+    return dialog.exec() == QDialog.DialogCode.Accepted
 
 
 class PermissionsPage(QWidget):
@@ -67,7 +99,7 @@ class PermissionsPage(QWidget):
         self.picked = set()
         outer = QVBoxLayout(self)
         outer.setContentsMargins(0, 0, 0, 0)
-        tabs = QTabWidget(objectName="permissionTabs")
+        tabs = GlassTabs()
         outer.addWidget(tabs)
         apps, app_layout = panel()
         tabs.addTab(apps, "Applications")
@@ -88,8 +120,22 @@ class PermissionsPage(QWidget):
         revoke.setEnabled(False)
         self.approved.itemSelectionChanged.connect(lambda: revoke.setEnabled(bool(self.approved.selectedItems())))
         revoke.clicked.connect(self.revoke_apps)
-        app_layout.addLayout(row(self.discover_button))
+        self.approve_all = button("Approve all discovered apps")
+        self.approve_all.clicked.connect(self.approve_discovered_apps)
+        app_layout.addLayout(row(self.discover_button, self.approve_all))
+        self.permission_bar, controls = panel(margin=10)
+        self.permission_message = label("", wrap=True)
+        self.permission_apply = button("Approve", "primary")
+        self.permission_apply.clicked.connect(self.apply_permission_action)
+        cancel_permission = button("Dismiss")
+        cancel_permission.clicked.connect(self.permission_bar.hide)
+        controls.addWidget(self.permission_message)
+        controls.addLayout(row(self.permission_apply, cancel_permission))
+        self.permission_bar.hide()
+        app_layout.addWidget(self.permission_bar)
         app_layout.addWidget(self.app_query)
+        self.discovery_hint = label("Choose Discover installed apps to populate this list.", "muted", wrap=True)
+        app_layout.addWidget(self.discovery_hint)
         app_layout.addWidget(self.installed, 2)
         self.count = label("0 selected", "caption")
         app_layout.addLayout(row(self.add_apps, self.count))
@@ -112,7 +158,9 @@ class PermissionsPage(QWidget):
         remove_root.setEnabled(False)
         self.folders.itemSelectionChanged.connect(lambda: remove_root.setEnabled(bool(self.folders.selectedItems())))
         remove_root.clicked.connect(self.revoke_folders)
-        folder_layout.addLayout(row(add_root, remove_root))
+        add_selected = button("Approve multiple folders")
+        add_selected.clicked.connect(self.add_folders)
+        folder_layout.addLayout(row(add_root, add_selected, remove_root))
         self.refresh_apps()
         self.refresh_folders()
 
@@ -152,7 +200,7 @@ class PermissionsPage(QWidget):
                 content.setContentsMargins(10, 4, 10, 4)
                 labels = QVBoxLayout()
                 labels.setSpacing(1)
-                for value, role in ((name, None), (app_id, "caption")):
+                for value, role in ((name, None),):
                     title = label(value, role)
                     title.setSizePolicy(QSizePolicy.Policy.Ignored, QSizePolicy.Policy.Preferred)
                     title.setAttribute(Qt.WidgetAttribute.WA_TransparentForMouseEvents)
@@ -160,13 +208,17 @@ class PermissionsPage(QWidget):
                 content.addLayout(labels, 1)
                 toggle = AppSwitch(checked=app_id in active,
                                    reduce_motion=lambda: self.config.get("reduce_motion") is True)
-                toggle.setAccessibleName(f"Approve {name} ({app_id})")
+                toggle.setAccessibleName(f"Allow Voice Action to open {name}")
                 toggle.clicked.connect(lambda _, key=app_id, caption=name, control=toggle:
                                        self.toggle_app(key, caption, control))
                 content.addWidget(toggle)
                 self.installed.setItemWidget(item, entry)
         self.installed.blockSignals(False)
+        if self.inventory is not None:
+            self.discovery_hint.setText("No installed apps match this search." if query else "No installed apps were found.")
+        self.discovery_hint.setVisible(self.installed.count() == 0)
         self.refresh_approved(current_ids)
+        self.approve_all.setEnabled(bool(current_ids - active))
         self.count.setText(f"{len(self.picked)} selected across filters")
         self.add_apps.setEnabled(bool(self.picked))
 
@@ -177,7 +229,7 @@ class PermissionsPage(QWidget):
         for app in self.config["apps"]["entities"]:
             app_id = app["windows_app_id"]
             missing = "  (unavailable)" if self.inventory is not None and app_id not in current_ids else ""
-            add_item(self.approved, f"{app['name']}  |  {app_id}{missing}", app_id)
+            add_item(self.approved, f"{app['name']}{missing}", app_id)
 
     def discover(self):
         def done(apps):
@@ -187,25 +239,94 @@ class PermissionsPage(QWidget):
             self.owner.notice(f"{len(apps)} installed applications found.")
         self.owner.run_job("Discovering installed applications...", discover_start_apps, done)
 
+    def permission_prompt(self, message, caption, action):
+        self.permission_message.setText(message)
+        self.permission_apply.setText(caption)
+        self.permission_action = action
+        self.permission_bar.show()
+        self.owner.animate_surface(self.permission_bar)
+
+    def apply_permission_action(self):
+        if self.permission_action():
+            self.permission_bar.hide()
+
     def toggle_app(self, app_id, name, control):
         enabled = not control.isChecked()
-        title = "Approve this application?" if enabled else "Revoke this app permission?"
-        if not approve(self, title, f"{name}  |  {app_id}"):
-            return
+        before = deepcopy(self.config["apps"])
+        if self.save_switch(app_id, enabled):
+            after = deepcopy(self.config["apps"])
+
+            def undo():
+                if self.config["apps"] != after:
+                    self.owner.notice("Permissions changed. Approve the app again from its row.")
+                    return True
+                try:
+                    self.owner.update_settings(apps=before)
+                except (OSError, ValueError) as exc:
+                    self.owner.notice(str(exc), error=True)
+                    return False
+                self.sync_switch(app_id, not enabled)
+                return True
+
+            verb = "granted to" if enabled else "revoked for"
+            self.permission_prompt(f"Permission {verb} {name}.", "Undo", undo)
+
+    def save_switch(self, app_id, enabled):
         changes = {"approve_ids": [app_id]} if enabled else {"revoke_ids": [app_id]}
-        if self.change_apps(**changes):
-            self.picked.discard(app_id)
-            control.setChecked(enabled)
-            self.remember_apps()
-            self.refresh_approved()
+        if not self.change_apps(**changes):
+            return False
+        self.sync_switch(app_id, enabled)
+        return True
+
+    def sync_switch(self, app_id, enabled):
+        self.picked.discard(app_id)
+        for index in range(self.installed.count()):
+            item = self.installed.item(index)
+            if item.data(USER_ROLE) == app_id:
+                entry = self.installed.itemWidget(item)
+                control = entry.findChild(AppSwitch) if entry else None
+                if control is not None:
+                    control.setChecked(enabled)
+                break
+        self.remember_apps()
+        self.refresh_approved()
+        active = {item["windows_app_id"] for item in self.config["apps"]["entities"]}
+        self.approve_all.setEnabled(any(item["AppID"] not in active for item in self.inventory or ()))
 
     def approve_apps(self):
         chosen = [item for item in self.inventory or () if item["AppID"] in self.picked]
-        names = "\n".join(f"{item['Name']}  |  {item['AppID']}" for item in chosen)
-        if chosen and approve(self, "Approve these applications?", names):
-            self.change_apps(approve_ids=[item["AppID"] for item in chosen])
-            self.picked.clear()
-            self.refresh_apps()
+        self.review_app_batch(chosen)
+
+    def approve_discovered_apps(self):
+        active = {item["windows_app_id"] for item in self.config["apps"]["entities"]}
+        self.review_app_batch([item for item in self.inventory or () if item["AppID"] not in active])
+
+    def review_app_batch(self, chosen):
+        if not chosen:
+            return
+        dialog, layout = permission_dialog(self, "Review applications", 560, 440)
+        layout.addWidget(label("Uncheck any apps you do not want to approve.", wrap=True))
+        choices = choice_list()
+        for app in chosen:
+            item = add_item(choices, f"{app['Name']}  |  {app['AppID']}", app["AppID"])
+            item.setFlags(item.flags() | Qt.ItemFlag.ItemIsUserCheckable)
+            item.setCheckState(Qt.CheckState.Checked)
+        layout.addWidget(choices)
+        save = button("Approve checked", "primary")
+        cancel = button("Cancel")
+        cancel.clicked.connect(dialog.reject)
+
+        def commit():
+            ids = [choices.item(i).data(USER_ROLE) for i in range(choices.count())
+                   if choices.item(i).checkState() == Qt.CheckState.Checked]
+            if ids and self.change_apps(approve_ids=ids):
+                self.picked.difference_update(ids)
+                self.refresh_apps()
+                dialog.accept()
+
+        save.clicked.connect(commit)
+        layout.addLayout(row(save, cancel))
+        dialog.exec()
 
     def revoke_apps(self):
         chosen = self.approved.selectedItems()
@@ -242,6 +363,49 @@ class PermissionsPage(QWidget):
         except (OSError, ValueError) as exc:
             self.owner.notice(str(exc), error=True)
 
+    def add_folders(self):
+        dialog, box = permission_dialog(self, "Review workspace folders", 560, 360)
+        selected = choice_list(multiple=True)
+        box.addWidget(selected)
+        add = button("Add folder")
+        remove = button("Remove selected")
+        approve_all = button("Approve folders", "primary")
+        cancel = button("Cancel")
+
+        def pick():
+            folder = QFileDialog.getExistingDirectory(dialog, "Choose a workspace folder")
+            if not folder:
+                return
+            try:
+                path = str(approved_root(folder))
+                if path not in self.config["roots"] and all(
+                        selected.item(i).text() != path for i in range(selected.count())):
+                    add_item(selected, path, path)
+            except (OSError, ValueError) as exc:
+                self.owner.notice(str(exc), error=True)
+
+        def remove_picked():
+            for item in selected.selectedItems():
+                selected.takeItem(selected.row(item))
+
+        def commit():
+            if selected.count():
+                try:
+                    additions = [str(approved_root(selected.item(i).text())) for i in range(selected.count())]
+                    self.owner.update_settings(roots=[*self.config["roots"], *additions])
+                except (OSError, ValueError) as exc:
+                    self.owner.notice(str(exc), error=True)
+                    return
+                self.refresh_folders()
+                dialog.accept()
+
+        add.clicked.connect(pick)
+        remove.clicked.connect(remove_picked)
+        approve_all.clicked.connect(commit)
+        cancel.clicked.connect(dialog.reject)
+        box.addLayout(row(add, remove, approve_all, cancel))
+        dialog.exec()
+
     def revoke_folders(self):
         values = {item.data(USER_ROLE) for item in self.folders.selectedItems()}
         if values and approve(self, "Revoke these workspace permissions?", "\n".join(sorted(values))):
@@ -261,18 +425,29 @@ class ModelsPage(QWidget):
         profile, layout = panel()
         outer.addWidget(profile)
         layout.addWidget(label("Assistant models", "heading"))
-        self.summary = label("", "muted", wrap=True)
-        layout.addWidget(self.summary)
+        self.model_status_rows = QVBoxLayout()
+        layout.addLayout(self.model_status_rows)
         load = button("Load saved models", "primary")
         load.clicked.connect(lambda: window.load_models())
         download = button("Find or download releases")
         download.clicked.connect(self.prepare_releases)
         layout.addLayout(row(load, download))
         lab, box = panel()
+        advanced = button("Advanced model settings")
+        advanced.setCheckable(True)
+        def show_advanced(visible):
+            lab.setVisible(visible)
+            if visible:
+                window.animate_surface(lab)
+
+        advanced.toggled.connect(show_advanced)
+        outer.addWidget(advanced, alignment=Qt.AlignmentFlag.AlignLeft)
         outer.addWidget(lab, 1)
+        lab.hide()
+        outer.addStretch(1)
         box.addWidget(label("Model Lab", "heading"))
         box.addWidget(label("Configure local releases or test them in an isolated session.", "muted"))
-        self.component = QComboBox()
+        self.component = GlassComboBox()
         for component in COMPONENTS:
             self.component.addItem(MODEL_LABELS[component], component)
         box.addWidget(self.component)
@@ -292,7 +467,7 @@ class ModelsPage(QWidget):
             form.addRow(title, line)
             self.fields[key] = field
             self.field_rows[key] = line
-        self.device = QComboBox()
+        self.device = GlassComboBox()
         form.addRow("Device", self.device)
         box.addLayout(form)
         save = button("Save model settings", "primary")
@@ -303,7 +478,10 @@ class ModelsPage(QWidget):
         import_zip.clicked.connect(self.import_archive)
         source = button("Release source")
         source.clicked.connect(self.open_source)
+        retry = button("Reload this model")
+        retry.clicked.connect(lambda: window.load_models(self.component.currentData()))
         box.addLayout(row(save, inspect, import_zip, source))
+        box.addWidget(retry, alignment=Qt.AlignmentFlag.AlignLeft)
         self.test_text = QLineEdit(placeholderText="Enter a sample command for Model Lab")
         box.addWidget(self.test_text)
         self.test_button = button("Run isolated test")
@@ -320,16 +498,32 @@ class ModelsPage(QWidget):
         self.refresh_status()
 
     def refresh_status(self):
-        state = []
+        while self.model_status_rows.count():
+            self.owner._dispose_item(self.model_status_rows.takeAt(0))
+        roles = {
+            "whisper": "Speech to text", "distilbert": "Command interpretation",
+            "qwen": "Command interpretation", "verifier": "Action verification",
+        }
         for name in COMPONENTS:
+            if name == "qwen" and not self.owner.config["models"].get(name, {}).get("path"):
+                continue
             if name in self.owner.daily.loaded:
                 status = "Loaded"
             elif name in self.owner.daily.errors:
-                status = "Load failed"
+                status = f"Load failed: {self.owner.daily.errors[name]}"
             else:
                 status = "Configured" if self.owner.config["models"].get(name, {}).get("path") else "Not configured"
-            state.append(f"{MODEL_LABELS[name]}  {status}")
-        self.summary.setText("    -    ".join(state))
+            device = self.owner.config["models"].get(name, {}).get("device")
+            device_label = f" | {device}" if device else ""
+            message = label(f"{MODEL_LABELS[name]} | {roles[name]} | {status}{device_label}", wrap=True)
+            status_row = QHBoxLayout()
+            status_row.addWidget(message, 1)
+            if name in self.owner.daily.errors:
+                retry = button("Retry")
+                retry.setAccessibleName(f"Retry {MODEL_LABELS[name]}")
+                retry.clicked.connect(lambda _, component=name: self.owner.load_models(component))
+                status_row.addWidget(retry)
+            self.model_status_rows.addLayout(status_row)
 
     def change_component(self):
         if self.active_component is not None:
@@ -463,11 +657,23 @@ class SettingsPage(QWidget):
         super().__init__()
         outer = QVBoxLayout(self)
         outer.setContentsMargins(0, 0, 0, 0)
-        card, layout = panel()
-        outer.addWidget(card)
-        outer.addStretch(1)
+        tabs = GlassTabs()
+        tabs.setAccessibleName("Settings categories")
+        outer.addWidget(tabs)
+
+        def section(title):
+            page = QWidget(objectName="body")
+            column = QVBoxLayout(page)
+            column.setContentsMargins(0, 0, 0, 0)
+            card, fields = panel()
+            column.addWidget(card)
+            column.addStretch(1)
+            tabs.addTab(page, title)
+            return fields
+
+        layout = section("Commands")
         layout.addWidget(label("Command interpretation", "heading"))
-        self.mode = QComboBox()
+        self.mode = GlassComboBox()
         for display, mode in zip(MODE_LABELS, V3_DAILY_MODES):
             self.mode.addItem(display, mode)
         self.mode.setCurrentIndex(self.mode.findData(window.config["nlu_mode"]))
@@ -475,7 +681,7 @@ class SettingsPage(QWidget):
             lambda _: self.save_choice(window, "nlu_mode", self.mode.currentData(), self.mode,
                                        lambda current: self.mode.setCurrentIndex(self.mode.findData(current))))
         layout.addWidget(self.mode)
-        layout.addSpacing(12)
+        layout = section("Confirmation")
         layout.addWidget(label("Confirmation", "heading"))
         auto = CheckBox("Run read-only file searches automatically")
         auto.setChecked(window.config.get("automatic_search") is True)
@@ -488,7 +694,7 @@ class SettingsPage(QWidget):
                                                                 lambda current: app_open.setChecked(current is True)))
         layout.addWidget(app_open)
         layout.addWidget(label("File changes always need explicit voice or typed confirmation.", "muted"))
-        layout.addSpacing(12)
+        layout = section("Voice")
         layout.addWidget(label("Voice interaction", "heading"))
         spoken = CheckBox("Read clarification and confirmation prompts aloud")
         spoken.setChecked(window.config.get("spoken_prompts", True) is True)
@@ -510,13 +716,130 @@ class SettingsPage(QWidget):
         layout.addLayout(row(self.shortcut_editor, save_shortcut))
         self.shortcut_help = label(self.shortcut_instruction(window), "muted", wrap=True)
         layout.addWidget(self.shortcut_help)
-        layout.addSpacing(12)
+        layout = section("Appearance")
         layout.addWidget(label("Appearance", "heading"))
+        appearance = QFormLayout()
+        for key, caption, values, default in (
+            ("theme", "Theme", ("Dark", "Light"), "dark"),
+            ("glass_texture", "Glass texture", ("Realistic", "Natural", "Soft"), "realistic"),
+        ):
+            selector = GlassComboBox()
+            selector.setAccessibleName(caption)
+            for value in values:
+                selector.addItem(value, value.lower())
+            index = selector.findData(window.config.get(key, default))
+            selector.setCurrentIndex(index if index >= 0 else selector.findData(default))
+            selector.currentIndexChanged.connect(
+                lambda _, setting=key, control=selector, fallback=default: self.save_choice(
+                    window, setting, control.currentData(), control,
+                    lambda current: control.setCurrentIndex(control.findData(current or fallback))))
+            appearance.addRow(caption, selector)
+        palette = GlassComboBox()
+        palette.setAccessibleName("Color palette")
+        palette.setIconSize(QSize(74, 18))
+        for key, (display, accent, glow_a, glow_b, base, paper) in PALETTES.items():
+            swatch = QPixmap(148, 36)
+            swatch.setDevicePixelRatio(2)
+            swatch.fill(Qt.GlobalColor.transparent)
+            with QPainter(swatch) as painter:
+                painter.setRenderHint(QPainter.RenderHint.Antialiasing)
+                painter.setPen(QColor("#808892"))
+                for index, color in enumerate((base, glow_b, glow_a, accent, paper)):
+                    painter.setBrush(QColor(color))
+                    painter.drawRoundedRect(1 + index * 15, 2, 12, 14, 3, 3)
+            palette.addItem(QIcon(swatch), display, key)
+        index = palette.findData(window.config.get("color_palette", "ember"))
+        palette.setCurrentIndex(index if index >= 0 else palette.findData("ember"))
+        palette.currentIndexChanged.connect(
+            lambda _: self.save_choice(window, "color_palette", palette.currentData(), palette,
+                                       lambda current: palette.setCurrentIndex(palette.findData(current or "ember"))))
+        appearance.addRow("Color palette", palette)
+        layout.addLayout(appearance)
+        layout.addWidget(label("Palette gallery", "heading"))
+        gallery = QGridLayout()
+        gallery.setSpacing(8)
+        cards = []
+        for index, (key, (display, accent, glow_a, _, base, paper)) in enumerate(PALETTES.items()):
+            sample = QPixmap(112, 36)
+            sample.fill(QColor(base))
+            with QPainter(sample) as painter:
+                painter.setRenderHint(QPainter.RenderHint.Antialiasing)
+                tint = QColor(glow_a)
+                tint.setAlpha(110)
+                painter.setPen(Qt.PenStyle.NoPen)
+                painter.setBrush(tint)
+                painter.drawRoundedRect(6, 5, 100, 26, 7, 7)
+                painter.setBrush(QColor(accent))
+                painter.drawRoundedRect(76, 12, 23, 12, 5, 5)
+                painter.setPen(QColor(paper))
+                painter.drawText(13, 22, "Aa")
+            card = button(display)
+            card.setIcon(QIcon(sample))
+            card.setIconSize(QSize(96, 31))
+            card.setCheckable(True)
+            card.setAccessibleName(f"{display} palette")
+            cards.append(card)
+            gallery.addWidget(card, index // 3, index % 3)
+
+        pending = None
+        apply_palette = button("Apply palette", "primary")
+        discard_palette = button("Discard preview")
+        preview_note = label("", "caption", wrap=True)
+
+        def sync_palette_cards():
+            nonlocal pending
+            pending = None
+            for index, card in enumerate(cards):
+                card.setChecked(index == palette.currentIndex())
+            apply_palette.setEnabled(False)
+            discard_palette.setEnabled(False)
+            preview_note.setText(f"Current palette: {palette.currentText()}")
+
+        def choose_palette(index):
+            nonlocal pending
+            pending = index
+            for position, card in enumerate(cards):
+                card.setChecked(position == index)
+            changed = index != palette.currentIndex()
+            apply_palette.setEnabled(changed)
+            discard_palette.setEnabled(changed)
+            preview_note.setText(f"Selected: {palette.itemText(index)} | Current: {palette.currentText()}")
+
+        def commit_palette():
+            if pending is not None:
+                palette.setCurrentIndex(pending)
+                sync_palette_cards()
+
+        for index, card in enumerate(cards):
+            card.clicked.connect(lambda _, index=index: choose_palette(index))
+        palette.currentIndexChanged.connect(sync_palette_cards)
+        apply_palette.clicked.connect(commit_palette)
+        discard_palette.clicked.connect(sync_palette_cards)
+        sync_palette_cards()
+        layout.addWidget(preview_note)
+        layout.addLayout(row(apply_palette, discard_palette))
+        layout.addLayout(gallery)
         motion = CheckBox("Reduce motion")
         motion.setChecked(window.config.get("reduce_motion") is True)
         motion.toggled.connect(lambda state: self.save_choice(window, "reduce_motion", state, motion,
                                                              lambda current: motion.setChecked(current is True)))
         layout.addWidget(motion)
+        layout = section("Developer options")
+        layout.addWidget(label("Animation speed", "heading"))
+        speed = GlassComboBox()
+        speed.setAccessibleName("Animation speed")
+        for rate in (.5, .75, 1., 1.25, 1.5):
+            speed.addItem(f"{rate:g}×", rate)
+        index = speed.findData(window.config.get("motion_speed", 1.0))
+        speed.setCurrentIndex(index if index >= 0 else speed.findData(1.0))
+        speed.currentIndexChanged.connect(
+            lambda _: self.save_choice(window, "motion_speed", speed.currentData(), speed,
+                                       lambda value: speed.setCurrentIndex(speed.findData(value or 1.0))))
+        layout.addWidget(speed)
+        sample = button("Preview motion", "primary")
+        layout.addWidget(sample, alignment=Qt.AlignmentFlag.AlignLeft)
+        layout.addWidget(label("Changes visual animation speed only. Reduce motion takes priority.", "muted", wrap=True))
+        tabs.currentChanged.connect(lambda index: window.animate_surface(tabs.widget(index)))
 
     @staticmethod
     def shortcut_instruction(window):
