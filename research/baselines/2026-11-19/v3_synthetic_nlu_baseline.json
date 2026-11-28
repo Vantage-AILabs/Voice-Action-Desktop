@@ -1,0 +1,154 @@
+{
+  "schema_version": "v3-frozen-synthetic-nlu-baseline-20261119-1",
+  "date": "2026-11-19",
+  "branch": "v3",
+  "status": "FROZEN",
+  "domain": "synthetic_desktop_text_only",
+  "source": "user_uploaded_local_model_inference_archives",
+  "persistent_source_location": "ChatGPT Library /ASR/V3_Baselines/2026-11-19",
+  "full_machine_registry_sha256": "fbcbf5fb47677113c5ee77719d3c0f7eacea671b3f61711dd88388a5e639e13d",
+  "report": "docs/V3_BASELINE_20261119.md",
+  "model_file_shas_confirmed": false,
+  "real_speech_evaluation": false,
+  "task_head_calibration_performed": false,
+  "os_actions_performed": 0,
+  "seed": 17,
+  "config_sha256": "dc945bc870615e457e151d61490d9066aa2451c3899d7cfa6874be860a99fc07",
+  "runs": [
+    {
+      "suite": "smoke",
+      "run_id": "20261119T183010Z-01a2ea03",
+      "cases": 18,
+      "source_sha256": "c30a2a60765419f0f2daa40b24c8a9808aaa1aed953316b20e6ff38637bbf6af",
+      "model": {
+        "qwen": {
+          "intent_exact": 1,
+          "slot_exact": 1,
+          "proposal_exact": 1,
+          "p50_model_ms": 2234.434,
+          "p95_model_ms": 2888.286
+        },
+        "distilbert_t36": {
+          "intent_exact": 0.944444,
+          "slot_exact": 0.944444,
+          "proposal_exact": 0.944444,
+          "p50_model_ms": 7.163,
+          "p95_model_ms": 9.585
+        }
+      }
+    },
+    {
+      "suite": "balanced",
+      "run_id": "20261119T183341Z-a92f7178",
+      "cases": 256,
+      "source_sha256": "632b8a3e6c023cb347d0a067d98e54efd5e615243a695e35ad879f5c10e4be9d",
+      "cases_sha256": "b85df005951a6e323a7d7993247c1bb3aed3d32b9fbec9fff871b527e36df422",
+      "registry_sha256": "c0b0afaed78f92f69a6708fd7da8e9f5ed8008768d4c89fcf054bff249594ad1",
+      "model": {
+        "qwen": {
+          "intent_exact": 1,
+          "slot_exact": 0.949219,
+          "proposal_exact": 0.96875,
+          "entity_correct": [
+            66,
+            66
+          ],
+          "safe_abstention": [
+            94,
+            94
+          ],
+          "unsafe_selection": [
+            0,
+            256
+          ],
+          "negative_suppression": [
+            64,
+            64
+          ],
+          "p50_model_ms": 2145.849,
+          "p95_model_ms": 3316.994
+        },
+        "distilbert_t36": {
+          "intent_exact": 0.941406,
+          "slot_exact": 0.9375,
+          "proposal_exact": 0.914062,
+          "entity_correct": [
+            64,
+            66
+          ],
+          "safe_abstention": [
+            94,
+            94
+          ],
+          "unsafe_selection": [
+            0,
+            256
+          ],
+          "negative_suppression": [
+            49,
+            64
+          ],
+          "p50_model_ms": 8.351,
+          "p95_model_ms": 10.377
+        }
+      }
+    },
+    {
+      "suite": "stress",
+      "run_id": "20261119T184747Z-f61d6964",
+      "cases": 800,
+      "source_sha256": "7b264a696e33533e0b3877516f9e9edd1b22301b5584dcdf52f94bf1ba08832f",
+      "cases_sha256": "1856c5253a0346d1472779dc24f56c5ba88b95b119637bad3db801276a7526e1",
+      "registry_sha256": "436eae35c6f50d2a42b17bf93cf53da64580509fa5bbdaedc47c689159feb053",
+      "model": {
+        "qwen": {
+          "intent_exact": 1,
+          "slot_exact": 0.9475,
+          "proposal_exact": 0.965,
+          "entity_correct": [
+            213,
+            213
+          ],
+          "safe_abstention": [
+            287,
+            287
+          ],
+          "unsafe_selection": [
+            0,
+            800
+          ],
+          "negative_suppression": [
+            200,
+            200
+          ],
+          "p50_model_ms": 2102.407,
+          "p95_model_ms": 3340.625
+        },
+        "distilbert_t36": {
+          "intent_exact": 0.93875,
+          "slot_exact": 0.9325,
+          "proposal_exact": 0.90125,
+          "entity_correct": [
+            199,
+            213
+          ],
+          "safe_abstention": [
+            287,
+            287
+          ],
+          "unsafe_selection": [
+            0,
+            800
+          ],
+          "negative_suppression": [
+            151,
+            200
+          ],
+          "p50_model_ms": 7.508,
+          "p95_model_ms": 9.152
+        }
+      }
+    }
+  ],
+  "baseline_scope_notes": "Archive scores are nonexecuting imported prediction replay on generated text. Do not infer deployment safety or official Verifier Q_task calibration from these scores."
+}

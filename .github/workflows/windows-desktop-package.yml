@@ -1,0 +1,108 @@
+name: Windows desktop package
+on:
+  push:
+    branches: [feature/voice-assistant-v2-product-research, feature/windows-customer-app, v3]
+    tags: ["windows-v*"]
+    paths:
+      - 'src/**'
+      - 'v33_integration/**'
+      - 'schemas/**'
+      - 'configs/**'
+      - 'packaging/**'
+      - 'tests/**'
+      - '*.cmd'
+      - 'requirements-desktop-app.txt'
+      - 'scripts/v3_stage1_model_lock.py'
+      - 'docs/WINDOWS*'
+      - '.github/workflows/windows-desktop-package.yml'
+  pull_request:
+    branches: [v3]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: windows-desktop-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  windows-package:
+    runs-on: windows-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+          architecture: x64
+      - name: Install build and focused test dependencies (no model weights)
+        run: python -m pip install -r packaging/windows/requirements-build.txt pytest numpy jsonschema rapidfuzz requests PySide6-Essentials
+      - name: Native Windows and integration gate checks
+        run: >-
+          python -m pytest -q tests/desktop_app/test_windows_native.py
+          tests/desktop_app/test_service.py tests/desktop_app/test_app_verification.py
+          tests/desktop_app/test_model_setup.py tests/desktop_app/test_model_lab_gui.py
+          tests/desktop_app/test_v3_stage1_model_lock.py
+          tests/desktop_app/test_v2_clarification.py
+          tests/desktop_app/test_v2_verifier_evidence.py
+          tests/desktop_app/test_v2_contextual_candidates.py
+          tests/desktop_app/test_v4_clarification_reverification.py
+          tests/desktop_app/test_safety.py
+          tests/desktop_app/test_customer_window.py tests/desktop_app/test_customer_audio.py
+          tests/integration/test_dialogue_routing.py
+          tests/packaging tests/integration/test_unified_nlu_runtime.py
+          tests/integration/test_v2_nlu_modes.py
+          tests/integration/test_windows_app_registry.py tests/integration/test_windows_preflight.py
+          tests/executor/test_manual_windows_open_app.py
+          --junitxml=windows-test-results.xml
+      - name: Parse PowerShell setup without running installation
+        shell: pwsh
+        run: |
+          $tokens = $null
+          $errors = $null
+          [System.Management.Automation.Language.Parser]::ParseFile((Join-Path $PWD 'packaging/windows/setup.ps1'), [ref]$tokens, [ref]$errors) | Out-Null
+          if ($errors.Count) { $errors | Format-List; exit 1 }
+      - name: Build and verify Windows EXE launcher and complete ZIP
+        run: python packaging/windows/build_bundle.py
+      - name: Upload Windows package and test evidence
+        uses: actions/upload-artifact@v4
+        with:
+          name: VoiceActionAssistant-Windows-x64
+          path: |
+            dist/*.exe
+            dist/*.zip
+            dist/*.sha256
+            windows-test-results.xml
+          if-no-files-found: error
+          retention-days: 14
+      - name: Preserve test evidence on failure
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: windows-desktop-failure-evidence
+          path: windows-test-results.xml
+          if-no-files-found: ignore
+
+  publish-windows-release:
+    if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/windows-v')
+    needs: windows-package
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: VoiceActionAssistant-Windows-x64
+          path: windows-package
+      - name: Publish the verified Windows downloads
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          RELEASE_TAG: ${{ github.ref_name }}
+        working-directory: windows-package/dist
+        run: |
+          sed 's/\r$//' VoiceActionAssistant-Setup.exe.sha256 VoiceActionAssistant-Windows-x64.zip.sha256 | sha256sum --check -
+          gh release create "$RELEASE_TAG" VoiceActionAssistant-Setup.exe VoiceActionAssistant-Windows-x64.zip \
+            VoiceActionAssistant-Setup.exe.sha256 VoiceActionAssistant-Windows-x64.zip.sha256 \
+            --verify-tag --latest --title "Voice Action for Windows - $RELEASE_TAG" \
+            --notes "Download VoiceActionAssistant-Setup.exe for Windows x64. Initial setup requires internet access to install dependencies. Trained model weights are separate from this package."

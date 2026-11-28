@@ -1,0 +1,4 @@
+numpy>=1.24
+rapidfuzz>=3.9,<4
+sentence-transformers>=3.3,<6
+jsonschema>=4.20,<5

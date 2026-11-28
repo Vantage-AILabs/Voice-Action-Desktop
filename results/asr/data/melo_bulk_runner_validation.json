@@ -1,0 +1,10 @@
+{
+  "helper_sha256": "9a1b655bed73f4a0219c853d31b1bc0f795271bf2b13cc8c92aa78297ada3f4a",
+  "stage": "melo_2000_candidate_runner_static_and_integrity_validation",
+  "tests_passed": 40,
+  "fresh_subprocess_per_batch": 8,
+  "review_cache_expected": 34,
+  "request_count": 2000,
+  "full_bulk_run_executed": false,
+  "training_ready": false
+}

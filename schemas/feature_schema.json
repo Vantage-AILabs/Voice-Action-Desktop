@@ -1,0 +1,19 @@
+{
+  "version": "0.1",
+  "layout": "values_then_missing_flags",
+  "missing_placeholder": 0,
+  "features": [
+    "asr_avg_logprob",
+    "asr_no_speech_prob",
+    "asr_min_predicted_critical_word_prob",
+    "nlu_intent_prob",
+    "nlu_intent_margin",
+    "nlu_min_slot_confidence",
+    "entity_top_score",
+    "entity_margin",
+    "entity_candidate_count",
+    "source_exists",
+    "destination_exists",
+    "is_mutation"
+  ]
+}

@@ -1,0 +1,23 @@
+{"query": "Spotify", "entity_type": "app", "relevant_ids": ["app_spotify"]}
+{"query": "web browser", "entity_type": "app", "relevant_ids": ["app_chrome"]}
+{"query": "editor for code", "entity_type": "app", "relevant_ids": ["app_vscode"]}
+{"query": "Calculator", "entity_type": "app", "relevant_ids": ["app_calc"]}
+{"query": "chatting application", "entity_type": "app", "relevant_ids": ["app_telegram"]}
+{"query": "Notepad", "entity_type": "app", "relevant_ids": ["app_notepad"]}
+{"query": "quarterly report", "entity_type": "file", "relevant_ids": ["file_quarterly"]}
+{"query": "annual budget spreadsheet", "entity_type": "file", "relevant_ids": ["file_budget"]}
+{"query": "meeting notes", "entity_type": "file", "relevant_ids": ["file_notes"]}
+{"query": "project draft", "entity_type": "file", "relevant_ids": ["file_draft"]}
+{"query": "presentation", "entity_type": "file", "relevant_ids": ["file_slides"]}
+{"query": "group picture", "entity_type": "file", "relevant_ids": ["file_photo"]}
+{"query": "report.pdf", "entity_type": "file", "relevant_ids": ["file_report_a", "file_report_b"]}
+{"query": "class schedule", "entity_type": "file", "relevant_ids": ["file_schedule"]}
+{"query": "Archive", "entity_type": "folder", "relevant_ids": ["folder_archive"]}
+{"query": "old files", "entity_type": "folder", "relevant_ids": ["folder_archive"]}
+{"query": "download folder", "entity_type": "folder", "relevant_ids": ["folder_downloads"]}
+{"query": "work documents", "entity_type": "folder", "relevant_ids": ["folder_documents"]}
+{"query": "Pictures", "entity_type": "folder", "relevant_ids": ["folder_pictures"]}
+{"query": "project storage", "entity_type": "folder", "relevant_ids": ["folder_projects"]}
+{"query": "wikipedia", "entity_type": "app", "relevant_ids": []}
+{"query": "private payroll", "entity_type": "file", "relevant_ids": []}
+{"query": "system32", "entity_type": "folder", "relevant_ids": []}

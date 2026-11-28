@@ -1,0 +1,84 @@
+{
+  "policy_version": "slurp-negation-cues-v1",
+  "source_revision": "8eb16545762be97ace75334109d73824217311f1",
+  "source_train_sha256": "4a05a3de6c7f028aff298c4a90196e6a3fecd1938d96fb1c125d6fd10d5e301e",
+  "source_labels_sha256": "47796cb5dac4f039192d42305ba00f87fa06277421a4751f802db683c6ddefda",
+  "status": "text_reviewed_lexical_cues_not_semantic_scope_or_human_gold",
+  "pattern": "\\b(?:not|never|no|cannot)\\b|n['\u2019]t\\b",
+  "offset_convention": "original Python Unicode string, end exclusive",
+  "outside_entity_not_never_cannot_contractions": "include_as_lexical_cue_only",
+  "fully_covered_by_entity": "retain_entity_coverage_without_additional_negation_span",
+  "partial_entity_overlap": "requires_review",
+  "no_longer": "include_entire_literal_no_longer_phrase_when_reviewed",
+  "manual_no_decisions": {
+    "1642": {
+      "reference_text": "no no turn it down",
+      "include_as_negation_cue": false,
+      "reason": "discourse_correction_not_annotated_as_logical_negation"
+    },
+    "1686": {
+      "reference_text": "is it a yes or a no that tomorrows temperature will be hot",
+      "include_as_negation_cue": false,
+      "reason": "metalinguistic_yes_or_no_alternative"
+    },
+    "3830": {
+      "reference_text": "i no longer need the daily five pm alarm",
+      "include_as_negation_cue": true,
+      "reason": "explicit_negative_modifier_or_no_longer"
+    },
+    "5796": {
+      "reference_text": "no lights",
+      "include_as_negation_cue": true,
+      "reason": "explicit_negative_modifier_or_no_longer"
+    },
+    "6167": {
+      "reference_text": "no notifications for five minutes",
+      "include_as_negation_cue": true,
+      "reason": "explicit_negative_modifier_or_no_longer"
+    },
+    "6168": {
+      "reference_text": "olly no notifications for five minutes",
+      "include_as_negation_cue": true,
+      "reason": "explicit_negative_modifier_or_no_longer"
+    },
+    "7133": {
+      "reference_text": "i am no longer attending the wedding on the tenth so remove it from my calendar",
+      "include_as_negation_cue": true,
+      "reason": "explicit_negative_modifier_or_no_longer"
+    },
+    "7391": {
+      "reference_text": "i will no longer be joining mom for lunch tomorrow",
+      "include_as_negation_cue": true,
+      "reason": "explicit_negative_modifier_or_no_longer"
+    },
+    "7739": {
+      "reference_text": "i am no longer going to wyatts birthday party",
+      "include_as_negation_cue": true,
+      "reason": "explicit_negative_modifier_or_no_longer"
+    },
+    "8638": {
+      "reference_text": "i no longer need to see the doctor can that event be removed",
+      "include_as_negation_cue": true,
+      "reason": "explicit_negative_modifier_or_no_longer"
+    },
+    "9240": {
+      "reference_text": "can you play acoustic music with no commercials",
+      "include_as_negation_cue": true,
+      "reason": "explicit_negative_modifier_or_no_longer"
+    },
+    "16065": {
+      "reference_text": "send an email to with the subject as test and no content",
+      "include_as_negation_cue": true,
+      "reason": "explicit_negative_modifier_or_no_longer"
+    },
+    "16928": {
+      "reference_text": "reply to heather's latest email by answering no",
+      "include_as_negation_cue": false,
+      "reason": "quoted_reply_content_not_command_negation"
+    }
+  },
+  "source_texts_modified": false,
+  "command_polarity_or_execution_permission_inferred": false,
+  "audio_review_performed": false,
+  "weighted_training_ready": false
+}

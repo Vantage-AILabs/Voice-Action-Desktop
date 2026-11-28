@@ -1,0 +1,36 @@
+name: V3 Stage 04 clarification re-verification (no real actions)
+
+on:
+  push:
+    branches:
+      - feature/v3-stage04-clarification-reverification-20261121
+    paths:
+      - "src/desktop_app/service.py"
+      - "src/desktop_app/clarification_reverification.py"
+      - "tests/desktop_app/test_v4_clarification_reverification.py"
+      - ".github/workflows/v3-stage04-clarification.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  clarification-safety:
+    runs-on: windows-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install lightweight fixture-test dependencies (no model weights)
+        run: python -m pip install pytest numpy jsonschema rapidfuzz
+      - name: Bounded Stage04 and existing V2 integration checks
+        run: >-
+          python -m pytest -q
+          tests/desktop_app/test_v4_clarification_reverification.py
+          tests/desktop_app/test_v2_clarification.py
+          tests/desktop_app/test_v2_contextual_candidates.py
+          tests/desktop_app/test_service.py

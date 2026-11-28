@@ -1,0 +1,17 @@
+{
+  "id": "verifier-v3.2-policy-evidence-repair",
+  "base": "V3.1 scores and frozen V3.1 neural weights",
+  "model_retrained": false,
+  "code_sha256": "99d6b830e61710cabcb5aba1e5b7d247bae5556c8994755ae28872aaca4c7fb1",
+  "regression_tests": "passed",
+  "synthetic_policy_validated_for_auto_accept": false,
+  "execution_authorized": false,
+  "requires_trusted_windows_hard_checks": true,
+  "artifacts": [
+    "policy_audit_v3_2.json",
+    "summary_v3_2.json",
+    "policy_v3_2.json",
+    "thresholds_v3_2.csv",
+    "evidence_contract_examples_v3_2.json"
+  ]
+}

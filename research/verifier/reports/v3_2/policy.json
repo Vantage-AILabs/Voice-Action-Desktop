@@ -1,0 +1,9 @@
+{
+  "profile": "synthetic_text_only_virtual_workspace_v3_2",
+  "research_auto_accept_enabled": false,
+  "execution_authorized": false,
+  "default_route": "review",
+  "wrong_accept_target": 0.01,
+  "policy_promoted": false,
+  "reason": "No validated transfer from synthetic policy to live Windows; previously inspected splits cannot certify deployment."
+}

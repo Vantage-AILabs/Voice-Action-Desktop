@@ -1,0 +1,22 @@
+{
+  "original_sha256": "c5614eb87d63c8a1525d12bff990624c5b8d580ff0c6aabe0a845711ed445b8a",
+  "original_bytes": 1071987,
+  "original_cells": 22,
+  "original_cells_with_saved_error_outputs": [],
+  "source_sha256": "6ff25ca6a0aa356322ff287adc2c49b37b4b356492e6194cd2babce545704830",
+  "source_cells": 43,
+  "source_outputs_removed": true,
+  "checks": [
+    "JSON/structural checks passed",
+    "All Python cells compiled after replacing IPython shell lines for syntax checking",
+    "Path/PROJECT_ROOT definitions restored",
+    "Model/audio revisions pinned",
+    "Approved audio SHA256 check inserted"
+  ],
+  "not_checked": [
+    "No fresh GPU top-to-bottom execution",
+    "No notebook visual-render inspection",
+    "nbformat validation unavailable in the authoring environment"
+  ],
+  "original_notebook_unchanged": true
+}

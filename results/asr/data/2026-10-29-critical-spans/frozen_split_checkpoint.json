@@ -1,0 +1,13 @@
+{
+  "evidence": "saved outputs in user-uploaded executed notebook; not fresh replay",
+  "upload_sha256": "559c956006e45825f010253eceda5b580ae0582eb2a78b1ef314c1099ee181a3",
+  "code_cells": 19,
+  "saved_errors": 0,
+  "frozen_split_id": "slurp-fit-reserve-v1-20261029T151926Z-b5c87b66",
+  "upstream_fit": 40181,
+  "verifier_reserve": 10026,
+  "family_row_sample_overlap": 0,
+  "all_60_classes_in_both": true,
+  "requires_fresh_main_producer": true,
+  "main_training_complete": false
+}

@@ -1,0 +1,147 @@
+{
+  "run_id": "turbo-pilot-20261028T121126Z-32679626",
+  "stage": "single_sample_technical_pilot_with_ct2_export",
+  "owner_role": "ASR",
+  "base_model": "openai/whisper-large-v3-turbo",
+  "base_revision": "41f01f3fe87f28c78e2fbf8b568835947dd65ed9",
+  "environment": {
+    "python": "3.13.16",
+    "torch": "2.11.0+cu130",
+    "transformers": "5.20.2",
+    "peft": "0.21.2",
+    "accelerate": "1.15.0",
+    "gpu": "Tesla T4",
+    "base_dtype": "float16",
+    "adapter_dtype": "float32"
+  },
+  "resolved_issue": "Removed optional torchao 0.10.0, incompatible with PEFT 0.21.2; no PyTorch/CUDA upgrade performed.",
+  "adapter": {
+    "rank": 8,
+    "alpha": 16,
+    "dropout": 0.05,
+    "target_projections": 80,
+    "trainable_parameters": 1638400
+  },
+  "data": {
+    "source": "Narsil/asr_dummy",
+    "revision": "8d141c84e3f84c54cd7bbaa851d24edd0f559734",
+    "filename": "1.flac",
+    "sha256": "30885601173f96b0d8ddd020dc959b055c6c1582b85a33e3fcab8c4b08ed94c2",
+    "duration_s": 10.435,
+    "reference_provenance": "model suggestion reviewed by Barbod for pilot only",
+    "excluded_from_project_training_and_benchmark": true
+  },
+  "verified_from_drive_reports": {
+    "optimizer_updates": 1,
+    "loss_before_update": 0.3489432632923126,
+    "changed_adapter_tensors": 80,
+    "adapter_tensors_verified": 160,
+    "teacher_forced_reload_max_logit_difference": 0,
+    "optimizer_states_verified": 160,
+    "scaler_verified": true,
+    "torch_rng_verified": true,
+    "cuda_rng_verified": true
+  },
+  "reported_in_conversation": {
+    "missing_gradients": 0,
+    "nonfinite_gradients": 0,
+    "nonzero_gradient_tensors_first_backward": 80,
+    "toy_weighted_loss_checks": "passed",
+    "real_tokenizer_offsets_and_padding_EOS_checks": "passed"
+  },
+  "limitations": [
+    "Single reviewed public fixture only; not project training, benchmark, or evidence of accuracy/latency gains",
+    "No uninterrupted-versus-resumed training trajectory comparison",
+    "Merge transcript matched on one fixture, but FP16 logits were not numerically identical",
+    "No real command-weighted training or data split audit yet",
+    "Original Pilot_01 and Session_Log remain historical; Recovery_02 sections 1-6 completed in user Colab, but independent fresh-kernel replay and visual notebook inspection remain unverified",
+    "No Windows CTranslate2 execution validation yet"
+  ],
+  "next_action": "Audit current ASR data inventory, reference labels, critical spans and family split before project training.",
+  "notebook_archive": {
+    "status": "executed_original_archived_and_output_free_source_prepared",
+    "original_cells": 22,
+    "source_path": "notebooks/asr/Barbod_ASR_Turbo_Pilot_01.ipynb",
+    "source_status": "not_rerun_in_fresh_gpu_runtime",
+    "missing_Path_and_PROJECT_ROOT_fixed_in_source": true,
+    "saved_session_cells": 37,
+    "saved_session_sha256": "6d1e253c2c3c2bba0e604f328245ed4c77c400c3bbfcc4c2091630492c3a0cff",
+    "session_log_path": "notebooks/asr/Barbod_ASR_Turbo_Pilot_01_Session_Log.ipynb",
+    "session_log_status": "historical_source_only_not_Run_All_ready",
+    "recovery_source_path": "notebooks/asr/Barbod_ASR_Turbo_Recovery_02.ipynb",
+    "recovery_source_status": "sections_1_to_6_completed_in_user_Colab_with_matching_export_report"
+  },
+  "verified_continuation_from_drive": {
+    "optimizer_updates": 2,
+    "nonzero_lora_A_gradient_tensors": 80,
+    "changed_adapter_tensors": 160,
+    "loss_before_resumed_update": 0.3304056227207184,
+    "scope": "same reviewed fixed public fixture, lambda zero; not project training or benchmark"
+  },
+  "verified_ct2_export": {
+    "conversion": {
+      "stage": "ctranslate2_conversion_completed",
+      "base_revision": "41f01f3fe87f28c78e2fbf8b568835947dd65ed9",
+      "source_checkpoint": "resumed-update-a26e705a",
+      "ctranslate2_version": "4.8.4",
+      "quantization": "float16",
+      "conversion_seconds": 8.782265680000023,
+      "model_recognized": true,
+      "inference_checked": false
+    },
+    "inference": {
+      "stage": "single_fixture_ct2_gpu_check_not_benchmark",
+      "source_checkpoint": "resumed-update-a26e705a",
+      "base_revision": "41f01f3fe87f28c78e2fbf8b568835947dd65ed9",
+      "ctranslate2_version": "4.8.4",
+      "compute_type": "float16",
+      "device": "cuda",
+      "cuda_libraries": {
+        "nvidia-cublas-cu12": "12.9.2.10",
+        "nvidia-cudnn-cu12": "9.27.0.42"
+      },
+      "audio_sha256": "30885601173f96b0d8ddd020dc959b055c6c1582b85a33e3fcab8c4b08ed94c2",
+      "transcript": "He hoped there would be stew for dinner, turnips and carrots and bruised potatoes, and fat mutton pieces to be ladled out in thick, peppered, flour-fattened sauce.",
+      "reviewed_reference": "He hoped there would be stew for dinner, turnips and carrots and bruised potatoes, and fat mutton pieces to be ladled out in thick, peppered, flour-fattened sauce.",
+      "identical_to_reviewed_reference": true,
+      "first_generation_seconds": 1.5218378950000897
+    },
+    "runtime_recovery": {
+      "fresh_runtime_base_and_adapter_reload_reported": true,
+      "adapter_tensors_exact_match_reported": 160,
+      "optimizer_updates_not_repeated": true
+    },
+    "compatibility_resolution": "Transformers 5 stores nested feature_extractor settings in processor_config.json; derived standalone preprocessor_config.json. CUDA 12 cuBLAS/cuDNN installed in isolated target; CT2 inference ran in child process with LD_LIBRARY_PATH set before startup.",
+    "backup": {
+      "export_name": "ct2-fp16-199108d9",
+      "project_and_personal_copies_sha256_verified": "reported_by_user_colab_output",
+      "notebook_executed_snapshot_copied": true
+    }
+  },
+  "verified_export_recovery": {
+    "stage": "saved_export_fresh_process_gpu_recovery_not_benchmark",
+    "run_id": "turbo-pilot-20261028T121126Z-32679626",
+    "recovery_id": "recovery-20261028T165445Z-33304b29",
+    "export_name": "ct2-fp16-199108d9",
+    "base_revision": "41f01f3fe87f28c78e2fbf8b568835947dd65ed9",
+    "source_checkpoint": "resumed-update-a26e705a",
+    "manifest_sha256": "a8a3103d2204ac07f6240dad85b6ab5666b9df9521de7aab5ba75d51f8852f45",
+    "verified_files": 10,
+    "ctranslate2_version": "4.8.4",
+    "cuda_libraries": {
+      "nvidia-cublas-cu12": "12.9.2.10",
+      "nvidia-cudnn-cu12": "9.27.0.42"
+    },
+    "transformers_version": "5.20.2",
+    "tokenizers_version": "0.23.3",
+    "device": "cuda",
+    "compute_type": "float16",
+    "audio_sha256": "30885601173f96b0d8ddd020dc959b055c6c1582b85a33e3fcab8c4b08ed94c2",
+    "transcript": "He hoped there would be stew for dinner, turnips and carrots and bruised potatoes, and fat mutton pieces to be ladled out in thick, peppered, flour-fattened sauce.",
+    "reviewed_reference": "He hoped there would be stew for dinner, turnips and carrots and bruised potatoes, and fat mutton pieces to be ladled out in thick, peppered, flour-fattened sauce.",
+    "identical_to_reviewed_reference": true,
+    "first_generation_seconds": 1.4151926360000289,
+    "optimizer_updates_executed_in_recovery": 0,
+    "evidence": "Two user-uploaded report files are byte-identical; SHA256 af5114b52805c6b4a03c705905e5efc82033f804cbe6e237264a6ce0ec6524b4. Notebook sections 1-6 were reported step-by-step in Colab; a newly restarted kernel was not independently established for this replay."
+  }
+}

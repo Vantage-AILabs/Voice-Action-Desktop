@@ -1,0 +1,11 @@
+{
+  "asr_unittests_passed": 34,
+  "actual_planned_kokoro_queue_166_validation": "PASS",
+  "test_row_injection_rejected": true,
+  "missing_backup_repaired_from_verified_peer": "PASS",
+  "interrupted_staging_preserved_and_retried": "PASS",
+  "wrong_assignment_and_corrupt_bytes_rejected": "PASS",
+  "real_gpu_synthesis": "not executed in authoring environment; next Colab step",
+  "human_listening_complete": false,
+  "training_ready": false
+}

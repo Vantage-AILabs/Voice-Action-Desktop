@@ -1,0 +1,43 @@
+{
+  "stage": "draft_critical_token_masks_and_batch_weights_verified",
+  "executed_notebook_filename": "Barbod_ASR_Critical_Spans_05.ipynb",
+  "executed_notebook_sha256": "d1d2c2339494fe735a73ec1c4bc5ab5468a75fcf87282562873f3d3f657bcd93",
+  "executed_code_cells": 12,
+  "stored_error_outputs": 0,
+  "source_log_path": "notebooks/asr/Barbod_ASR_Critical_Spans_05_Session_Log.ipynb",
+  "source_log_status": "historical_not_Run_All_ready",
+  "json_and_python_syntax": "passed",
+  "formal_nbformat_validation": "not_run_nbformat_not_installed",
+  "visual_notebook_inspection": "not_run_no_notebook_viewer",
+  "source_revision": "8eb16545762be97ace75334109d73824217311f1",
+  "aligned_reference_rows": 11392,
+  "entity_rows_requiring_review": 43,
+  "negation_cue_spans": 123,
+  "action_proposal_rows": 4937,
+  "action_proposal_spans": 5467,
+  "action_policy_version": "slurp-action-cues-v1-proposals",
+  "negation_policy_version": "slurp-negation-cues-v1",
+  "draft_snapshot_id": "slurp-critical-draft-20261029T143737Z-c7d434a4",
+  "token_mask_rows": 11392,
+  "zero_critical_mask_rows": 2147,
+  "critical_target_tokens": 29677,
+  "saved_labels_unchanged": true,
+  "all_character_spans_mapped": true,
+  "critical_mask_for_control_and_EOS": 0,
+  "lambda_zero_valid_weights": [
+    1.0
+  ],
+  "lambda_three_valid_weights": [
+    1.0,
+    4.0
+  ],
+  "EOS_loss_weight": 1.0,
+  "padding_loss_weight": 0.0,
+  "zero_critical_example_weights": "ordinary_nonpadding_weights_retained",
+  "optimizer_updates_executed": 0,
+  "token_mask_files_saved_to_Drive": false,
+  "action_proposal_quality_review_complete": false,
+  "weighted_training_ready": false,
+  "evidence": "Uploaded executed notebook inspected, corroborates user-pasted outputs; draft snapshot copy/hash success is recorded in saved outputs",
+  "next_action": "Persist token-mask JSONL and checked batch; review action-cue coverage before any weighted training."
+}

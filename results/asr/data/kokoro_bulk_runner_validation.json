@@ -1,0 +1,17 @@
+{
+  "actual_assignment_rows_validated": 10000,
+  "asr_unit_tests_passed": 39,
+  "authoring_storage_test_max_error": 5.960464477539063e-08,
+  "cache_requires_original_model_software_and_hardware": true,
+  "failed_qc_waveform_roundtrip_exact": true,
+  "full_gpu_bulk_execution_tested": false,
+  "helper_sha256": "f521ed9a6695a4066a21c659ac8748876ffdd7f09038af5d7356f85692bdb9fb",
+  "original_review_batch_manifests_pinned": 21,
+  "review_cache_clips": 166,
+  "semantic_family_independence_certified": false,
+  "stage": "kokoro_bulk_candidate_runner_validation",
+  "storage": "mono 16000 Hz FLAC PCM24; numerical failures preserve WAV FLOAT",
+  "storage_error_limit": 1.1920928955078125e-07,
+  "test_requests_in_kokoro_view": 0,
+  "training_ready": false
+}

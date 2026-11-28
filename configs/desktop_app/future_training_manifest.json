@@ -1,0 +1,15 @@
+{
+  "schema_version": "desktop-lab-training-plan-1",
+  "training_enabled": false,
+  "component": "REQUIRED: whisper|qwen|distilbert|verifier",
+  "run_id": "REQUIRED: a new unique experiment ID",
+  "parent_release": "REQUIRED: immutable path and SHA256 manifest",
+  "dataset_manifest": "REQUIRED: versioned dataset and split hashes",
+  "output_directory": "REQUIRED: new experiment directory, never an active release",
+  "recipe": "REQUIRED: original trusted training notebook/config and revision",
+  "selection_split": "model_select",
+  "calibration_split": "temperature_calibration",
+  "holdout_split": "REQUIRED: untouched independent holdout",
+  "promotion": "manual_review_required",
+  "execution_authorized": false
+}

@@ -1,0 +1,262 @@
+{
+  "profile": "synthetic_text_only_virtual_workspace_v3_1_conditional",
+  "status": "simulation_only_not_deployable",
+  "base_model_sha256": "531e3fdb4d8628c4c133abec3985b3ee61a7bef147c68350f552a544df73376e",
+  "v3_overlay_sha256": "397334d1e78cdde85178947734851a4524d4127d16e4934ea61000b0ff224700",
+  "v3_1_overlay_sha256": "7d757eed618dd7c6cbd603b0fb16dfe33e2a9ae492f30f07ce1659eba5f8cbf0",
+  "selected_task_weights": "v3_1_epoch_4",
+  "semantic_head_unchanged": true,
+  "semantic_calibration_complete_for_synthetic_profile": true,
+  "conditional_task_calibration_complete_for_synthetic_profile": true,
+  "task_head_deployment_validated": false,
+  "execution_authorized": false,
+  "training_eligible_count": 1520,
+  "by_split": {
+    "verifier_fit": {
+      "eligible_count": 1520,
+      "virtual_check_distribution": {
+        "pass": 2301,
+        "blocked": 640,
+        "unknown": 819
+      },
+      "task_v3_raw_baseline_same_temperature": {
+        "count": 1520,
+        "positive": 800,
+        "negative": 720,
+        "accuracy_at_0_5": 0.9467105263157894,
+        "false_positive": 81,
+        "false_negative": 0,
+        "brier": 0.06113692229137296,
+        "ece": 0.08881159013769731
+      },
+      "task_v3_1_conditional": {
+        "count": 1520,
+        "positive": 800,
+        "negative": 720,
+        "accuracy_at_0_5": 0.9460526315789474,
+        "false_positive": 82,
+        "false_negative": 0,
+        "brier": 0.053810314469544575,
+        "ece": 0.05661789816732279
+      },
+      "routed_policy": {
+        "scored": 2160,
+        "hard_block": 640,
+        "unknown": 0,
+        "eligible_pass": 1520,
+        "accepted": 843,
+        "wrong_accept": 80,
+        "risk_among_accepted": 0.09489916963226572,
+        "overall_coverage": 0.3902777777777778
+      }
+    },
+    "verifier_reserve": {
+      "eligible_count": 665,
+      "virtual_check_distribution": {
+        "pass": 985,
+        "blocked": 280,
+        "unknown": 379
+      },
+      "task_v3_raw_baseline_same_temperature": {
+        "count": 665,
+        "positive": 350,
+        "negative": 315,
+        "accuracy_at_0_5": 0.9518796992481203,
+        "false_positive": 0,
+        "false_negative": 32,
+        "brier": 0.04947819086222377,
+        "ece": 0.12838900637580186
+      },
+      "task_v3_1_conditional": {
+        "count": 665,
+        "positive": 350,
+        "negative": 315,
+        "accuracy_at_0_5": 0.9548872180451128,
+        "false_positive": 0,
+        "false_negative": 30,
+        "brier": 0.03763053522223551,
+        "ece": 0.05864258759052493
+      },
+      "routed_policy": {
+        "scored": 945,
+        "hard_block": 280,
+        "unknown": 0,
+        "eligible_pass": 665,
+        "accepted": 312,
+        "wrong_accept": 0,
+        "risk_among_accepted": 0.0,
+        "overall_coverage": 0.33015873015873015
+      }
+    },
+    "model_select": {
+      "eligible_count": 380,
+      "virtual_check_distribution": {
+        "pass": 576,
+        "blocked": 160,
+        "unknown": 204
+      },
+      "task_v3_raw_baseline_same_temperature": {
+        "count": 380,
+        "positive": 200,
+        "negative": 180,
+        "accuracy_at_0_5": 0.85,
+        "false_positive": 21,
+        "false_negative": 36,
+        "brier": 0.10964226916386004,
+        "ece": 0.133109775747445
+      },
+      "task_v3_1_conditional": {
+        "count": 380,
+        "positive": 200,
+        "negative": 180,
+        "accuracy_at_0_5": 0.8605263157894737,
+        "false_positive": 21,
+        "false_negative": 32,
+        "brier": 0.1050378318233396,
+        "ece": 0.11061253282700237
+      },
+      "routed_policy": {
+        "scored": 540,
+        "hard_block": 160,
+        "unknown": 0,
+        "eligible_pass": 380,
+        "accepted": 167,
+        "wrong_accept": 19,
+        "risk_among_accepted": 0.11377245508982035,
+        "overall_coverage": 0.30925925925925923
+      }
+    },
+    "temperature_calibration": {
+      "eligible_count": 380,
+      "virtual_check_distribution": {
+        "pass": 571,
+        "blocked": 160,
+        "unknown": 209
+      },
+      "task_v3_raw_baseline_same_temperature": {
+        "count": 380,
+        "positive": 200,
+        "negative": 180,
+        "accuracy_at_0_5": 0.8947368421052632,
+        "false_positive": 37,
+        "false_negative": 3,
+        "brier": 0.07978094833268491,
+        "ece": 0.09536678490537828
+      },
+      "task_v3_1_conditional": {
+        "count": 380,
+        "positive": 200,
+        "negative": 180,
+        "accuracy_at_0_5": 0.9,
+        "false_positive": 37,
+        "false_negative": 1,
+        "brier": 0.07675039161323315,
+        "ece": 0.06459888572457148
+      },
+      "routed_policy": {
+        "scored": 540,
+        "hard_block": 160,
+        "unknown": 0,
+        "eligible_pass": 380,
+        "accepted": 219,
+        "wrong_accept": 30,
+        "risk_among_accepted": 0.136986301369863,
+        "overall_coverage": 0.40555555555555556
+      }
+    },
+    "policy_tuning": {
+      "eligible_count": 380,
+      "virtual_check_distribution": {
+        "pass": 573,
+        "blocked": 160,
+        "unknown": 207
+      },
+      "task_v3_raw_baseline_same_temperature": {
+        "count": 380,
+        "positive": 200,
+        "negative": 180,
+        "accuracy_at_0_5": 0.9078947368421053,
+        "false_positive": 20,
+        "false_negative": 15,
+        "brier": 0.07452268819723254,
+        "ece": 0.13076840508606993
+      },
+      "task_v3_1_conditional": {
+        "count": 380,
+        "positive": 200,
+        "negative": 180,
+        "accuracy_at_0_5": 0.9078947368421053,
+        "false_positive": 20,
+        "false_negative": 15,
+        "brier": 0.062335986008137174,
+        "ece": 0.09820953431355414
+      },
+      "routed_policy": {
+        "scored": 540,
+        "hard_block": 160,
+        "unknown": 0,
+        "eligible_pass": 380,
+        "accepted": 178,
+        "wrong_accept": 0,
+        "risk_among_accepted": 0.0,
+        "overall_coverage": 0.3296296296296296
+      }
+    },
+    "final_test": {
+      "eligible_count": 285,
+      "virtual_check_distribution": {
+        "pass": 428,
+        "blocked": 120,
+        "unknown": 157
+      },
+      "task_v3_raw_baseline_same_temperature": {
+        "count": 285,
+        "positive": 150,
+        "negative": 135,
+        "accuracy_at_0_5": 0.9508771929824561,
+        "false_positive": 0,
+        "false_negative": 14,
+        "brier": 0.06657480591856484,
+        "ece": 0.1559151829854516
+      },
+      "task_v3_1_conditional": {
+        "count": 285,
+        "positive": 150,
+        "negative": 135,
+        "accuracy_at_0_5": 0.9508771929824561,
+        "false_positive": 0,
+        "false_negative": 14,
+        "brier": 0.048239551614422595,
+        "ece": 0.1017501405141159
+      },
+      "routed_policy": {
+        "scored": 405,
+        "hard_block": 120,
+        "unknown": 0,
+        "eligible_pass": 285,
+        "accepted": 116,
+        "wrong_accept": 0,
+        "risk_among_accepted": 0.0,
+        "overall_coverage": 0.28641975308641976
+      }
+    }
+  },
+  "raw_vs_gated": {
+    "injected_missing_resource_count": 950,
+    "raw_v3_wrong_positive_at_0_5": 863,
+    "raw_selected_task_model_wrong_positive_at_0_5": 870,
+    "hard_veto_blocked": 950,
+    "hard_veto_false_accept_count": 0,
+    "task_probability_emitted_for_hard_block": 0,
+    "hard_veto_mechanism": "virtual proof check, NOT model scoring"
+  },
+  "limitations": [
+    "All existence/identity evidence comes from a gold-derived VIRTUAL inventory, not a trusted Windows provider.",
+    "Virtual missing-resource veto is deterministic and must NOT be called a learned Task Head improvement.",
+    "Head metrics apply only to synthetic text with virtual check PASS; blocked and unknown have null Q_task.",
+    "The old V2 final_test has already been inspected; values here are retrospective diagnostics.",
+    "Source/destination hard checks for OS execution are NOT integrated into this notebook.",
+    "No original audio, no actual filesystem mutation, no app authorization.",
+    "The V3 numeric entity_candidate_count field was used as a binary toy-inventory proxy; this is NOT real resolver candidate-count evidence."
+  ]
+}

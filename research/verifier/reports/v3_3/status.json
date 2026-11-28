@@ -1,0 +1,18 @@
+{
+  "id": "verifier-v3.3-dualhead-research-runtime",
+  "status": "checkpoint_smoke_completed",
+  "base_sha256": "531e3fdb4d8628c4c133abec3985b3ee61a7bef147c68350f552a544df73376e",
+  "overlay_sha256": "7d757eed618dd7c6cbd603b0fb16dfe33e2a9ae492f30f07ce1659eba5f8cbf0",
+  "code_package_sha256": "9835b3a29927733391417cfa1b62fc9d36f824210b1d183f9d104ddbc76fadf0",
+  "synthetic_virtual_cases": 7,
+  "Q_sem_produced": true,
+  "Q_task_virtual_profile_produced": true,
+  "live_qwen_e2e_tested": false,
+  "real_asr_tested": false,
+  "trusted_windows_os_evidence_tested": false,
+  "neural_model_retrained": false,
+  "calibration_reused_from_v31": true,
+  "policy_promoted": false,
+  "execution_authorized": false,
+  "next": "Run real repository DesktopDryRun + Qwen backend integration using scripts/run_project_v33.py; then independent holdout evaluation"
+}
