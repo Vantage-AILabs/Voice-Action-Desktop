@@ -1,22 +1,21 @@
 # Whisper-Powered-Voice-to-Action-Desktop-Assistant
-A local Windows voice assistant using Whisper ASR, joint NLU, entity resolution, and neural verification for safe voice-controlled desktop actions.
 
-## Windows application
+A local Windows voice assistant using Whisper ASR, joint NLU, entity resolution and neural verification for safe voice-controlled desktop actions.
 
-The current desktop application is maintained on
-[feature/windows-voice-assistant-app](https://github.com/amirbeigi-dev/Whisper-Powered-Voice-to-Action-Desktop-Assistant/tree/feature/windows-voice-assistant-app).
-The main and research branches are separate development lines; they are not all
-synchronized to the desktop application.
+## Current desktop source
 
-- [Complete Persian user guide](docs/WINDOWS_USER_GUIDE_FA.md)
-- [Automatic setup and manual model fallback](docs/WINDOWS_EASY_SETUP.md)
-- [Windows builds and downloadable packages](https://github.com/amirbeigi-dev/Whisper-Powered-Voice-to-Action-Desktop-Assistant/actions/workflows/windows-desktop-package.yml)
+This consolidation retains the Desktop 1.0.3 application snapshot (commit [`5222373`](https://github.com/amirbeigi-dev/Whisper-Powered-Voice-to-Action-Desktop-Assistant/commit/5222373a28983420cf47368a7695d4eb20ab9062)). The current Windows application supports spoken and typed commands, approved apps/folders, action previews and confirmation, Qt interface and model setup. Start with [Desktop 1.0.3 quick start](DESKTOP-NOTES.md).
 
-Use the artifact from a successful Windows desktop package run. Extract the
-download and run dist/VoiceActionAssistant-Setup.exe. Model weights are prepared
-separately; manual folder, file and ZIP selection remain available.
+- [Persian user guide](docs/WINDOWS_USER_GUIDE_FA.md)
+- [Windows installation](docs/WINDOWS_INSTALL_FA.md)
+- [Model setup and manual fallback](docs/WINDOWS_EASY_SETUP.md)
+- [Windows build workflow](https://github.com/amirbeigi-dev/Whisper-Powered-Voice-to-Action-Desktop-Assistant/actions/workflows/windows-desktop-package.yml)
+- [Published releases](https://github.com/amirbeigi-dev/Whisper-Powered-Voice-to-Action-Desktop-Assistant/releases)
 
-The user has reported successful text and microphone commands and a Notepad
-launch on Windows. This does not establish acceptance of every file operation.
-Typed per-action confirmation is still required; automatic execution and a
-dedicated uninstaller have not been implemented in this version.
+The published Windows release from 2026-11-21 predates the three most recent Desktop 1.0.3 commits; build the current source for a matching installer. Large model weights and private datasets are prepared separately; see the model setup documentation. The source consolidation does not constitute a new Windows/model test or a new executable release.
+
+## Architecture and team
+
+Whisper ASR → NLU (Qwen / DistilBERT) → entity resolution → verifier and policy → Windows action handling. Runtime permissions and confirmation are governed by the application, not by experimental verifier metrics.
+
+See [Team contributions](CONTRIBUTORS.md) for Barbod Borhani, Amirhossein Beigi and Mansoureh Fahimi, with links to original work. See [Branch history and research index](docs/BRANCH_HISTORY.md) for immutable historical source, experiments and their limits. Research-only notebooks are not automatically executed or promoted. [Manual Git backup and recovery](docs/SETUP_AND_RECOVERY.md) is separate from model/data backups.
