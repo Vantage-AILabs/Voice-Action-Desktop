@@ -100,3 +100,34 @@ def test_digital_silence_does_not_invoke_whisper():
     result = transcribe_capture(Recorded(), object())
     assert result.status == "no_speech"
     assert result.audio_duration_s == 2
+
+
+
+def test_stalled_microphone_releases_worker_without_partial_audio(monkeypatch):
+    began, release = Event(), Event()
+
+    class Stall:
+        def __init__(self, **_):
+            pass
+
+        def __enter__(self):
+            return self
+
+        def __exit__(self, *_):
+            pass
+
+        def read(self, frames):
+            began.set()
+            release.wait(5)
+            return bytes(frames * 2), False
+
+    monkeypatch.setattr("src.desktop_app.customer_audio.STOP_TIMEOUT_SECONDS", .02)
+    capture = VoiceCapture(stream_factory=Stall)
+    try:
+        assert began.wait(2)
+        with pytest.raises(RuntimeError, match="Microphone did not stop"):
+            capture.finish()
+        assert capture._audio is None
+    finally:
+        release.set()
+        capture._thread.join(timeout=2)

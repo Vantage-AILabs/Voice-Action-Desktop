@@ -3,6 +3,7 @@ from __future__ import annotations
 
 from copy import deepcopy
 import json
+import os
 from pathlib import Path
 from uuid import uuid4
 
@@ -449,6 +450,8 @@ class ModelsPage(QWidget):
         box.addWidget(label("Configure local releases or test them in an isolated session.", "muted"))
         self.component = GlassComboBox()
         for component in COMPONENTS:
+            if component == "qwen" and os.environ.get("VAA_RELEASE_CUDA") == "0":
+                continue
             self.component.addItem(MODEL_LABELS[component], component)
         box.addWidget(self.component)
         self.form = form = QFormLayout()
@@ -675,6 +678,8 @@ class SettingsPage(QWidget):
         layout.addWidget(label("Command interpretation", "heading"))
         self.mode = GlassComboBox()
         for display, mode in zip(MODE_LABELS, V3_DAILY_MODES):
+            if os.environ.get("VAA_RELEASE_CUDA") == "0" and mode != "distilbert_only":
+                continue
             self.mode.addItem(display, mode)
         self.mode.setCurrentIndex(self.mode.findData(window.config["nlu_mode"]))
         self.mode.currentIndexChanged.connect(

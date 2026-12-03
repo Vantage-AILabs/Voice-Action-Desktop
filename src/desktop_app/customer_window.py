@@ -50,7 +50,7 @@ class CustomerWindow(QMainWindow):
             self.config.update(json.loads(settings_path.read_text(encoding="utf-8-sig")))
         for key, value in (("theme", "dark"), ("glass_texture", "realistic"), ("color_palette", "ember")):
             self.config.setdefault(key, value)
-        self.config["nlu_mode"] = normalize_v3_daily_mode(self.config.get("nlu_mode"))
+        self.config["nlu_mode"] = normalize_v3_daily_mode(self.config.get("nlu_mode", "distilbert_only"))
         shortcut = self.config.get("microphone_shortcut", "F8")
         self.microphone_shortcut = QKeySequence.fromString(
             shortcut if isinstance(shortcut, str) else "F8", QKeySequence.SequenceFormat.PortableText)
@@ -67,7 +67,9 @@ class CustomerWindow(QMainWindow):
         self.voice_prompt = None
         self.ptt_held = False
         self.recording_purpose = "command"
+        self.focus_generation = 0
         self.daily, self.lab = Models(), Models()
+        self.qwen_failed = False
         self.service = DesktopService(self.daily, self.config, progress=self.progress_stage.emit)
         self.progress_stage.connect(self.set_job_stage, Qt.ConnectionType.QueuedConnection)
         self.job_completed.connect(self.job_finished, Qt.ConnectionType.QueuedConnection)
@@ -81,7 +83,7 @@ class CustomerWindow(QMainWindow):
         self.animation_view = None
         self._close_when_idle = False
         self.reset_pending = False
-        self.setWindowTitle("Voice Action - 1.0.3")
+        self.setWindowTitle("Voice Action - 1.0.5")
         self.resize(1220, 830)
         self.setMinimumSize(860, 620)
         self.apply_appearance()
@@ -99,7 +101,7 @@ class CustomerWindow(QMainWindow):
         self.quit_requested = False
         self.model_tray = self.create_model_tray()
         if autoload and any(spec.get("path") for spec in self.config["models"].values()):
-            QTimer.singleShot(0, self.load_models)
+            QTimer.singleShot(0, lambda: self.load_models(startup=True))
 
     def _build(self):
         shell = self.glass_workspace = GlassWorkspace()
@@ -133,6 +135,9 @@ class CustomerWindow(QMainWindow):
         sidebar.addStretch(1)
         self.ready_label = label("", "caption", wrap=True)
         sidebar.addWidget(self.ready_label)
+        self.qwen_switch = button("Switch to DistilBERT")
+        self.qwen_switch.clicked.connect(self.switch_to_distilbert)
+        sidebar.addWidget(self.qwen_switch)
         layout.addWidget(navigation)
         workspace = QWidget(objectName="assistantContent")
         column = QVBoxLayout(workspace)
@@ -239,7 +244,7 @@ class CustomerWindow(QMainWindow):
             guide.setVisible(expanded)
             guide_toggle.setText("Hide guide" if expanded else "How to use Voice Action")
         guide_toggle.toggled.connect(toggle_guide)
-        version = label("1.0.3  ·  Windows desktop", "caption")
+        version = label("1.0.5  ·  Windows desktop", "caption")
         content.addWidget(version)
         diagnostics = button("Local diagnostics")
         diagnostics.clicked.connect(self.show_local_diagnostics)
@@ -252,7 +257,7 @@ class CustomerWindow(QMainWindow):
         dialog.setWindowTitle("Local diagnostics")
         dialog.resize(460, 270)
         layout = QVBoxLayout(dialog)
-        lines = ["Voice Action | 1.0.3"]
+        lines = ["Voice Action | 1.0.5"]
         for name in ("whisper", "distilbert", "qwen", "verifier"):
             state = ("Loaded" if name in self.daily.loaded else
                      "Load failed" if name in self.daily.errors else "Not loaded")
@@ -433,13 +438,18 @@ class CustomerWindow(QMainWindow):
         if nlu is None:
             ready = any(name in self.daily.loaded for name in ("qwen", "distilbert"))
         else:
-            ready = nlu in self.daily.loaded and "verifier" in self.daily.loaded
+            configured_qwen = nlu == "qwen" and not self.qwen_failed and self.config["models"].get("qwen", {}).get("path")
+            ready = bool(nlu in self.daily.loaded or configured_qwen) and "verifier" in self.daily.loaded
         return ready
 
     def update_availability(self):
         ready = self.commands_ready()
         microphone = "whisper" in self.daily.loaded
-        self.ready_label.setText("Models ready" if ready else "Configure local models in Models")
+        qwen = self.config["nlu_mode"] == "qwen_only"
+        self.qwen_switch.setVisible(qwen and ("qwen" not in self.daily.loaded or self.qwen_failed))
+        self.qwen_switch.setEnabled(not self.working and self.capture is None)
+        message = "Models ready" if ready else "Configure local models in Models"
+        self.ready_label.setText("Qwen loads on the first command" if ready and qwen and "qwen" not in self.daily.loaded else message)
         self.update_command_button()
         self.command.setEnabled(not self.working and self.capture is None)
         for control in self.example_buttons:
@@ -447,7 +457,8 @@ class CustomerWindow(QMainWindow):
         self.record_button.setEnabled(not self.working)
         self.record_button.setToolTip("" if microphone else "Load the Whisper release in Models.")
         self.action_panel.setEnabled(not self.working and self.capture is None)
-        for index, page in enumerate((self.permissions, self.models_page, self.preferences, self.about_page()), 1):
+        self.review_bar.setEnabled(not self.working and self.capture is None)
+        for index, page in enumerate(self.pages[1:], 1):
             self.nav.button(index).setEnabled(self.capture is None)
             page.setEnabled(not self.working and self.capture is None)
         self.models_page.refresh_status()
@@ -517,7 +528,7 @@ class CustomerWindow(QMainWindow):
         except (OSError, ValueError) as exc:
             self.notice(str(exc), error=True)
 
-    def load_models(self, component=None):
+    def load_models(self, component=None, *, startup=False):
         self.invalidate_active_command()
         specs = deepcopy(self.config["models"])
 
@@ -525,7 +536,7 @@ class CustomerWindow(QMainWindow):
             self.lab.unload()
             results = {}
             for name in ("whisper", "qwen", "distilbert", "verifier"):
-                if component is not None and name != component:
+                if (startup and name == "qwen") or (component is not None and name != component):
                     continue
                 desired = specs.get(name, {})
                 current = {k: v for k, v in self.daily.specs.get(name, {}).items() if k != "export_metadata"}
@@ -542,6 +553,9 @@ class CustomerWindow(QMainWindow):
             return results
 
         def done(results):
+            if "qwen" in results:
+                self.qwen_failed = results["qwen"]["status"] == "failed"
+                self.update_availability()
             self.models_page.show_output(results)
             loaded = len(self.daily.loaded)
             failed = sum(item.get("status") == "failed" for item in results.values())
@@ -584,6 +598,23 @@ class CustomerWindow(QMainWindow):
         self.command.setFocus()
         self.notice("Ready for a new command.")
 
+    def switch_to_distilbert(self):
+        self.preferences.mode.setCurrentIndex(self.preferences.mode.findData("distilbert_only"))
+        if self.config["nlu_mode"] == "distilbert_only" and "distilbert" not in self.daily.loaded:
+            self.load_models("distilbert")
+
+    def prepare_with_selected_model(self, **command):
+        if self.config["nlu_mode"] == "qwen_only" and "qwen" not in self.daily.loaded:
+            spec = self.config["models"].get("qwen", {})
+            if not spec.get("path"):
+                return {"qwen_unavailable": True, "reason": "Qwen weights are not configured."}
+            self.progress_stage.emit("Loading Qwen")
+            try:
+                self.daily.load("qwen", spec)
+            except Exception:
+                return {"qwen_unavailable": True, "reason": self.daily.errors["qwen"]}
+        return self.service.prepare(**command)
+
     def prepare_command(self):
         if not self.commands_ready():
             self.notice("Load the required models in Models.", error=True)
@@ -591,7 +622,7 @@ class CustomerWindow(QMainWindow):
         command = self.command.text().strip()
         if command and not self.working and self.capture is None:
             self.invalidate_active_command()
-            self.run_job("Interpreting command…", lambda: self.service.prepare(text=command), self.show_response)
+            self.run_job("Interpreting command…", lambda: self.prepare_with_selected_model(text=command), self.show_response)
 
     @staticmethod
     def valid_microphone_shortcut(sequence):
@@ -621,6 +652,8 @@ class CustomerWindow(QMainWindow):
 
     def eventFilter(self, watched, event):
         kind = event.type()
+        if watched is self and kind == QEvent.Type.WindowDeactivate:
+            self.focus_generation += 1
         if (watched is self and kind == QEvent.Type.WindowDeactivate
                 and (self.ptt_held or self.voice_confirmation_started is not None
                      or self.command_recording_started is not None)):
@@ -807,6 +840,7 @@ class CustomerWindow(QMainWindow):
         self.voice_confirmation_last_speech = None
         self.ptt_held = False
         review_token = (self.review or {}).get("token")
+        focus_generation = self.focus_generation
         self.meter.stop()
         self.visual.set_meter(False)
         self.update_microphone_control()
@@ -819,18 +853,17 @@ class CustomerWindow(QMainWindow):
                     return None
             models = self.lab if purpose == "lab" else self.daily
             asr = transcribe_capture(capture, models)
-            if asr.status != "ok" or purpose in {"lab", "confirm", "conflict"}:
+            if asr.status != "ok" or purpose != "command":
                 return asr, None
-            response = (self.service.answer_clarification(asr.recognized_text) if purpose == "answer"
-                        else self.service.prepare(asr=asr))
-            return asr, response
+            return asr, self.prepare_with_selected_model(asr=asr)
 
         def done(result):
             if purpose == "lab":
                 self.navigate(2)
             if discard:
                 if timed_confirmation:
-                    self.notice("No reply detected. Try speaking again or use the controls.")
+                    self.invalidate_active_command()
+                    self.notice("Voice reply stopped. Start the command again.")
                 elif hands_free_command:
                     self.notice("Recording stopped. Start again or type a command.")
                 else:
@@ -842,18 +875,31 @@ class CustomerWindow(QMainWindow):
                                               "duration_s": asr.audio_duration_s})
                 self.notice("Microphone check complete.")
                 return
-            if purpose == "confirm":
-                if timed_confirmation and not self.isActiveWindow():
-                    self.notice("Use the confirmation code or try voice again.")
-                elif asr.status == "ok":
-                    self.confirm_from_voice(asr.recognized_text, review_token)
-                else:
-                    self.notice("No answer detected. Use the code or try voice again.")
-                return
-            if purpose == "conflict" and asr.status == "ok":
-                if timed_confirmation and not self.isActiveWindow():
+            if purpose in {"confirm", "answer", "conflict"}:
+                if focus_generation != self.focus_generation or (timed_confirmation and not self.isActiveWindow()):
+                    self.invalidate_active_command()
+                    self.notice("Voice reply cancelled when the window lost focus.")
                     return
-                name = asr.recognized_text.strip()
+                if asr.status != "ok":
+                    self.notice("No answer detected. Try again or use the controls.")
+                    return
+                answer = asr.recognized_text.strip()
+                if answer.casefold().rstrip(".!?") in {"no", "cancel"}:
+                    self.invalidate_active_command()
+                    self.notice("Action cancelled.")
+                    return
+                if purpose == "confirm":
+                    if timed_confirmation and (asr.avg_logprob is None or asr.avg_logprob < -.65
+                                               or asr.no_speech_prob is None or asr.no_speech_prob > .35):
+                        self.notice("Voice confirmation was unclear. Try again or use the code.", error=True)
+                    else:
+                        self.confirm_from_voice(answer, review_token)
+                    return
+                if purpose == "answer":
+                    self.run_job("Checking the answer…", lambda: self.service.answer_clarification(answer),
+                                 lambda result: self.show_response(result, from_voice=True))
+                    return
+                name = answer
                 try:
                     safe_name(name)
                 except ValueError as exc:
@@ -868,6 +914,9 @@ class CustomerWindow(QMainWindow):
                 return
             if purpose == "command":
                 self.command.setText(asr.recognized_text)
+            if focus_generation != self.focus_generation:
+                self.invalidate_active_command()
+                return
             self.show_response(response, from_voice=True)
 
         self.run_job("Discarding recording…" if discard else "Transcribing locally…", process, done)
@@ -910,6 +959,13 @@ class CustomerWindow(QMainWindow):
         self.action_box.addWidget(widget)
 
     def show_response(self, response, *, from_voice=False):
+        if self.config["nlu_mode"] == "qwen_only":
+            observed = response.get("observation") or {}
+            self.qwen_failed = bool(response.get("qwen_unavailable"))
+            if observed.get("pipeline_status") == "nlu_unavailable":
+                self.qwen_failed = True
+                response = {**response, "reason": "Qwen inference failed. Check technical details or switch to DistilBERT."}
+            self.update_availability()
         self.review = response.get("review")
         self.last_details = {key: value for key, value in response.items() if key != "workspace_choices"}
         dialogue = response.get("dialogue") or {}
@@ -918,20 +974,28 @@ class CustomerWindow(QMainWindow):
         elif conflict := response.get("conflict"):
             self.show_conflict(conflict, from_voice=from_voice)
         elif self.review:
-            if (self.review["intent"] == "OPEN_APP" and self.config.get("automatic_open") is True
-                    and not response.get("clarified_proposal")):
+            if response.get("automatic_intent") == "OPEN_APP" and self.config.get("automatic_open") is True:
                 self.execute_review("", automatic_open=True)
                 return
-            if self.review["intent"] == "FIND_FILE" and self.config.get("automatic_search") is True:
+            if response.get("automatic_intent") == "FIND_FILE" and self.config.get("automatic_search") is True:
                 self.execute_review("", automatic=True)
                 return
             self.show_review(self.review)
             self.notice("Review the action before running it.")
             if from_voice and self.isActiveWindow() and self.voice_prompt == "confirm":
-                if self.config.get("spoken_prompts", True) is True:
-                    self.ask_voice_confirmation(self.review["token"])
+                self.ask_voice_confirmation(self.review["token"])
             return
         else:
+            observed = response.get("observation") or {}
+            proposal = observed.get("action_proposal") or {}
+            intent = proposal.get("intent") if isinstance(proposal, dict) else None
+            if not response.get("reason") and not response.get("clarification") and intent in {"NO_ACTION", "OOS"}:
+                message = "Command cancelled. No action taken." if intent == "NO_ACTION" else "This request is outside the supported desktop commands. No action taken."
+                self.clear_action("No action taken")
+                self.add_detail(message)
+                self.add_action_footer()
+                self.notice(message)
+                return
             self.clear_action("Command needs attention")
             reason = response.get("reason") or response.get("clarification")
             if not reason:
@@ -1011,6 +1075,8 @@ class CustomerWindow(QMainWindow):
         self.set_reply_guide(hint)
         if from_voice:
             self.ask_voice_reply(speech, "answer")
+        else:
+            self.speak_prompt(speech)
         exact = QLineEdit(placeholderText="Enter exact name, path, or option number")
         send = button("Submit answer")
         send.clicked.connect(lambda: self.submit_answer(text=exact.text()))
@@ -1104,16 +1170,14 @@ class CustomerWindow(QMainWindow):
                 or self.config.get("voice_confirmation", True) is not True
                 or "whisper" not in self.daily.loaded):
             return
-        self.ask_voice_reply("Do you confirm this action? Say yes or no.", "confirm", token=token, manual=True)
+        self.ask_voice_reply("Do you confirm this action? Say yes or no.", "confirm", token=token)
 
-    def ask_voice_reply(self, message, purpose, *, token=None, manual=False):
+    def ask_voice_reply(self, message, purpose, *, token=None):
         if not self.isActiveWindow() or self.stack.currentIndex() != 0 or self.working or self.capture is not None:
             return
         if "whisper" not in self.daily.loaded or self.voice_prompt != purpose:
             return
-        if not manual and self.config.get("spoken_prompts", True) is not True:
-            return
-        self.speak_prompt(message, manual=manual)
+        self.speak_prompt(message)
         deadline = monotonic() + (30 if purpose == "answer" else 15)
         self.confirmation_prompt_deadline = deadline
         self.wait_for_voice_reply(purpose, token, deadline)

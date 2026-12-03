@@ -9,9 +9,9 @@ import os
 import time
 
 
-def visible_app_ids():
+def visible_app_windows():
     if os.name != 'nt':
-        return set()
+        return {}
     k = C.WinDLL('kernel32', use_last_error=True)
     u = C.WinDLL('user32', use_last_error=True)
     k.OpenProcess.argtypes = [W.DWORD, W.BOOL, W.DWORD]
@@ -23,43 +23,48 @@ def visible_app_ids():
     callback_type = C.WINFUNCTYPE(W.BOOL, W.HWND, W.LPARAM)
     u.EnumWindows.argtypes = [callback_type, W.LPARAM]
     u.EnumChildWindows.argtypes = [W.HWND, callback_type, W.LPARAM]
-    found, seen = set(), set()
+    found, seen = {}, {}
 
-    def inspect(hwnd):
+    def inspect(hwnd, top_window):
         pid = W.DWORD()
         u.GetWindowThreadProcessId(hwnd, C.byref(pid))
-        if pid.value in seen:
-            return
-        seen.add(pid.value)
-        process = k.OpenProcess(0x1000, False, pid.value)
-        if not process:
-            return
-        try:
-            size = W.UINT()
-            if k.GetApplicationUserModelId(process, C.byref(size), None) != 122 or not 0 < size.value <= 2048:
+        if pid.value not in seen:
+            seen[pid.value] = None
+            process = k.OpenProcess(0x1000, False, pid.value)
+            if not process:
                 return
-            buffer = C.create_unicode_buffer(size.value)
-            if k.GetApplicationUserModelId(process, C.byref(size), buffer) == 0:
-                found.add(buffer.value)
-        finally:
-            k.CloseHandle(process)
+            try:
+                size = W.UINT()
+                if k.GetApplicationUserModelId(process, C.byref(size), None) != 122 or not 0 < size.value <= 2048:
+                    return
+                buffer = C.create_unicode_buffer(size.value)
+                if k.GetApplicationUserModelId(process, C.byref(size), buffer) == 0:
+                    seen[pid.value] = buffer.value
+            finally:
+                k.CloseHandle(process)
+        if seen[pid.value]:
+            found.setdefault(top_window, set()).add(seen[pid.value])
 
     @callback_type
-    def child(hwnd, _):
+    def child(hwnd, top_window):
         if u.IsWindowVisible(hwnd):
-            inspect(hwnd)
+            inspect(hwnd, top_window)
         return True
 
     @callback_type
     def top(hwnd, _):
         if u.IsWindowVisible(hwnd):
-            inspect(hwnd)
-            u.EnumChildWindows(hwnd, child, 0)
+            inspect(hwnd, hwnd)
+            u.EnumChildWindows(hwnd, child, hwnd)
         return True
 
     if not u.EnumWindows(top, 0):
         raise C.WinError(C.get_last_error())
     return found
+
+
+def visible_app_ids():
+    return set().union(*visible_app_windows().values())
 
 
 def verify_app(app_id, *, timeout=4):
