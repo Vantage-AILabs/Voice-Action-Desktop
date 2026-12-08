@@ -16,3 +16,7 @@ No historical commit authors were assigned to the export commit. The historical 
 ## Documentation review
 
 The review branch begins at clean export commit `1a579ea824f534cf4f701d5cf426ed343508f799`. Documentation edits are tracked as subsequent commits; no original development authorship is rewritten. Keep the historical source inventory and 1.0.5 installer manifest intact. Regenerate the final public inventory only after approved remediation and release selection. The initial manifest comparison identified line-ending differences and a genuine UI change; it does not establish binary equivalence. The original R2 build inputs and installer verification remain pending.
+
+## Organization migration
+
+The private integrated main commit `44eaefd221817f9ca84d0840cb9768df9b8af2a8` has three parents: original main, Desktop 1.0.5 and publication candidate. The identical commit and tree were verified in Vantage-AILabs/Voice-Action-Desktop after migration. All imported commit identities were retained, including the original contributors. No branch refs or pull requests from the original repository were deleted or transferred. The organization repository is a private collaborative copy, not a sanitized public export. The earlier source-inventory.json applies to the historical clean candidate, not the entire merged repository.

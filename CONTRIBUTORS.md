@@ -7,5 +7,4 @@
 | [Mansoureh Fahimi](https://github.com/MansourehFahimi) | Semantic and task verification, calibration, decision policy, and verifier integration |
 
 Alphabetical by family name for this review. Scholarly author order and CRediT
-roles require team sign-off. The original repository retains the genuine commit
-authors and source-linked verifier synchronization history. See [provenance](PROVENANCE.md).
+roles require team sign-off. The organization repository retains the imported genuine commit history, including commits linked to all three team accounts. The original private repository also retains the original branch refs and pull requests. Git history is evidence of authorship, not an exclusive allocation of research credit. See [provenance](PROVENANCE.md).
