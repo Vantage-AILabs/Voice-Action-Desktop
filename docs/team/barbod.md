@@ -41,15 +41,15 @@ Drive reports confirm 160 saved/reloaded adapter tensors, zero maximum logit dif
 
 A separate personal copy of the adapter, optimizer state and small run records has been created. Original notebook source was not found under the expected name in the connected account, so source archival is pending its actual URL. Do not run full training or claim export/quantization/weighted-command gains from these checks.
 
-Structured summary: results/asr/pilots/2026-10-28-turbo/summary.json. This supplement supersedes the older pending Colab checks only where evidence is explicitly stated.
+Structured summary: research/results/asr/pilots/2026-10-28-turbo/summary.json. This supplement supersedes the older pending Colab checks only where evidence is explicitly stated.
 
 ## Notebook archive checkpoint — 28 October 2026
 
-The original 22-cell Colab notebook was fetched and inspected after its direct URL was supplied; its executed bytes are preserved unchanged in the personal backup. A source-only notebook is now stored at notebooks/asr/Barbod_ASR_Turbo_Pilot_01.ipynb. It strips runtime outputs, widget/audio data and Colab-specific metadata.
+The original 22-cell Colab notebook was fetched and inspected after its direct URL was supplied; its executed bytes are preserved unchanged in the personal backup. A source-only notebook is now stored at research/notebooks/asr/Barbod_ASR_Turbo_Pilot_01.ipynb. It strips runtime outputs, widget/audio data and Colab-specific metadata.
 
 The original saved session lacks the Path import and PROJECT_ROOT definition, although its old kernel held those values. The derived source adds them, pins the observed model/audio revisions, checks the approved audio SHA256, retains the reviewed pilot text, guards the optional torchao repair, and labels the processed EOS flag correctly. This resolves a reproducibility defect without editing the live notebook remotely.
 
-Validation: JSON structure and syntax compilation of all Python cells passed after substituting IPython shell commands for syntax checking. Original outputs were inspected as an experiment log, not treated as a fresh-kernel execution. Fresh-GPU top-to-bottom execution, nbformat validation and notebook visual-render inspection were not performed in the authoring environment. These gaps are recorded in results/asr/pilots/2026-10-28-turbo/notebook_audit.json.
+Validation: JSON structure and syntax compilation of all Python cells passed after substituting IPython shell commands for syntax checking. Original outputs were inspected as an experiment log, not treated as a fresh-kernel execution. Fresh-GPU top-to-bottom execution, nbformat validation and notebook visual-render inspection were not performed in the authoring environment. These gaps are recorded in research/results/asr/pilots/2026-10-28-turbo/notebook_audit.json.
 
 The active user should add the missing path definitions to the top of the live notebook and save it; do not Run all or reset the current runtime as part of that small fix. Existing pilot weights and optimizer state remain the one-update checkpoint. Actual resumed training/export is still pending.
 
@@ -57,7 +57,7 @@ The active user should add the missing path definitions to the top of the live n
 
 The resumed-step report was read from shared storage. A second AdamW update completed using the restored model/optimizer/scaler: counter 2, 80 LoRA A tensors with nonzero gradients and 160 changed adapter tensors. Loss before that update was 0.3304056227207184 on the same reviewed public fixture (lambda zero), not a benchmark or evidence of generalization. The step-2 adapter/config/optimizer state/report were independently copied to personal backup storage. This supersedes the older 'continuation pending' status for this same-runtime single-sample check only.
 
-A new runtime replay, uninterrupted-versus-resumed trajectory comparison, merge/export validation, dataset-family audit and command-weighted real training remain pending. Structured evidence: results/asr/pilots/2026-10-28-turbo/resumed_step2.json. Next: compare adapter and merged-base outputs before saving an export candidate.
+A new runtime replay, uninterrupted-versus-resumed trajectory comparison, merge/export validation, dataset-family audit and command-weighted real training remain pending. Structured evidence: research/results/asr/pilots/2026-10-28-turbo/resumed_step2.json. Next: compare adapter and merged-base outputs before saving an export candidate.
 
 ## Export and recovery checkpoint — 28 October 2026
 
@@ -69,7 +69,7 @@ Barbod's Colab output confirms both project and personal copies of export ct2-fp
 
 The newly saved 37-cell notebook was fetched; its executed bytes were copied privately to personal backup. A source-only historical Session_Log preserves all later cells without outputs or runtime metadata. It is explicitly not a Run-All recipe because it spans multiple runtime states. The original Pilot_01 source remains the earlier training walkthrough.
 
-Use notebooks/asr/Barbod_ASR_Turbo_Recovery_02.ipynb after Runtime loss. It defines its own paths, copies and verifies the existing export, prepares isolated CUDA libraries, recreates the pinned audio features and runs inference in a child process. It performs no optimizer step, PEFT load, merge or conversion. New recovery reports are written to both run and personal backup folders with unique names. It is export recovery, not training-state recovery.
+Use research/notebooks/asr/Barbod_ASR_Turbo_Recovery_02.ipynb after Runtime loss. It defines its own paths, copies and verifies the existing export, prepares isolated CUDA libraries, recreates the pinned audio features and runs inference in a child process. It performs no optimizer step, PEFT load, merge or conversion. New recovery reports are written to both run and personal backup folders with unique names. It is export recovery, not training-state recovery.
 
 Validation completed locally: notebook JSON/basic structure, compilation of all six Python cells and the child script, valid-manifest acceptance, same-size corruption rejection and traversal rejection. Fresh Colab GPU execution, formal nbformat validation and notebook-viewer inspection remain pending; see recovery_notebook_audit.json. Do not call this new notebook fully replay-validated until those Colab outputs are reviewed.
 
@@ -93,7 +93,7 @@ Run slurp-control-20261029T135247Z-29be7d82 completed 20 optimizer updates over 
 
 The user-reported real-batch GPU preflight had finite loss 1.5235241652, zero missing/nonfinite gradients, 80 nonzero-gradient tensors, unchanged adapter weights, zero optimizer updates and peak allocated GPU memory 1.9908533096 GiB on T4. Reports were saved in both storage locations. Checkpoints 0/5/10/15/20 exist in the project run; the Colab output reports each project/personal copy passed its hash verification. Final checkpoint: step-0020-34ee9d99.
 
-Loss entries use different training batches; their fluctuations and final value 1.6662595123 do not establish accuracy changes or a validation trend. No benchmark, weighted-critical training, main-study mixed-source run or independent evaluation has been performed. The new interrupted-resume code path has not been exercised. Structured evidence is under results/asr/controls/2026-10-29-slurp-lambda0/.
+Loss entries use different training batches; their fluctuations and final value 1.6662595123 do not establish accuracy changes or a validation trend. No benchmark, weighted-critical training, main-study mixed-source run or independent evaluation has been performed. The new interrupted-resume code path has not been exercised. Structured evidence is under research/results/asr/controls/2026-10-29-slurp-lambda0/.
 
 ## Critical span draft and token alignment — 29 October 2026
 
@@ -103,7 +103,7 @@ Exact source-token alignment passed for 11,282 retained references. Length-prese
 
 The reviewed lexical-negation policy produced 123 explicit cue spans across 121 rows; 10 cue occurrences remain covered by entity spans and 4 were not labelled as negation. This marks lexical cues, not command scope or permission. Source-conditioned action rules produced 5,467 proposal spans across 4,937 rows; 5,878 rows had no explicit cue found and 577 had no rule. These action annotations remain heuristic proposals, not human gold.
 
-The combined draft mapped to 11,392 target-token mask rows with 29,677 critical tokens. Every character span mapped, saved labels stayed identical, and special/control/EOS critical masks were zero. There are 2,147 zero-critical rows; they retain ordinary loss weights. The checked CPU batch had lambda-0 weights 1 and lambda-3 weights 1/4 on valid labels, EOS loss weight 1 and padding weight 0. Optimizer updates in this phase: zero. Token-mask arrays still need their own Drive snapshot; action-proposal quality review remains incomplete. Weighted training has not started. Structured evidence: results/asr/data/2026-10-29-critical-spans/token_mask_checkpoint.json.
+The combined draft mapped to 11,392 target-token mask rows with 29,677 critical tokens. Every character span mapped, saved labels stayed identical, and special/control/EOS critical masks were zero. There are 2,147 zero-critical rows; they retain ordinary loss weights. The checked CPU batch had lambda-0 weights 1 and lambda-3 weights 1/4 on valid labels, EOS loss weight 1 and padding weight 0. Optimizer updates in this phase: zero. Token-mask arrays still need their own Drive snapshot; action-proposal quality review remains incomplete. Weighted training has not started. Structured evidence: research/results/asr/data/2026-10-29-critical-spans/token_mask_checkpoint.json.
 
 
 ## Frozen SLURP partition and Desktop draft — 29 October 2026
@@ -114,7 +114,7 @@ Frozen split slurp-fit-reserve-v1-20261029T151926Z-b5c87b66 assigns 40,181 audio
 
 The earlier 20-step control used the pool before this reserve freeze. Do not initialize a main producer from that checkpoint. Use the pinned fresh base and new adapter, train only on upstream-fit, and regenerate reserve predictions after freezing each producer.
 
-Desktop_Text_Draft_06 is a self-contained CPU-only two-cell notebook: 240 fictional goal/state/text records across six proposed partitions and eight contract intents, a deterministic 200-item review queue, schema checks, exact slot offsets, referenced-object checks and versioned verified dual copies. It is a small text pilot, not the full 12,000-request dataset. Runtime inputs exclude hidden original goals and expected proposals. It does not generate audio, mark action/negation spans, freeze semantic template independence, or start training. Non-test Kokoro and final-test MeloTTS revisions/voices still need pinning. Review and expansion gates are explicit in plan.json. See results/asr/data/desktop_draft_06_validation.json for actual local execution evidence and remaining Colab/viewer gaps.
+Desktop_Text_Draft_06 is a self-contained CPU-only two-cell notebook: 240 fictional goal/state/text records across six proposed partitions and eight contract intents, a deterministic 200-item review queue, schema checks, exact slot offsets, referenced-object checks and versioned verified dual copies. It is a small text pilot, not the full 12,000-request dataset. Runtime inputs exclude hidden original goals and expected proposals. It does not generate audio, mark action/negation spans, freeze semantic template independence, or start training. Non-test Kokoro and final-test MeloTTS revisions/voices still need pinning. Review and expansion gates are explicit in plan.json. See research/results/asr/data/desktop_draft_06_validation.json for actual local execution evidence and remaining Colab/viewer gaps.
 
 
 ## Desktop draft Colab save and synthesis pilot preparation — 29 October 2026

@@ -7,9 +7,9 @@ from unittest.mock import patch
 
 import torch
 
-from v33_integration import DualHeadResearchScorer, VirtualInventory, ResearchPipelineV33
-from v33_integration.dual_head import registry_id, pack_features
-from v33_integration.v32_guard import fingerprint
+from src.integration.v33 import DualHeadResearchScorer, VirtualInventory, ResearchPipelineV33
+from src.integration.v33.dual_head import registry_id, pack_features
+from src.integration.v33.v32_guard import fingerprint
 
 BASE = '531e3fdb4d8628c4c133abec3985b3ee61a7bef147c68350f552a544df73376e'
 OVERLAY = '7d757eed618dd7c6cbd603b0fb16dfe33e2a9ae492f30f07ce1659eba5f8cbf0'

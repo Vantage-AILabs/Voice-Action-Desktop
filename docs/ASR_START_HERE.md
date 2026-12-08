@@ -28,7 +28,7 @@ The smoke result is explicitly a handwritten mock fixture. No microphone is read
 Do not install on every teammate's machine or start a bulk training job yet. For a separately selected inference environment:
 
 ```powershell
-.\.venv\Scripts\python.exe -m pip install -r requirements-asr-pilot.txt
+.\.venv\Scripts\python.exe -m pip install -r requirements/asr-pilot.txt
 .\.venv\Scripts\python.exe -m pip freeze > artifacts/local/asr-pilot-environment.txt
 .\.venv\Scripts\python.exe -m src.asr.pilot --audio data/local/command.wav --model-dir artifacts/local/turbo-ct2 --device cpu --compute-type int8
 ```
@@ -56,4 +56,4 @@ Cold loading and the first inference are logged separately. Neither is a warm p9
 - https://github.com/SYSTRAN/faster-whisper/blob/v1.2.1/faster_whisper/utils.py
 - https://huggingface.co/openai/whisper-large-v3-turbo/blob/main/config.json
 
-The optional faster-whisper 1.2.1 top-level pin is an API-reviewed candidate, not a complete tested dependency lock. Full training dependencies are intentionally not added to requirements-train.txt yet.
+The optional faster-whisper 1.2.1 top-level pin is an API-reviewed candidate, not a complete tested dependency lock. Full training dependencies are intentionally not added to requirements/train.txt yet.

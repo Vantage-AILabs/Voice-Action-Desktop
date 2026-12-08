@@ -1,6 +1,6 @@
 @echo off
 setlocal EnableExtensions
-cd /d "%~dp0"
+cd /d "%~dp0..\..\"
 echo ================================================
 echo V2 CALIBRATION LAB - DRY RUN ONLY
 echo No Windows commands or file actions will execute.

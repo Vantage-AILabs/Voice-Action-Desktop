@@ -86,7 +86,7 @@ class Models:
             elif component == 'verifier':
                 # Validate and remember paths here; registry-bound scorer is built
                 # per command so its evidence always uses the current registry.
-                from v33_integration.dual_head import DualHeadResearchScorer
+                from src.integration.v33.dual_head import DualHeadResearchScorer
                 from src.resolver.er_runtime import Registry
                 registry = Registry([{'entity_id': 'lab', 'entity_type': 'app', 'name': 'Lab'}], 'lab')
                 model = self.scorer(registry, spec)
@@ -108,7 +108,7 @@ class Models:
             raise
 
     def scorer(self, registry, spec=None):
-        from v33_integration.dual_head import DualHeadResearchScorer
+        from src.integration.v33.dual_head import DualHeadResearchScorer
         spec = spec or self.specs['verifier']
         # A fully trained V3 Colab checkpoint has both heads IN THE SAME file.
         # Keep old V3.1 base+overlay support for existing saved app installs.

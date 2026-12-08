@@ -1,5 +1,5 @@
 import unittest
-from v33_integration.v32_guard import validate_registry_proof,observe_dual_score,fingerprint
+from src.integration.v33.v32_guard import validate_registry_proof,observe_dual_score,fingerprint
 from research.verifier.v3_2.v32_policy_audit import wilson_upper
 
 class GuardTests(unittest.TestCase):

@@ -18,7 +18,7 @@ import zipfile
 ROOT = Path(__file__).resolve().parents[2]
 MODULES = (
     "src/nlu", "src/resolver", "src/integration", "src/policy",
-    "src/shared", "src/verifier", "v33_integration",
+    "src/shared", "src/verifier",
 )
 DATA = (
     "scripts/calibration_lab.py",
@@ -35,7 +35,7 @@ DATA = (
     "schemas/feature_schema.json",
     "docs/V2_CALIBRATION_LAB.md",
     "docs/CALIBRATION_LAB_GUI.md",
-    "START_CALIBRATION_LAB.cmd",
+    "scripts/windows/START_CALIBRATION_LAB.cmd",
 )
 OTHER = ("src/__init__.py", "scripts/__init__.py")
 

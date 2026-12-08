@@ -19,4 +19,8 @@ The review branch begins at clean export commit `1a579ea824f534cf4f701d5cf426ed3
 
 ## Organization migration
 
-The private integrated main commit `44eaefd221817f9ca84d0840cb9768df9b8af2a8` has three parents: original main, Desktop 1.0.5 and publication candidate. The identical commit and tree were verified in Vantage-AILabs/Voice-Action-Desktop after migration. All imported commit identities were retained, including the original contributors. No branch refs or pull requests from the original repository were deleted or transferred. The organization repository is a private collaborative copy, not a sanitized public export. The earlier source-inventory.json applies to the historical clean candidate, not the entire merged repository.
+The private integrated main commit `44eaefd221817f9ca84d0840cb9768df9b8af2a8` has three parents: original main, Desktop 1.0.5 and publication candidate. The identical commit and tree were verified in Vantage-AILabs/Voice-Action-Desktop after migration. All imported commit identities were retained, including the original contributors. No branch refs or pull requests from the original repository were deleted or transferred. The organization repository is a private collaborative copy, not a sanitized public export. The earlier manifests/source-inventory.json applies to the historical clean candidate, not the entire merged repository.
+
+## Repository layout refactor
+
+Root launchers and requirements have moved to scripts/windows and requirements; historical notebooks and results are grouped in research, and the V3.3 Python integration is now src/integration/v33. Old manifest paths and payload hashes describe their original snapshots and are intentionally unchanged. No historical author identities or source evidence were rewritten. The historical Windows installer reference files remain at their original paths where the package contract requires them.

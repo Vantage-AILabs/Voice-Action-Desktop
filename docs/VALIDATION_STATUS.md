@@ -28,7 +28,7 @@ Historical internal source reports: docs/ASR_CONTROL750_HANDOFF.md (2026-11-06),
 From a clean authorized checkout on Windows with Python 3.11 and appropriate dependencies installed:
 
 ```powershell
-python -m compileall -q src v33_integration
+python -m compileall -q src
 python -m pytest -q tests/integration/test_t36_trusted_helper.py tests/desktop_app/test_model_setup.py tests/resolver/test_er_runtime_contract.py tests/integration/test_unified_nlu_runtime.py
 python -m pytest -q tests/desktop_app tests/integration tests/packaging tests/verifier tests/asr tests/resolver
 ```

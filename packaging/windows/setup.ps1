@@ -72,7 +72,7 @@ try {
         Invoke-Checked $runtime @('-m','pip','install','torch==2.10.0+cpu','--index-url','https://download.pytorch.org/whl/cpu')
         $installedTorch = '2.10.0+cpu'
     }
-    $requirements = Join-Path $root 'requirements-desktop-app.txt'
+    $requirements = Join-Path $root 'requirements/desktop-app.txt'
     if ($installedTorch) {
         $lock = Join-Path $venv 'torch-constraint.txt'
         "torch==$installedTorch" | Set-Content -LiteralPath $lock -Encoding ASCII

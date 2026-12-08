@@ -1,5 +1,5 @@
 @echo off
-cd /d "%~dp0"
+cd /d "%~dp0..\..\"
 py -3.11 -m venv .venv-build
 if errorlevel 1 goto failed
 .venv-build\Scripts\python.exe -m pip install -r packaging\windows\requirements-build.txt

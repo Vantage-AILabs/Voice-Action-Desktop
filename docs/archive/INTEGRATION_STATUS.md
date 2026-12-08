@@ -1,6 +1,6 @@
 # Integration master — current checkpoint (2026-11-12)
 
-Canonical development branch: **`integration/desktop-e2e-v1`**. This repository is the single source of code, contracts, tests, and small release reports. Large model weights, full JSONL scores, training notebooks, and bulky datasets are kept in **Google Drive Working Master**, with exact links in [`docs/VERIFIER_RELEASE_INDEX.md`](docs/VERIFIER_RELEASE_INDEX.md).
+Canonical development branch: **`integration/desktop-e2e-v1`**. This repository is the single source of code, contracts, tests, and small release reports. Large model weights, full JSONL scores, training notebooks, and bulky datasets are kept in **Google Drive Working Master**, with exact links in [`docs/VERIFIER_RELEASE_INDEX.md`](../VERIFIER_RELEASE_INDEX.md).
 
 ## Status in one minute
 
@@ -13,7 +13,7 @@ Canonical development branch: **`integration/desktop-e2e-v1`**. This repository 
 
 ## Shortest next step
 
-1. Read [`docs/VERIFIER_QUICK_RUN.md`](docs/VERIFIER_QUICK_RUN.md).
+1. Read [`docs/VERIFIER_QUICK_RUN.md`](../VERIFIER_QUICK_RUN.md).
 2. Run `python -m unittest discover -s tests/integration -p 'test_v33*.py' -v` on the integration branch.
 3. In a prepared GPU environment with the Qwen LoRA adapter and the exact V3.1 verifier weights, run `scripts/run_project_v33.py` for actual **text-only** read-only Qwen+Resolver+Verifier+Decision observation.
 4. Save actual JSON outputs, count valid/blocked/review and producer errors, then run an independently created holdout. Do not promote the synthetic calibration to deployment.

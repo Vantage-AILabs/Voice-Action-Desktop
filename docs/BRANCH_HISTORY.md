@@ -39,7 +39,7 @@ Snapshot date: 2026-11-28. All 32 pre-consolidation branch tips are pinned below
 
 ## Research not installed in the current runtime
 
-The original NLU development branch, T36 calibration-lab work, Stage02/03 benchmark/evidence changes and R3 candidate are accessible through the exact snapshots above, including their datasets, source files, GPU scripts, tests and original commits. They are not copied into active source paths because they may be incompatible or unvalidated. T37–T39 notebooks are also available directly under `notebooks/nlu/` as research-only source. No model weights or external Drive data were downloaded or validated during this consolidation.
+The original NLU development branch, T36 calibration-lab work, Stage02/03 benchmark/evidence changes and R3 candidate are accessible through the exact snapshots above, including their datasets, source files, GPU scripts, tests and original commits. They are not copied into active source paths because they may be incompatible or unvalidated. T37–T39 notebooks are also available directly under `research/notebooks/nlu/` as research-only source. No model weights or external Drive data were downloaded or validated during this consolidation.
 
 ## Verification scope
 

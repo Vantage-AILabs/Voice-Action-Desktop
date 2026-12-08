@@ -42,7 +42,7 @@ Selected model releases: https://drive.google.com/drive/folders/10KTBK3e75t_sxlG
 1. Recover synthetic JSONL from the T36 embedded data source. Validate manifest SHA256.
 2. Run the selected-B standalone recovery notebook on GPU; it trains only B and exports model.pt, tokenizer, encoder config, runtime, metrics.
 3. Upload release to the verified project Drive release folder; check size and integrity.
-4. Add reproducible code and notebook to `notebooks/nlu/` and `src/nlu/` in a reviewed PR; do NOT commit 200+ MB weights.
+4. Add reproducible code and notebook to `research/notebooks/nlu/` and `src/nlu/` in a reviewed PR; do NOT commit 200+ MB weights.
 5. Run external adapted benchmarks from held-out source splits, keeping original vs synthetic-derived labels separate.
 
 Note: all results and dataset transformations are research snapshots, not frozen certified product tests.

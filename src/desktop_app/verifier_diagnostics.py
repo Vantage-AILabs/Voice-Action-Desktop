@@ -1,7 +1,7 @@
 """Explicit V2 Verifier diagnostics; synthetic research scores never authorize OS I/O."""
 from __future__ import annotations
 
-from v33_integration.dual_head import FEATURE_NAMES
+from src.integration.v33.dual_head import FEATURE_NAMES
 
 
 def explain_verifier(observation: dict, read_only_snapshot: dict | None = None) -> dict:

@@ -68,7 +68,7 @@ def stage_cpu(stage, models, control_archive):
 
     control_members = verified_members(control_archive, CONTROL_ARCHIVE_SHA, "export-metadata.json")
     for folder in ("src/desktop_app", "src/nlu", "src/resolver", "src/integration",
-                   "src/policy", "src/shared", "src/executor", "src/verifier", "v33_integration"):
+                   "src/policy", "src/shared", "src/executor", "src/verifier", "src/integration/v33"):
         copy_tree(ROOT / folder, stage / folder, lambda p: len(p.parts) == 1 and p.suffix == ".py")
     for name in ("configs/nlu/schema.json", "schemas/action_proposal.schema.json",
                  "schemas/feature_schema.json", "configs/desktop_app/model_sources.json",

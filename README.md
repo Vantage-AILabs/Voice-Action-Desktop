@@ -1,86 +1,134 @@
 # Voice Action Desktop
 
-**Vantage Labs · Applied AI Research & Engineering**
+**Vantage Labs | Local Voice-to-Action AI for Windows**
 
-A local Windows voice-to-action research prototype that interprets English speech or text and proposes controlled desktop actions. It integrates Whisper ASR, joint intent and slot learning, entity resolution, neural verification, and independent action authorization.
+Voice Action Desktop is a research-driven Windows assistant that turns spoken or typed English into grounded desktop actions. Rather than executing a transcript directly, it recognizes speech, understands intent and arguments, resolves the requested entities, evaluates semantic and task evidence, and independently authorizes the action.
 
-> **Private development repository.** The integrated Desktop 1.0.5 source includes publication-review fixes and the original research history. It is not an approved public release. Historical model archives, research data, notebooks and internal records are retained; publication requires separate privacy, rights and validation checks.
+The project combines adapted Whisper ASR, joint intent and slot learning with DistilBERT, Qwen LoRA inference, entity resolution, and a neural verifier. It is designed to study how these components work together under acoustic errors, ambiguous requests and execution constraints.
 
-## Start here
+> **Status:** Private integrated development version, based on Desktop 1.0.5 with publication-review fixes. Final release validation and redistribution approvals are pending.
 
-| I want to… | Go to |
-| --- | --- |
-| Run the Windows application | [Quick start](docs/WINDOWS_EASY_SETUP.md) · [راهنمای فارسی](docs/WINDOWS_USER_GUIDE_FA.md) |
-| Understand the system | [Architecture](docs/WINDOWS_VOICE_ASSISTANT_APP.md) |
-| Find code, research or build files | [Repository map](docs/PROJECT_MAP.md) |
-| Prepare trusted model releases | [Models and data](docs/MODELS_AND_DATA.md) |
-| Review experiments and results | [Validation status](docs/VALIDATION_STATUS.md) · [Reproducibility](docs/REPRODUCIBILITY.md) |
-| Build or publish a release | [Release gates](docs/RELEASE_REVIEW.md) |
+## Capabilities
 
-## How it works
+- **Voice and text input:** local Whisper recognition, push-to-talk recording and typed commands.
+- **Structured command understanding:** eight intent labels, five slot roles, Qwen primary inference and DistilBERT T36 fallback.
+- **Grounded entity resolution:** match applications and files against approved inventory and workspace roots.
+- **Clarification and review:** request missing information or disambiguate competing candidates before execution.
+- **Neural verification:** semantic and task evidence with calibration and decision-policy diagnostics.
+- **Controlled execution:** explicit confirmation for file changes, gated optional app launch/search automation, and native postcondition checks.
+
+### Supported intents
+
+| Intent | Example | Expected behavior |
+| --- | --- | --- |
+| OPEN_APP | Open Notepad | Launch an approved application |
+| FIND_FILE | Find report.pdf | Search within approved locations |
+| COPY_FILE | Copy report.pdf to Archive | Copy to the reviewed destination |
+| MOVE_FILE | Move budget.xlsx to Backup | Move the reviewed source |
+| RENAME_FILE | Rename report.pdf to final.pdf | Rename without overwriting |
+| CREATE_FOLDER | Create a folder called Drafts in Documents | Create a folder in the approved workspace |
+| NO_ACTION | Do not open Notepad | No execution |
+| OOS | Tell me today's news | Reject unsupported requests |
+
+The six action intents are distinct from the two non-execution intents. The five slot roles are APP, SOURCE, DESTINATION, NEW_NAME and QUERY.
+
+## Architecture
 
 ```mermaid
-flowchart LR
-  A[Speech] --> B[Whisper ASR]
-  T[Text] --> N
-  B --> N[Qwen / DistilBERT NLU]
-  N --> E[Entity resolution]
-  E --> V[Verifier and policy]
-  V --> R[Preflight and review]
-  R --> X[Authorized Windows action]
-  X --> C[Postcondition checks]
+flowchart TD
+    A[Microphone audio] --> B[Whisper ASR]
+    T[Typed command] --> N
+    B --> N[Qwen LoRA or DistilBERT T36]
+    N --> E[Intent and slots]
+    E --> R[Entity resolution]
+    R --> V[Semantic and task verifier]
+    V --> P[Policy and independent preflight]
+    P --> D{Decision}
+    D -->|Unclear| C[Clarify and re-evaluate]
+    C --> N
+    D -->|Unsupported or unsafe| S[No execution]
+    D -->|Eligible| U[Review and authorization]
+    U --> X[Windows executor]
+    X --> Y[Postcondition verification]
 ```
 
-| Capabilities | Example |
+| Layer | Implementation |
 | --- | --- |
-| Open applications | Open Notepad |
-| Find files | Find report.pdf |
-| Copy or move files | Copy report.pdf to Archive |
-| Rename files | Rename report.pdf to final.pdf |
-| Create folders | Create a folder called Drafts in Documents |
+| Acoustic | Whisper Large V3 Turbo, Control750 / LoRA research |
+| Semantic | Qwen3-4B-Instruct-2507 with QLoRA; DistilBERT T36 joint intent/BIO fallback |
+| Resolution | Exact, lexical and constrained entity matching |
+| Verification | Semantic/task scores, calibration and evidence-aware policy |
+| Desktop | PySide6/Qt interface, workspace approvals and Windows execution |
 
-NO_ACTION and OOS do not authorize execution. Consequential file changes require explicit confirmation, approved workspace roots and independent checks. Eligible app launch and search have separately gated opt-in automation. Verifier confidence alone is not execution permission.
+Model confidence is not execution permission. The verifier cannot independently authorize file mutations. Unverified outcomes, ambiguity and missing evidence must not be described as successful actions.
 
-## Windows quick start
+## Quick start
 
-Windows x64 and Python 3.11; Qwen requires compatible NVIDIA CUDA. The current desktop configuration uses CPU for Whisper, T36 and the verifier. Select trusted, team-authorized model releases; historical assets in this repository are not automatically approved for use or redistribution.
+**Requirements:** Windows x64, Python 3.11, and trusted compatible local model releases. The current desktop uses CPU for Whisper, DistilBERT and the verifier; Qwen NF4 requires a compatible NVIDIA CUDA GPU.
+
+From the repository root in PowerShell:
 
 ```powershell
 py -3.11 -m venv .venv-desktop
-.\.venv-desktop\Scripts\python.exe -m pip install -r requirements-desktop-app.txt
+.\.venv-desktop\Scripts\python.exe -m pip install -r requirements/desktop-app.txt
 .\.venv-desktop\Scripts\python.exe -m src.desktop_app.entrypoint
 ```
 
-Install an appropriate PyTorch build using its official instructions. The above is source setup, not a verified offline installer. See the quick start and model register before loading models. Use disposable test folders.
+Use the official PyTorch instructions for the appropriate CPU or CUDA wheel. Select authorized model paths in Models, approve an application and a disposable workspace, then enter an English command. Review and confirm the proposed action where required.
 
-## Project team
+Windows setup, start, diagnostics and build shortcuts are grouped in [scripts/windows/](scripts/windows/). See the [Windows setup guide](docs/WINDOWS_EASY_SETUP.md) and [model register](docs/MODELS_AND_DATA.md). Source setup is not an approved offline installer.
 
-| Member | Primary research and engineering contributions |
+## Repository structure
+
+```text
+src/                 Application and AI runtime
+  asr/               Acoustic processing
+  nlu/               Intent and slot inference
+  resolver/          Entity resolution
+  verifier/          Verification and calibration
+  integration/v33/   V3.3 research integration
+  desktop_app/       Windows application
+
+research/            Experiments and evidence
+  notebooks/         Training and experiment notebooks
+  results/           Historical evaluation results
+  verifier/          Verifier research reports
+requirements/        Python dependency specifications
+scripts/             Utilities and Windows shortcuts
+  windows/           Setup, launch, diagnostics and build
+packaging/           Windows distribution and installer recipes
+tests/               Regression tests
+acceptance/          Native validation
+docs/                Guides and research documentation
+  archive/           Historical runbooks and release notes
+```
+
+For the full layout, including datasets, models, schemas and retained historical release files, see [Project map](docs/PROJECT_MAP.md).
+
+## Research and validation
+
+The research evaluates ASR WER/CER, intent and slot accuracy, joint exact match, grounded entity resolution, semantic/task calibration, risk–coverage, and native execution outcomes. Historical synthetic evaluations and smoke tests are separated from independent release-matched results.
+
+- [Research evidence and validation status](docs/VALIDATION_STATUS.md)
+- [Reproducibility plan](docs/REPRODUCIBILITY.md)
+- [Release readiness](docs/RELEASE_REVIEW.md)
+
+## Team
+
+| Contributor | Research and engineering focus |
 | --- | --- |
-| [Amirhossein Beigi](https://github.com/amirbeigi-dev) | Joint NLU, DistilBERT T36, Qwen LoRA, entity resolution, evaluation, verifier refinements and integration |
+| [Amirhossein Beigi](https://github.com/amirbeigi-dev) | Joint NLU, DistilBERT, Qwen LoRA, entity resolution, evaluation and integration |
 | [Barbod Borhani](https://github.com/borhanibarbod) | Whisper ASR, LoRA, Control750, audio preparation, Windows application and packaging |
-| [Mansoureh Fahimi](https://github.com/MansourehFahimi) | Neural verifier, semantic/task verification, calibration, decision policy and integration |
+| [Mansoureh Fahimi](https://github.com/MansourehFahimi) | Semantic/task verification, calibration, decision policy and verifier integration |
 
-The original Git authorship is retained in this organization repository. Roles are not exclusive and commit counts are not a measure of research contribution. See [CONTRIBUTORS](CONTRIBUTORS.md), [AUTHORS](AUTHORS.md), [provenance](PROVENANCE.md) and [software citation](CITATION.cff). Scholarly author order and rights remain subject to team approval.
+The organization repository retains the original Git authorship. Roles overlap where work was collaborative; commit counts are not research contribution percentages.
 
-## Repository layout
+[Authors](AUTHORS.md) · [Contributors](CONTRIBUTORS.md) · [Source provenance](PROVENANCE.md) · [Citation](CITATION.cff)
 
-| Area | Contents |
-| --- | --- |
-| [src/](src/) · [v33_integration/](v33_integration/) | Application and integration runtime |
-| [configs/](configs/) · [schemas/](schemas/) | Configuration and contracts |
-| [tests/](tests/) · [acceptance/](acceptance/) | Regression and native validation |
-| [packaging/](packaging/) | Windows build and installer sources |
-| [notebooks/](notebooks/) · [research/](research/) | Training and experimental workflows |
-| [results/](results/) · [data/](data/) · [models/](models/) | Historical evidence, data and model materials; private review required |
-| [docs/](docs/) | Guides, provenance and research records |
+## Security, privacy and licensing
 
-The [repository map](docs/PROJECT_MAP.md) distinguishes active product paths from historical research. No files were moved or deleted during organization setup.
-
-## Research status and release policy
-
-Evaluation targets: ASR WER/CER; NLU intent accuracy, typed slot F1 and joint exact match; grounded entity resolution; verifier calibration and risk–coverage; native execution postconditions. Historical synthetic and smoke-test results are documented separately from independent release-matched evidence.
+The software is designed for local inference, but setup may need internet access. Use trusted model releases and approved paths only. Historical assets and Git history remain private pending review.
 
 [Security](SECURITY.md) · [Privacy](PRIVACY.md) · [Third-party notices](THIRD_PARTY_NOTICES.md) · [License status](LICENSE_STATUS.md)
 
-Apache-2.0 is a proposal, not a granted source license. Do not make this repository public or redistribute its historical contents until the complete tree and history, asset rights, contributor privacy, dependency licenses and applicable release gates have been reviewed.
+Apache-2.0 is proposed for team-owned code, not yet granted. Public source, model and installer redistribution require separate approvals.

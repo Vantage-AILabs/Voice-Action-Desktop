@@ -163,7 +163,7 @@ def main(argv=None):
     from src.nlu.unified_runtime import UnifiedNLURuntime
     from src.integration.dry_run import DesktopDryRun
     from src.nlu.model_backends import Qwen4BQLoRABackend
-    from v33_integration import DualHeadResearchScorer, VirtualInventory, ResearchPipelineV33
+    from src.integration.v33 import DualHeadResearchScorer, VirtualInventory, ResearchPipelineV33
 
     cases = load_cases(args.cases_json) if args.cases_json else []
     captured = [(p, load_asr(p)) for p in args.asr_json]

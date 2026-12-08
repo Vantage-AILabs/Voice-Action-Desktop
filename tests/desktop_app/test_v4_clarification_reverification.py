@@ -12,7 +12,7 @@ from src.desktop_app.clarification_reverification import research_rescore_clarif
 from src.desktop_app.service import DesktopService
 from src.integration.windows_apps import build_registry
 from src.shared.contracts import ASRResult, VerifierResult
-from v33_integration.v32_guard import fingerprint
+from src.integration.v33.v32_guard import fingerprint
 
 
 def _proposal(request_id, workspace_version):

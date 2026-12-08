@@ -12,8 +12,8 @@ from src.policy.rules import decide, proposal_fingerprint
 from src.nlu.unified_runtime import UnifiedNLURuntime, V3_DEFAULT_NLU_MODE, normalize_v3_daily_mode
 from src.resolver.er_runtime import Resolver
 from src.shared.contracts import ASRResult
-from v33_integration.pipeline import ResearchPipelineV33, search_query_proof
-from v33_integration.v32_guard import validate_registry_proof
+from src.integration.v33.pipeline import ResearchPipelineV33, search_query_proof
+from src.integration.v33.v32_guard import validate_registry_proof
 from .workspace import Workspace, SafetyError, safe_name
 from .executor import ConfirmedExecutor
 from .clarification import complete_proposal

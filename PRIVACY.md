@@ -20,6 +20,6 @@ Use the microphone only when needed, cancel unwanted commands, and approve dedic
 
 ## Publication and research
 
-No raw recording or private model checkpoint is included in the source candidate. Any future collected speech or evaluation data requires documented consent or another appropriate lawful basis, approved retention and access rules, and separate redistribution clearance. Contributor names and profile links require team sign-off.
+The earlier clean source candidate excluded raw recordings and private model checkpoints. The integrated organization repository retains historical research data and a model adapter archive; its contents and reachable history require a separate privacy and rights review. Any future collected speech or evaluation data requires documented consent or another appropriate lawful basis, approved retention and access rules, and separate redistribution clearance. Contributor names and profile links require team sign-off.
 
 Open checks: temporary-file cleanup on cancellation/crash, network capture, retention/deletion instructions, final public-file and commit-metadata review. This draft is not a legal privacy compliance certification.

@@ -4,8 +4,8 @@ from types import SimpleNamespace
 import torch
 
 from scripts.model_smoke_v33 import REGISTRY, CASES, build_contract, BASE_SHA, OVERLAY_SHA
-from v33_integration import DualHeadResearchScorer, VirtualInventory
-from v33_integration.dual_head import registry_id
+from src.integration.v33 import DualHeadResearchScorer, VirtualInventory
+from src.integration.v33.dual_head import registry_id
 
 CAL={'deployment_validated':False,'base_sha256':BASE_SHA,'task_overlay_sha256':OVERLAY_SHA,
      'fit_split':'temperature_calibration',

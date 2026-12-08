@@ -9,7 +9,7 @@ import json
 from pathlib import Path
 import sys
 
-# The script resides in scripts/, while v33_integration/ is its sibling.
+# The script resides in scripts/, while src/integration/v33/ holds the research runtime.
 # Direct `python scripts/model_smoke_v33.py` puts only scripts/ on sys.path.
 # Resolve the package root from this file, independent of the current working directory.
 _PACKAGE_ROOT = Path(__file__).resolve().parents[1]
@@ -17,8 +17,8 @@ if str(_PACKAGE_ROOT) not in sys.path:
     sys.path.insert(0, str(_PACKAGE_ROOT))
 from types import SimpleNamespace
 
-from v33_integration import DualHeadResearchScorer, VirtualInventory, ResearchPipelineV33
-from v33_integration.dual_head import registry_id
+from src.integration.v33 import DualHeadResearchScorer, VirtualInventory, ResearchPipelineV33
+from src.integration.v33.dual_head import registry_id
 
 BASE_SHA='531e3fdb4d8628c4c133abec3985b3ee61a7bef147c68350f552a544df73376e'
 OVERLAY_SHA='7d757eed618dd7c6cbd603b0fb16dfe33e2a9ae492f30f07ce1659eba5f8cbf0'

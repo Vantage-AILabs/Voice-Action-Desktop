@@ -33,7 +33,7 @@ def main():
     from src.resolver.er_runtime import Registry, Resolver
     from src.nlu.unified_runtime import UnifiedNLURuntime
     from src.integration.dry_run import DesktopDryRun
-    from v33_integration import DualHeadResearchScorer, VirtualInventory, ResearchPipelineV33
+    from src.integration.v33 import DualHeadResearchScorer, VirtualInventory, ResearchPipelineV33
 
     registry = Registry.load_json(args.registry)
     resolver = Resolver(registry)

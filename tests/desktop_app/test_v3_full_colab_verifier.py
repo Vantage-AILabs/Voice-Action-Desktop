@@ -14,7 +14,7 @@ import pytest
 from src.verifier.full_research_runtime import (
     FullDualHeadResearchScorer, inspect_full_release,
 )
-from v33_integration.dual_head import registry_id
+from src.integration.v33.dual_head import registry_id
 
 
 def make_release(tmp_path):

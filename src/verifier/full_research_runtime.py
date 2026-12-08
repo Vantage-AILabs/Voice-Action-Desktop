@@ -15,8 +15,8 @@ import json
 from math import exp, isfinite
 from pathlib import Path
 
-from v33_integration.dual_head import ResearchScore, data, registry_id
-from v33_integration.v32_guard import validate_registry_proof, fingerprint
+from src.integration.v33.dual_head import ResearchScore, data, registry_id
+from src.integration.v33.v32_guard import validate_registry_proof, fingerprint
 from src.verifier.features import FEATURE_NAMES, FEATURE_SCHEMA_VERSION, pack_features
 from src.shared.rename_target import canonical_rename_target
 
@@ -202,7 +202,7 @@ class FullDualHeadResearchScorer:
                     or pd.get("intent") not in REQUIRED):
                 result.status = "invalid_identity_or_non_scoring_intent"
                 return result
-            from v33_integration.dual_head import as_registry
+            from src.integration.v33.dual_head import as_registry
             registry = as_registry(self.registry)
             proof = validate_registry_proof(
                 pd, resolution_evidence, registry,

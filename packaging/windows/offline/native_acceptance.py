@@ -27,7 +27,7 @@ CASES = {
 PAYLOAD_MODULES = (
     "src.desktop_app.entrypoint", "src.desktop_app.models", "src.desktop_app.service",
     "src.desktop_app.executor", "src.desktop_app.app_verification", "src.integration.windows_apps",
-    "src.nlu.unified_runtime", "src.nlu.model_backends", "v33_integration.pipeline",
+    "src.nlu.unified_runtime", "src.nlu.model_backends", "src.integration.v33.pipeline",
 )
 
 

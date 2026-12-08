@@ -1,46 +1,34 @@
 # Repository map
 
-This guide organizes navigation without moving or removing existing files. The organization main branch preserves the integrated product and original research history.
+The private organization repository keeps the original development history and integrated Desktop 1.0.5 source. Related files are grouped below without rewriting historical commits.
 
-## Product development
+| Area | Location | Purpose |
+| --- | --- | --- |
+| Application | [src/desktop_app/](../src/desktop_app/) | Qt UI, audio, model setup, review and executor |
+| AI runtime | [src/asr/](../src/asr/), [src/nlu/](../src/nlu/), [src/resolver/](../src/resolver/), [src/verifier/](../src/verifier/) | Speech, understanding, resolution and verification |
+| Integration | [src/integration/](../src/integration/), [src/integration/v33/](../src/integration/v33/) | Runtime contracts and V3.3 research diagnostics |
+| Configuration | [configs/](../configs/), [schemas/](../schemas/) | Settings, labels and interface contracts |
+| Dependencies | [requirements/](../requirements/) | Desktop and research environment specifications |
+| Utilities | [scripts/](../scripts/), [scripts/windows/](../scripts/windows/) | Research entry points and Windows setup/build shortcuts |
+| Distribution | [packaging/](../packaging/) | Windows launcher and installer recipes |
+| Validation | [tests/](../tests/), [acceptance/](../acceptance/) | Regression tests and native checks |
+| Research | [research/notebooks/](../research/notebooks/), [research/results/](../research/results/), [research/verifier/](../research/verifier/) | Historical notebooks, results and reports |
+| Assets and evidence | [data/](../data/), [models/](../models/), [manifests/](../manifests/) | Data, model materials and historical manifests |
+| Local output | [artifacts/](../artifacts/) | Local runtime and experiment output locations |
+| Documentation | [docs/](./), [docs/archive/](archive/) | Current guides and historical runbooks |
 
-| Location | Purpose |
-| --- | --- |
-| [src/desktop_app/](../src/desktop_app/) | Qt interface, audio, model setup, service, clarification and executor |
-| [src/asr/](../src/asr/) | Acoustic research and ASR utilities |
-| [src/nlu/](../src/nlu/) | Qwen and T36 backends, normalization and trusted T36 helper |
-| [src/resolver/](../src/resolver/) | Grounded entity resolution |
-| [src/verifier/](../src/verifier/) · [src/policy/](../src/policy/) | Verification, evidence and policy |
-| [src/integration/](../src/integration/) · [v33_integration/](../v33_integration/) | Integration and research diagnostic adapters |
-| [configs/](../configs/) · [schemas/](../schemas/) | Settings, labels and contracts |
-| [tests/](../tests/) · [acceptance/](../acceptance/) | Unit, integration and Windows validation |
-| [packaging/windows/](../packaging/windows/) | Launcher and offline build recipes |
+## Start here
 
-The source entry point is `python -m src.desktop_app.entrypoint`. General desktop requirements are in [requirements-desktop-app.txt](../requirements-desktop-app.txt). Root launch/build commands and release scripts are retained for compatibility; do not assume older scripts match the integrated version.
+- [Windows source setup](WINDOWS_EASY_SETUP.md)
+- [Desktop architecture](WINDOWS_VOICE_ASSISTANT_APP.md)
+- [Models and data](MODELS_AND_DATA.md)
+- [Validation status](VALIDATION_STATUS.md) and [reproducibility](REPRODUCIBILITY.md)
+- [Release gates](RELEASE_REVIEW.md)
 
-## Research and historical evidence
+## Compatibility and historical records
 
-| Location | Purpose |
-| --- | --- |
-| [notebooks/asr/](../notebooks/asr/) | ASR training, preparation and session records |
-| [notebooks/nlu/](../notebooks/nlu/) | Joint NLU, Qwen and entity resolution experiments |
-| [research/](../research/) | Research-specific implementation and evaluation |
-| [results/](../results/) | Historical experiment outputs |
-| [data/](../data/) · [models/](../models/) · [manifests/](../manifests/) · [artifacts/](../artifacts/) | Retained historical inputs, outputs and identifiers |
-| [scripts/](../scripts/) | Research and development entry points |
+The current Python entry point is `python -m src.desktop_app.entrypoint`. Install from `requirements/desktop-app.txt`. Windows shortcuts are in `scripts/windows/`; invoke the scripts from there rather than using old root paths. V3.3 implementation now uses the package `src.integration.v33`.
 
-Historical files may contain private storage references, model archives, data or unapproved experiments. They are not all runnable, independently validated or licensed for redistribution. Keep them private pending review. The current runtime does not automatically promote all past experiments.
+Original notebook and result bytes have been retained under `research/`. Historic reports, notebook cells and immutable release manifests may refer to original paths or snapshots; use the matching original commit when reproducing a historical run. The original private repository still retains those paths and branch histories. The reference `release_launcher.py`, `release_health.py` and icon at the root are retained for the historical Windows installer contract; they are not the general source entry point.
 
-## Documentation
-
-- [Windows source setup](WINDOWS_EASY_SETUP.md) and [Persian user guide](WINDOWS_USER_GUIDE_FA.md)
-- [Architecture](WINDOWS_VOICE_ASSISTANT_APP.md), [models and data](MODELS_AND_DATA.md)
-- [Validation status](VALIDATION_STATUS.md), [reproducibility](REPRODUCIBILITY.md), [release gates](RELEASE_REVIEW.md)
-- [Authors](../AUTHORS.md), [contributors](../CONTRIBUTORS.md), [provenance](../PROVENANCE.md), [citation](../CITATION.cff)
-- [Security](../SECURITY.md), [privacy](../PRIVACY.md), [license status](../LICENSE_STATUS.md), [third-party notices](../THIRD_PARTY_NOTICES.md)
-
-## Migration record
-
-Imported main: `44eaefd221817f9ca84d0840cb9768df9b8af2a8`; tree `756723227951b67f086308c1b65984b72cb9ec39`. At verification the organization had one branch, 427 tracked files and 586 reachable commits. These figures refer to the imported snapshot, not a running contribution leaderboard. The original private repository and its branch refs remain intact.
-
-Public release is a separate decision. Review the full reachable Git history, commit metadata, asset rights and all historical contents before changing visibility. A reviewed filtered export may be necessary; ordinary file removal from main does not remove earlier Git objects.
+The two superseded Persian guides were removed from the current organization tree; their historical commits and original repository remain intact. No current source release is approved for publication. Historical assets and full reachable history still require a privacy, rights and validation review.

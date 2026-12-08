@@ -1,6 +1,6 @@
 # Start the short SLURP control after runtime loss
 
-Use `notebooks/asr/Barbod_ASR_SLURP_Control_04.ipynb` in Colab with a GPU.
+Use `research/notebooks/asr/Barbod_ASR_SLURP_Control_04.ipynb` in Colab with a GPU.
 It embeds `src/asr/slurp_control.py` and needs no GitHub credential. Do not Run All
 on the historical Data_Preparation_03 session log.
 

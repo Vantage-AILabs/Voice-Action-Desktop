@@ -10,7 +10,7 @@ or its installed models.
    VoiceAssistant-CalibrationLab-Windows-x64 artifact (ZIP).
 2. Extract the COMPLETE ZIP into a new folder. The EXE uses the accompanying
    source/fixture files; do not copy only the EXE.
-3. Double-click VoiceAssistantCalibrationLab.exe or START_CALIBRATION_LAB.cmd.
+3. Double-click VoiceAssistantCalibrationLab.exe or scripts/windows/START_CALIBRATION_LAB.cmd.
 4. Use Models tab to inspect automatically imported paths from the old Assistant:
 
        %LOCALAPPDATA%\VoiceActionAssistant\desktop-config.json
@@ -73,7 +73,7 @@ For source-only usage:
 
     py -3.11 -m scripts.calibration_lab_gui
 
-The older RUN_CALIBRATION_LAB.cmd CLI remains available in the source repo.
+The older scripts/windows/RUN_CALIBRATION_LAB.cmd CLI remains available in the source repo.
 
 
 ## Expanded benchmark suites (G5 automated milestone)

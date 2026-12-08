@@ -25,7 +25,7 @@ intent paths but is not allowed to copy files, open apps or advance to executor.
    
        py -3.11 -m pip install numpy jsonschema rapidfuzz
 
-3. Double-click **RUN_CALIBRATION_LAB.cmd**. No model weights, mouse clicks
+3. Double-click **scripts/windows/RUN_CALIBRATION_LAB.cmd**. No model weights, mouse clicks
    per command, microphone recording or confirmation tokens are necessary for
    the default tests.
 4. Reports appear in a fresh, unique ignored folder:
@@ -71,7 +71,7 @@ as the private Git-ignored file:
     artifacts/local/calibration_lab/local_config.json
 
 Fill in the *existing extracted release* paths, and set enabled=true for
-qwen and/or distilbert. Then simply double-click RUN_CALIBRATION_LAB.cmd again.
+qwen and/or distilbert. Then simply double-click scripts/windows/RUN_CALIBRATION_LAB.cmd again.
 
 For each enabled model, the lab loads the real local NLU release ONCE and
 predicts all 18 text commands without manual confirmation, then produces

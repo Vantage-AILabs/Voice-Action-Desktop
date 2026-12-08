@@ -30,7 +30,8 @@ def test_staged_distribution_has_required_resources_and_no_private_data(tmp_path
     paths=manifest['files']
     for required in ('src/desktop_app/entrypoint.py','configs/nlu/schema.json',
                      'schemas/action_proposal.schema.json','packaging/windows/setup.ps1',
-                     'Setup_Voice_Assistant_GPU.cmd','Check_Voice_Assistant.cmd'):
+                     'scripts/windows/Setup_Voice_Assistant_GPU.cmd','scripts/windows/Check_Voice_Assistant.cmd',
+                     'requirements/desktop-app.txt'):
         assert required in paths
     assert not any(p.endswith(('.pt','.safetensors','.wav','.sqlite3')) for p in paths)
     assert not any('registry.json' in p or '.venv' in p or '__pycache__' in p for p in paths)

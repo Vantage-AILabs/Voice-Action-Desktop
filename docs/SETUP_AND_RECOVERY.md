@@ -1,6 +1,6 @@
 # Historical setup and recovery guide
 
-Originally contributed by Barbod Borhani in [PR #1](https://github.com/amirbeigi-dev/Whisper-Powered-Voice-to-Action-Desktop-Assistant/pull/1). The backup utility below remains available as a separate manual tool. The early scaffold and empty-requirements statements in the original guide describe October 2026, not the current Desktop 1.0.3 release. For current setup, use [DESKTOP-NOTES.md](../DESKTOP-NOTES.md), [Windows installation](WINDOWS_INSTALL_FA.md) and [easy setup](WINDOWS_EASY_SETUP.md). No new Windows backup test was performed during consolidation.
+Originally contributed by Barbod Borhani in [PR #1](https://github.com/amirbeigi-dev/Whisper-Powered-Voice-to-Action-Desktop-Assistant/pull/1). The backup utility below remains available as a separate manual tool. The early scaffold and empty-requirements statements in the original guide describe October 2026, not the current Desktop 1.0.3 release. For current setup, use [historical desktop notes](archive/DESKTOP-NOTES.md) and [current Windows setup](WINDOWS_EASY_SETUP.md). No new Windows backup test was performed during consolidation.
 
 # Setup and recovery
 

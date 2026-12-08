@@ -17,7 +17,7 @@ import uuid
 from collections.abc import Callable
 
 from src.shared.contracts import ASRResult
-from v33_integration.v32_guard import fingerprint
+from src.integration.v33.v32_guard import fingerprint
 
 _SUPPORTED = frozenset(
     {"OPEN_APP", "COPY_FILE", "MOVE_FILE", "RENAME_FILE", "CREATE_FOLDER"}

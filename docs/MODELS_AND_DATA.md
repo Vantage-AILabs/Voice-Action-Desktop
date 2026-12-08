@@ -1,6 +1,6 @@
 # Models and data — provenance and release register
 
-The source candidate excludes trained weights, raw datasets and offline installers. All model selections must come from trusted, authorized releases. The base-model license does not establish redistribution rights for trained artifacts.
+The earlier clean source candidate excluded trained weights, raw datasets and offline installers. The integrated private organization repository retains historical research data and a model adapter archive; these are not approved release assets. All model selections must come from trusted, authorized releases. The base-model license does not establish redistribution rights for trained artifacts.
 
 | Component | Runtime / format | Identity to verify | Release status |
 | --- | --- | --- | --- |

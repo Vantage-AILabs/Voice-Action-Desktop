@@ -8,7 +8,7 @@ From the repository root in PowerShell:
 
 ```powershell
 py -3.11 -m venv .venv-desktop
-.\.venv-desktop\Scripts\python.exe -m pip install -r requirements-desktop-app.txt
+.\.venv-desktop\Scripts\python.exe -m pip install -r requirements/desktop-app.txt
 .\.venv-desktop\Scripts\python.exe -m src.desktop_app.entrypoint
 ```
 
@@ -37,4 +37,4 @@ Local configuration and logs are stored under the application state directory (o
 
 ## Packaging
 
-Build_Windows_App.cmd builds the general launcher package; it is not the historical 1.0.5 Lite/Full offline installer. The latter requires original R2 stages and approved assets. See [release review](RELEASE_REVIEW.md). Neither package is approved for public redistribution yet.
+`scripts/windows/Build_Windows_App.cmd` builds the general launcher package; it is not the historical 1.0.5 Lite/Full offline installer. The latter requires original R2 stages and approved assets. See [release review](RELEASE_REVIEW.md). Neither package is approved for public redistribution yet.
