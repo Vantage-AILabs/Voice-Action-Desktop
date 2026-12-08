@@ -22,10 +22,10 @@ The verifier's semantic/task evidence does not itself authorize Windows actions.
 
 ## Runtime and model limits
 
-The current Qt desktop supports CPU Whisper, CPU T36, CPU verifier and CUDA Qwen. The standalone ASR research runtime is separate. Project checkpoints are manual-only; setup can obtain the upstream Qwen base and dependencies. The external T36 Python helper remains an open integrity risk. See [security](../SECURITY.md) and [model register](MODELS_AND_DATA.md).
+The current Qt desktop supports CPU Whisper, CPU T36, CPU verifier and CUDA Qwen. The standalone ASR research runtime is separate. Project checkpoints are manual-only; setup can obtain the upstream Qwen base and dependencies. The validation branch removes external T36 helper execution; real model parity and asset integrity remain open. See [security](../SECURITY.md) and [model register](MODELS_AND_DATA.md).
 
 Microphone audio is captured in a temporary file and normally disposed of after transcription. Approved app IDs, workspace paths and model selections are persisted locally. Logs may contain sensitive environment information. See [privacy](../PRIVACY.md).
 
 ## Tests
 
-The existing test suite includes desktop, integration, verifier, ASR and packaging tests. The historical resolver regression test referenced by older guides is absent from this export and is tracked for restoration. No test command has been executed as part of this documentation review. Run native tests on disposable Windows workspaces only after the open integrity gates are resolved. See [validation plan](REPRODUCIBILITY.md).
+The existing test suite includes desktop, integration, verifier, ASR and packaging tests. The historical resolver regression test has been restored from 1.0.5, but not rerun. No test command has been executed as part of this documentation review. Run native tests on disposable Windows workspaces only after the open integrity gates are resolved. See [validation plan](REPRODUCIBILITY.md).
