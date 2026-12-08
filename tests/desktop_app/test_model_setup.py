@@ -4,7 +4,7 @@ from pathlib import Path
 import zipfile
 import pytest
 from src.desktop_app.model_setup import (safe_extract,prepare_models,prepare_base,SetupDownloadError,
-                                        verify_download,download_drive,find_release,BASE_MODEL)
+                                        verify_download,download_drive,find_release,BASE_MODEL,BASE_REVISION)
 from src.desktop_app.models import validate_spec, Models
 
 
@@ -72,6 +72,7 @@ def test_cached_qwen_base_avoids_download(tmp_path):
         calls.append(kw)
         assert kw['local_files_only'] is True
         assert kw['repo_id']==BASE_MODEL
+        assert kw['revision']==BASE_REVISION
         return base
     assert prepare_base(snapshot=snapshot)==str(base)
     assert len(calls)==1
@@ -109,3 +110,18 @@ def test_drive_denied_html_produces_manual_fallback_without_browser_cookies(tmp_
         download_drive({'drive_id':'private_file','bytes':5},tmp_path/'model.zip',lambda msg:None)
     assert not (tmp_path/'model.zip').exists()
     assert not (tmp_path/'model.zip.partial').exists()
+
+
+def test_qwen_download_uses_same_revision_as_cache(tmp_path):
+    base=tmp_path/'base';base.mkdir()
+    (base/'config.json').write_text(json.dumps(dict(model_type='qwen3',num_hidden_layers=36,hidden_size=2560)))
+    (base/'model.safetensors').write_bytes(b'weights fixture')
+    calls=[]
+    def snapshot(**kw):
+        calls.append(kw)
+        assert kw['revision']==BASE_REVISION
+        if kw['local_files_only']:
+            raise FileNotFoundError('not cached')
+        return base
+    assert prepare_base(snapshot=snapshot)==str(base)
+    assert [c['local_files_only'] for c in calls]==[True,False]
