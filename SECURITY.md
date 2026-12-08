@@ -20,8 +20,8 @@ Report suspected vulnerabilities privately to the maintainers through an agreed 
 
 | Issue | Status |
 | --- | --- |
-| T36 external portable_inference.py executes during loading | Open; use a vetted helper or authenticated manifest before import |
-| Qwen general setup does not pin the exact upstream revision | Open; pin and verify |
+| T36 external portable_inference.py executes during loading | Source-level change implemented: repository-controlled helper; regression and real parity tests pending |
+| Qwen general setup does not pin the exact upstream revision | Hub revision pinned in source; manual local base integrity and actual tests pending |
 | Archive handling, stale paths, cancellation and confirmation negative cases | Native tests pending |
 | Exact dependency and binary vulnerability scan | Pending |
 | Installer signing and verification | Pending |

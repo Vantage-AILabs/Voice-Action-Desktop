@@ -5,7 +5,6 @@ implicit download of the project's private model releases occurs here.
 """
 from __future__ import annotations
 
-import importlib.util
 import json
 from pathlib import Path
 
@@ -24,6 +23,7 @@ SYSTEM_PROMPT = (
     "Do not explain, do not use markdown, and do not output any other keys."
 )
 BASE_MODEL = 'Qwen/Qwen3-4B-Instruct-2507'
+BASE_REVISION = 'cdbee75f17c01a7cc42f958dc650907174af0554'
 
 
 class Qwen4BQLoRABackend:
@@ -50,9 +50,10 @@ class Qwen4BQLoRABackend:
         dtype = torch.bfloat16 if torch.cuda.is_bf16_supported() else torch.float16
         quant = BitsAndBytesConfig(load_in_4bit=True, bnb_4bit_quant_type='nf4',
                                   bnb_4bit_compute_dtype=dtype, bnb_4bit_use_double_quant=True)
+        base_options = {'revision': BASE_REVISION} if not base_model_dir and base_model == BASE_MODEL else {}
         base = AutoModelForCausalLM.from_pretrained(str(base_model_dir) if base_model_dir else base_model, device_map='auto',
                                                    low_cpu_mem_usage=True, torch_dtype=dtype,
-                                                   quantization_config=quant, local_files_only=local_files_only)
+                                                   quantization_config=quant, local_files_only=local_files_only, **base_options)
         self.model = PeftModel.from_pretrained(base, str(self.adapter_dir), is_trainable=False, local_files_only=local_files_only)
         self.model.eval()
         self.max_new_tokens = max_new_tokens
@@ -86,19 +87,16 @@ class Qwen4BQLoRABackend:
 
 
 class DistilBERTT36Backend:
-    """Load portable_inference.py and pretrained weights from an extracted T36 release."""
+    """Load data from an extracted T36 release using repository-controlled code."""
 
     def __init__(self, release_dir: str | Path, *, device='cpu'):
         root = Path(release_dir)
-        helper = root / 'portable_inference.py'
         weights = root / 'model' / 'model.pt'
-        if not helper.is_file() or not weights.is_file():
-            raise FileNotFoundError('Extracted T36 release must include portable_inference.py and model/model.pt')
-        spec = importlib.util.spec_from_file_location('_project13_t36_portable_inference', str(helper))
-        if spec is None or spec.loader is None:
-            raise RuntimeError('Cannot load T36 portable helper')
-        module = importlib.util.module_from_spec(spec)
-        spec.loader.exec_module(module)
+        if not weights.is_file():
+            raise FileNotFoundError('Extracted T36 release must include model/model.pt')
+        # The bundle may contain a legacy portable_inference.py. Never execute it.
+        # The trusted helper lives in the application source and uses weights_only.
+        from src.nlu import t36_portable as module
         self._module = module
         self._model, self._tokenizer = module.load_release(str(root), device=device)
 

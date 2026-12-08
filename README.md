@@ -49,13 +49,13 @@ py -3.11 -m venv .venv-desktop
 .\.venv-desktop\Scripts\python.exe -m src.desktop_app.entrypoint
 ```
 
-Use an appropriate PyTorch CPU or CUDA wheel from the official PyTorch instructions. This general source setup is not the locked offline installer build. Select authorized, trusted local model releases in Models; review [model requirements](docs/MODELS_AND_DATA.md) before loading. Do not load untrusted T36 bundles while the executable-helper integrity issue remains open.
+Use an appropriate PyTorch CPU or CUDA wheel from the official PyTorch instructions. This general source setup is not the locked offline installer build. Select authorized, trusted local model releases in Models; review [model requirements](docs/MODELS_AND_DATA.md) before loading. Do not load untrusted model bundles. The validation branch replaces external T36 helper execution with repository-controlled code; actual prediction parity remains untested.
 
 Whisper, DistilBERT and verifier use CPU in the current desktop model configuration; Qwen uses CUDA. The standalone Control750 research script is separate. See [Windows quick start](docs/WINDOWS_EASY_SETUP.md), [Persian guide](docs/WINDOWS_USER_GUIDE_FA.md) and [release validation](docs/RELEASE_REVIEW.md).
 
 ## Research and reproducibility
 
-ASR: WER/CER; NLU: intent accuracy, typed slot span F1 and joint exact match; entity resolution: grounded entity accuracy; verifier: calibration, risk–coverage and unknown evidence handling; executor: native postconditions. These are evaluation targets, not claimed results. Release-matched measurements and independent holdout evidence are pending. See [reproducibility plan](docs/REPRODUCIBILITY.md).
+ASR: WER/CER; NLU: intent accuracy, typed slot span F1 and joint exact match; entity resolution: grounded entity accuracy; verifier: calibration, risk–coverage and unknown evidence handling; executor: native postconditions. These are evaluation targets, not claimed results. Release-matched measurements and independent holdout evidence are pending. See [reproducibility plan](docs/REPRODUCIBILITY.md) and [validation status](docs/VALIDATION_STATUS.md).
 
 ## Team and citation
 
