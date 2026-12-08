@@ -1,13 +1,19 @@
-# License status — approval pending
+# License scope and publication status
 
-The team is considering Apache License 2.0 for team-owned source code. The official text is available at https://www.apache.org/licenses/LICENSE-2.0.
+The Apache License 2.0 text is provided in [LICENSE](LICENSE) for original
+team-owned source code that the contributors have authority to license.
+The repository administrator marked the licensing review complete and
+requested the license file on 2026-12-08. Independent rights-holder
+approval documents were not inspected in preparing this record.
 
-No root LICENSE is granted by this document. The project is still private and under review. Do not infer a license from a public upstream dependency, a contributor credit or a proposed copyright line.
+Copyright remains with the respective rights holders. This notice does
+not grant rights in third-party code, pretrained or adapted model weights,
+datasets, generated audio, installer payloads, dependencies, historical
+archives or other material subject to separate terms. Those materials
+remain governed by their applicable licenses, permissions and notices.
+See [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) and
+[docs/MODELS_AND_DATA.md](docs/MODELS_AND_DATA.md).
 
-Before publication:
-1. Obtain written approval from all applicable code rights holders and resolve any university/course or third-party ownership claims.
-2. Confirm copyright holder wording and approved source license; add the complete official license text as LICENSE only after approval.
-3. Preserve required upstream notices and identify exceptions or separately licensed material.
-4. Clear trained weights, datasets, generated audio and each bundled binary separately.
-
-The proposed source license will not automatically apply to model weights, datasets, external components or installers. See THIRD_PARTY_NOTICES.md and docs/MODELS_AND_DATA.md.
+The license text does not itself authorize changing repository visibility
+or distributing historical archives. Verify the approved source inventory,
+rights and accompanying notices before public release.

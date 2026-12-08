@@ -1,0 +1,51 @@
+# Voice Action Desktop v1.0.5
+
+**Release preparation — not yet published.** Windows x64 research software by Vantage Labs.
+
+## Highlights
+
+- Local voice and typed English commands using Whisper ASR.
+- Qwen3-4B-Instruct-2507 LoRA and DistilBERT T36 fallback for intent and slot inference.
+- Entity resolution against approved apps and workspace objects.
+- Neural semantic/task verification, clarification and decision policy.
+- Reviewed file changes, controlled execution and postcondition checks.
+- Integrated original development history and reorganized English documentation.
+
+## Source and installation
+
+See README.md for the Windows Python 3.11 source setup. The integrated
+source includes publication-review fixes and repository layout changes
+after the historical 1.0.5 installer build. The existing installer bytes
+must not be described as built from this newer source without evidence.
+
+## Historical 1.0.5 installer inventory
+
+The tracked historical manifest at
+packaging/windows/release105/release-source-manifest.json records:
+
+| Package | Bytes | SHA-256 |
+| --- | ---: | --- |
+| Lite | 2250569110 | 9480704f4b5705627849c61f00468a2897e9ec8a631659f8e3ca7de6efea5bec |
+| Full | 11116575911 | 297969d4d7283450203c59528a4dce15eac4694ab217dfd9b75bce576fa4950d |
+
+These are manifest-reported historical hashes, not newly verified
+downloads. Both packages exceed the GitHub release per-file limit of
+2 GiB. Provide verified, authorized external download links or
+individually hashed split archives; do not substitute the old
+windows-v2026.11.21.1 installer from the original repository.
+No download URLs have been confirmed for these exact bytes.
+
+## Attribution and citation
+
+Amirhossein Beigi, Barbod Borhani and Mansoureh Fahimi.
+See AUTHORS.md, CONTRIBUTORS.md, CITATION.cff and CITATION.txt.
+
+Original authorized team source is licensed under Apache-2.0; see
+LICENSE_STATUS.md for scope and separately licensed materials.
+
+## Release status
+
+The repository administrator reports phases 4, 6 and 7 complete.
+No new runtime or binary verification was performed for these notes.
+No tag, release date, DOI or published asset is asserted. Confirm
+the exact source snapshot and distribution approvals before publishing.

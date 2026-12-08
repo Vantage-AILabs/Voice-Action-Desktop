@@ -1,0 +1,11 @@
+Voice Action Desktop — Software citation
+
+Beigi, A., Borhani, B., & Fahimi, M. (2026). Voice Action Desktop
+(Version 1.0.5) [Computer software]. Vantage Labs.
+https://github.com/Vantage-AILabs/Voice-Action-Desktop
+
+Software author names are retained in alphabetical family-name order from
+AUTHORS.md and CITATION.cff. Paper authorship is a separate decision.
+This citation is prepared for the planned 1.0.5 release; use its actual
+release date and version-specific DOI when available. No DOI has been
+assigned in this record.

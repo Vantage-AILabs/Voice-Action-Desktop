@@ -123,7 +123,7 @@ The research evaluates ASR WER/CER, intent and slot accuracy, joint exact match,
 
 The organization repository retains the original Git authorship. Roles overlap where work was collaborative; commit counts are not research contribution percentages.
 
-[Authors](AUTHORS.md) · [Contributors](CONTRIBUTORS.md) · [Source provenance](PROVENANCE.md) · [Citation](CITATION.cff)
+[Authors](AUTHORS.md) · [Contributors](CONTRIBUTORS.md) · [Source provenance](PROVENANCE.md) · [Citation](CITATION.cff) · [Plain-text citation](CITATION.txt)
 
 ## Security, privacy and licensing
 
@@ -131,4 +131,4 @@ The software is designed for local inference, but setup may need internet access
 
 [Security](SECURITY.md) · [Privacy](PRIVACY.md) · [Third-party notices](THIRD_PARTY_NOTICES.md) · [License status](LICENSE_STATUS.md)
 
-Apache-2.0 is proposed for team-owned code, not yet granted. Public source, model and installer redistribution require separate approvals.
+[Apache-2.0](LICENSE) covers authorized original team-owned source code. See [license scope](LICENSE_STATUS.md) for third-party materials, models, data and binaries, which retain separate terms. See [v1.0.5 release preparation](docs/RELEASE_NOTES_1.0.5.md) for distribution status.
