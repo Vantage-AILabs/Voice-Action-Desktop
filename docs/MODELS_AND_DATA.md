@@ -5,11 +5,11 @@ The source candidate excludes trained weights, raw datasets and offline installe
 | Component | Runtime / format | Identity to verify | Release status |
 | --- | --- | --- | --- |
 | Whisper Control750 | CPU, CTranslate2 model.bin/config.json | Step 750, export metadata and archive/file SHA-256 | Rights and payload validation pending |
-| DistilBERT T36-B | CPU, model/model.pt and tokenizer/config | Exact trained weights and vetted portable helper | Rights and helper integrity fix pending |
-| Qwen | CUDA NF4, Qwen3-4B-Instruct-2507 base and LoRA adapter | Base revision, adapter hash and local completeness | Rights and setup revision pin pending |
+| DistilBERT T36-B | CPU, model/model.pt and tokenizer/config | Exact trained weights and vetted portable helper | Rights, trusted-weight integrity and helper parity tests pending |
+| Qwen | CUDA NF4, Qwen3-4B-Instruct-2507 base and LoRA adapter | Base revision, adapter hash and local completeness | Rights and actual local-base identity verification pending; Hub revision pinned |
 | R2 verifier | CPU, safetensors and encoder/tokenizer | R2 checkpoint identity; calibration/overlay compatibility | Rights and evidence review pending |
 
-Consult the original source identities in PROVENANCE.md and historical packaging manifest in packaging/windows/release105/release-source-manifest.json. Those manifests do not prove possession or redistribution permission. Do not load arbitrary model archives; the current T36 loader executes a Python helper from the selected folder. Do not publish models until the release-specific manifest and approvals are complete.
+Consult the original source identities in PROVENANCE.md and historical packaging manifest in packaging/windows/release105/release-source-manifest.json. Those manifests do not prove possession or redistribution permission. Do not load arbitrary model archives; the validation-branch T36 loader uses repository-controlled Python instead of the selected folder's legacy helper. Test parity and model integrity before release. Do not publish models until the release-specific manifest and approvals are complete.
 
 ## Data and audio sources to verify
 
