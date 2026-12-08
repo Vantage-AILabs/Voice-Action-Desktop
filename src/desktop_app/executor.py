@@ -215,7 +215,7 @@ class ConfirmedExecutor:
         results = []
         for path, rank in sorted(ranked.items(), key=lambda pair: (pair[1], str(pair[0]).casefold())):
             try:
-                with self.files.guard([path]):
+                with self.files.guard([path]) if os.name == "nt" else nullcontext():
                     if checked_path(path, self.workspace.roots) != path or not path.is_file():
                         continue
             except (OSError, SafetyError):

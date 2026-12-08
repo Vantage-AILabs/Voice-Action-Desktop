@@ -22,7 +22,8 @@ def inspect_system(root=ROOT):
         checks.append({'name': name, 'passed': bool(ok), 'detail': detail})
     add('windows', sys.platform == 'win32', platform.platform())
     add('python', sys.version_info[:2] == (3, 11) and struct.calcsize('P') == 8, sys.version)
-    versions = {}
+    from src.desktop_app.gpu_runtime import nvidia_diagnostics
+    versions = nvidia_diagnostics()
     for module, package in [('PySide6.QtWidgets','PySide6-Essentials'), ('numpy','numpy'), ('jsonschema','jsonschema'),
                             ('rapidfuzz','rapidfuzz'), ('torch','torch'), ('transformers','transformers'),
                             ('peft','peft'), ('accelerate','accelerate'), ('safetensors','safetensors'),

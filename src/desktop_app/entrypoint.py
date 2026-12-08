@@ -8,12 +8,12 @@ import sys
 import traceback
 
 
-def configure_bundled_models(settings_path, models_root):
+def configure_bundled_models(settings_path, models_root, *, qwen_models_root=None):
     """Fill unconfigured model slots from the Windows bundle without downloads."""
     if not models_root.is_dir():
         return
 
-    from .models import inspect_release
+    from .models import R2_SHA, inspect_release
     from src.integration.windows_apps import build_registry, save_registry
 
     if settings_path.is_file():
@@ -23,15 +23,25 @@ def configure_bundled_models(settings_path, models_root):
 
     models = config.setdefault('models', {})
     changed = False
-    for component in ('whisper', 'distilbert', 'verifier'):
-        if models.get(component, {}).get('path'):
+    markers = {'whisper': 'model.bin', 'distilbert': 'model/model.pt',
+               'verifier': 'model.safetensors', 'qwen': 'adapter_model.safetensors'}
+    for component, marker in markers.items():
+        previous = models.get(component) or {}
+        if previous.get('path'):
+            old = Path(previous['path']).expanduser()
+            legacy = Path(os.environ.get('LOCALAPPDATA', Path.home())) / 'VAA' / 'models' / component
+            if not (previous.get('bundle_managed') is True or old == legacy):
+                continue
+            base_ok = component != 'qwen' or (Path(previous.get('base_path') or '') / 'config.json').is_file()
+            if (old / marker).is_file() and base_ok:
+                continue
+        component_root = qwen_models_root if component == "qwen" and qwen_models_root is not None else models_root
+        folder = component_root / component
+        if not folder.is_dir():
             continue
-
-        folder = models_root / component
-        spec = {'path': str(folder), 'device': 'cpu'}
-        if component == 'verifier':
-            spec['overlay'] = str(folder / 'task_head_overlay.safetensors')
-            spec['calibration'] = str(folder / 'calibration_v3_1.json')
+        spec = {'path': str(folder), 'device': 'cpu', 'bundle_managed': True}
+        if component == 'qwen':
+            spec.update(path=str(folder / 'adapter'), base_path=str(folder / 'base'), device='cuda')
 
         try:
             details = inspect_release(component, spec)
@@ -39,6 +49,9 @@ def configure_bundled_models(settings_path, models_root):
             print(f'Bundled {component}: {exc}')
             continue
 
+        if component == 'verifier' and details.get('model_sha256') != R2_SHA:
+            print('Bundled Verifier did not match the validated R2 checkpoint')
+            continue
         if not details['ready_to_load']:
             missing = [name for name, info in details['files'].items() if not info['exists']]
             print(f'Bundled {component}: missing {", ".join(missing)}')
@@ -48,13 +61,12 @@ def configure_bundled_models(settings_path, models_root):
         changed = True
 
     if changed:
-        if models.get('distilbert', {}).get('path'):
-            config.setdefault('nlu_mode', 'distilbert_only')
+        config.setdefault('nlu_mode', 'distilbert_only')
         save_registry(config, settings_path)
 
 
-def main():
-    folder = Path(os.environ.get('LOCALAPPDATA', Path.home()))/'VoiceActionAssistant'/'logs'
+def main(*, qwen_models_root=None):
+    folder = (Path(os.environ['VAA_RELEASE_STATE']) if os.environ.get('VAA_RELEASE_STATE') else Path(os.environ.get('LOCALAPPDATA', Path.home()))/'VoiceActionAssistant')/'logs'
     folder.mkdir(parents=True, exist_ok=True)
     log = (folder/'desktop.log').open('a', encoding='utf-8', buffering=1)
     sys.stdout = sys.stderr = log
@@ -76,7 +88,7 @@ def main():
         sys.excepthook = report
         settings_path = folder.parent / 'desktop-config.json'
         models_root = Path(__file__).resolve().parents[2] / 'models'
-        configure_bundled_models(settings_path, models_root)
+        configure_bundled_models(settings_path, models_root, qwen_models_root=qwen_models_root)
         window = CustomerWindow(settings_path)
         window.show()
         return app.exec()

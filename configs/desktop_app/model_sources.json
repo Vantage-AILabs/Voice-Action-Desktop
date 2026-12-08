@@ -3,113 +3,23 @@
   "components": {
     "qwen": {
       "marker": "adapter_config.json",
-      "source_url": "https://drive.google.com/drive/folders/1AIjxJ2jXZuzB8HgEVp6L_EwfGdik-T0p",
-      "files": [
-        {
-          "name": "adapter_config.json",
-          "drive_id": "1n8lmC8uxdvt6tzz8UEPvqLrSGBwRWSoW",
-          "bytes": 980
-        },
-        {
-          "name": "adapter_model.safetensors",
-          "drive_id": "1tOV3F5xzyB_dkmOfKzrwAC_vHtKqyKfK",
-          "bytes": 11815504
-        },
-        {
-          "name": "tokenizer.json",
-          "drive_id": "1_2Id7gIjine5ORm_nk9eIdBTCUsFZ553",
-          "bytes": 11422654
-        },
-        {
-          "name": "tokenizer_config.json",
-          "drive_id": "14uUPJsOqGF8Z99IGN4Mb9ROHMl8zu3bS",
-          "bytes": 5405
-        },
-        {
-          "name": "vocab.json",
-          "drive_id": "1rjSZqGR2MyjUZA39JUfdNM2q0gGVnVgB",
-          "bytes": 2776833
-        },
-        {
-          "name": "merges.txt",
-          "drive_id": "1orMi9g0g8cwWdrvQ50yj6_78Y67avoaI",
-          "bytes": 1671853
-        },
-        {
-          "name": "added_tokens.json",
-          "drive_id": "1NLG6G9EvpcZGk6jK30YLnUkhre48Z9JP",
-          "bytes": 707
-        },
-        {
-          "name": "special_tokens_map.json",
-          "drive_id": "1GiBatQXi_-jcmvE4piIR88Fdn_-IjDOh",
-          "bytes": 613
-        },
-        {
-          "name": "chat_template.jinja",
-          "drive_id": "1bJpQK6YCYLw2Db3FRdGkXkL0AKljcrK9",
-          "bytes": 2630
-        }
-      ]
+      "source_url": "https://huggingface.co/Qwen/Qwen3-4B-Instruct-2507",
+      "manual_only": true
     },
     "distilbert": {
       "marker": "portable_inference.py",
-      "source_url": "https://drive.google.com/file/d/16BhXHnq3qziBrLwB1e3OMsKT_A5kn3g3/view",
-      "archive": {
-        "name": "T36_B_Viterbi_Model_Release.zip",
-        "drive_id": "16BhXHnq3qziBrLwB1e3OMsKT_A5kn3g3",
-        "bytes": 245339016
-      }
+      "source_url": "https://huggingface.co/distilbert/distilbert-base-uncased",
+      "manual_only": true
     },
     "whisper": {
       "marker": "model.bin",
-      "source_url": "https://drive.google.com/file/d/1wGhHePGm8ynh_OKL3qPxOIe3m5gb_P2-/view",
-      "archive": {
-        "name": "Control750-CT2-FP16-9b107311dd8a.zip",
-        "drive_id": "1wGhHePGm8ynh_OKL3qPxOIe3m5gb_P2-",
-        "bytes": 1623234605,
-        "sha256": "919c8ee07873dd08aac843d3640af76a7de739020563010b568468f202837a44"
-      }
+      "source_url": "https://github.com/openai/whisper",
+      "manual_only": true
     },
     "verifier": {
       "marker": "model.safetensors",
-      "source_url": "https://drive.google.com/drive/folders/1uQwuQHF0f2Vett54mX9gN4sSMT6up_1g",
-      "files": [
-        {
-          "name": "model.safetensors",
-          "drive_id": "1cLb0JRmp1C-pCMi0K0xAR8A9e1f-b8DY",
-          "bytes": 265970144,
-          "sha256": "531e3fdb4d8628c4c133abec3985b3ee61a7bef147c68350f552a544df73376e"
-        },
-        {
-          "name": "encoder_config/config.json",
-          "drive_id": "1NJNJG6OyhdujrtthQDmkBPSvKFL3FPzt",
-          "bytes": 579
-        },
-        {
-          "name": "tokenizer/tokenizer.json",
-          "drive_id": "1k1kdyYttJmdPKwswZt-LBof4j8KMcsf3",
-          "bytes": 711551
-        },
-        {
-          "name": "tokenizer/tokenizer_config.json",
-          "drive_id": "1nSU0o7mzkkIcTUsoYL7q_g8t_-464-cL",
-          "bytes": 454
-        }
-      ],
-      "additional": {
-        "overlay": {
-          "name": "task_head_overlay.safetensors",
-          "drive_id": "1tTauDQ0ZKlQKKGfKy6sij8HWEDA_NJq0",
-          "bytes": 112124,
-          "sha256": "7d757eed618dd7c6cbd603b0fb16dfe33e2a9ae492f30f07ce1659eba5f8cbf0"
-        },
-        "calibration": {
-          "name": "calibration_v3_1.json",
-          "drive_id": "1xtC2UNJRgaAcAVWxKUjd-edW9fQZjn_2",
-          "bytes": 1103
-        }
-      }
+      "source_url": "",
+      "manual_only": true
     }
   }
 }

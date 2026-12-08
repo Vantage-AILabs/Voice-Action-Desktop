@@ -6,13 +6,16 @@ import json
 from pathlib import Path
 import uuid
 
+from .gpu_runtime import QwenRuntimeError, require_qwen_cuda
+
+R2_SHA = '7332cb41790fa7baa93289855d2c35d939c5fad36f806b0096a06758da8f7732'
 BASE_SHA = '531e3fdb4d8628c4c133abec3985b3ee61a7bef147c68350f552a544df73376e'
 OVERLAY_SHA = '7d757eed618dd7c6cbd603b0fb16dfe33e2a9ae492f30f07ce1659eba5f8cbf0'
 COMPONENTS = ('whisper', 'qwen', 'distilbert', 'verifier')
 
 
-DEVICE_OPTIONS = {'qwen': ('cuda',), 'whisper': ('cpu', 'cuda'),
-                  'distilbert': ('cpu', 'cuda'), 'verifier': ('cpu', 'cuda')}
+DEVICE_OPTIONS = {'qwen': ('cuda',), 'whisper': ('cpu',),
+                  'distilbert': ('cpu',), 'verifier': ('cpu',)}
 
 
 def validate_spec(component, spec):
@@ -39,7 +42,7 @@ class Models:
         gc.collect()
         import sys
         torch = sys.modules.get('torch')
-        if torch is not None and torch.cuda.is_available():
+        if torch is not None and torch.cuda.is_initialized():
             torch.cuda.empty_cache()
 
     def load(self, component, spec):
@@ -49,6 +52,9 @@ class Models:
             device = validate_spec(component, spec)
             root = Path(spec['path']).expanduser().resolve(strict=True)
             if component == 'qwen':
+                if not inspect_release(component, spec)['ready_to_load']:
+                    raise QwenRuntimeError('missing_weights', 'Qwen adapter or local base files are incomplete.')
+                require_qwen_cuda()
                 from src.nlu.model_backends import Qwen4BQLoRABackend
                 # This app always opts into local-only loading. Preparing public
                 # base weights is a separate explicit setup step.
@@ -90,7 +96,15 @@ class Models:
             self.errors.pop(component, None)
             return {'component': component, 'status': 'loaded', 'path': str(root), 'device': device}
         except Exception as exc:
-            self.errors[component] = type(exc).__name__+': '+str(exc)
+            category = getattr(exc, 'category', type(exc).__name__)
+            if component == 'qwen' and not isinstance(exc, QwenRuntimeError):
+                if isinstance(exc, FileNotFoundError) or type(exc).__name__ == 'LocalEntryNotFoundError':
+                    category = 'missing_weights'
+                elif isinstance(exc, (ImportError, OSError)):
+                    category = 'incompatible_runtime'
+                else:
+                    category = 'model_load_failed'
+            self.errors[component] = category + ': ' + str(exc)
             raise
 
     def scorer(self, registry, spec=None):
@@ -106,11 +120,15 @@ class Models:
                 tokenizer=loaded.tokenizer, calibration=loaded.calibration,
                 base_sha256=loaded.base_sha256, overlay_sha256=loaded.overlay_sha256,
                 calibration_id=loaded.calibration_id, device=loaded.device)
+        if spec.get('bundle_managed') and not (Path(spec['path'])/'FINAL_REPORT.json').is_file():
+            raise ValueError('Bundled Verifier R2 report is missing')
         if (Path(spec['path'])/'FINAL_REPORT.json').is_file():
             from src.verifier.full_research_runtime import FullDualHeadResearchScorer
-            return FullDualHeadResearchScorer.from_release(
-                checkpoint_dir=spec['path'], registry=registry,
-                device=spec.get('device', 'cpu'))
+            scorer = FullDualHeadResearchScorer.from_release(
+                checkpoint_dir=spec['path'], registry=registry, device=spec.get('device', 'cpu'))
+            if spec.get('bundle_managed') and scorer.model_id != 'sha256:' + R2_SHA:
+                raise ValueError('Bundled Verifier does not match the validated R2 checkpoint')
+            return scorer
         return DualHeadResearchScorer.from_release(checkpoint_dir=spec['path'],
             overlay_path=spec['overlay'], calibration_path=spec['calibration'], registry=registry,
             device=spec.get('device', 'cpu'), expected_base_sha256=BASE_SHA,
@@ -153,6 +171,15 @@ def inspect_release(component, spec):
                 'verifier': ['model.safetensors', 'encoder_config/config.json', 'tokenizer/tokenizer_config.json']}[component]
     files = {name: {'exists': (root/name).is_file(),
                     'bytes': (root/name).stat().st_size if (root/name).is_file() else None} for name in required}
+    if component == 'qwen' and spec.get('base_path'):
+        base = Path(spec['base_path'])
+        index = base / 'model.safetensors.index.json'
+        weights = (base / 'model.safetensors').is_file()
+        if not weights and index.is_file():
+            shards = set(json.loads(index.read_text(encoding='utf-8'))['weight_map'].values())
+            weights = bool(shards) and all(Path(name).name == name and (base/name).is_file() for name in shards)
+        files['base_config'] = {'exists': (base/'config.json').is_file()}
+        files['base_weights'] = {'exists': weights}
     if component == 'verifier' and (root/'FINAL_REPORT.json').is_file():
         from src.verifier.full_research_runtime import inspect_full_release
         details = inspect_full_release(root)

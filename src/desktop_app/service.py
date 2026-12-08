@@ -8,11 +8,12 @@ import uuid
 from src.integration.decision_engine import assess_dialogue, DialogueDecision
 from src.integration.dialogue_manager import DialogueManager
 from src.integration.dry_run import DesktopDryRun, _adapt_proposal
-from src.policy.rules import decide
+from src.policy.rules import decide, proposal_fingerprint
 from src.nlu.unified_runtime import UnifiedNLURuntime, V3_DEFAULT_NLU_MODE, normalize_v3_daily_mode
 from src.resolver.er_runtime import Resolver
 from src.shared.contracts import ASRResult
-from v33_integration.pipeline import ResearchPipelineV33
+from v33_integration.pipeline import ResearchPipelineV33, search_query_proof
+from v33_integration.v32_guard import validate_registry_proof
 from .workspace import Workspace, SafetyError, safe_name
 from .executor import ConfirmedExecutor
 from .clarification import complete_proposal
@@ -79,7 +80,8 @@ def _session_trace(observed, *, mode):
     verifier = observed.get('verifier_result') or {}
     parsed = observed.get('parse_result') or {}
     decision = observed.get('decision') or {}
-    research = observed.get('research_v33') or {}
+    research = observed.get('research_v33')
+    research = research if isinstance(research, dict) else {}
     return {
         'trace_version': 'v2.1', 'storage': 'session_memory_only',
         'request_id': observed.get('request_id'),
@@ -132,7 +134,7 @@ class DesktopService:
         self.executor_factory = executor_factory
         self.progress = progress or (lambda _: None)
         self.executor = None
-        self.automatic_open_token = None
+        self.automatic_review = None
         self.last_trace = None
         # Bounded time per clarification question; manual Windows review and
         # reading long candidate paths need more than the original 60 seconds.
@@ -146,7 +148,7 @@ class DesktopService:
         if self.executor:
             self.executor.cancel_all()
         self.executor = None
-        self.automatic_open_token = None
+        self.automatic_review = None
         self.last_trace = None
         self.dialogue.cancel()
         self.pending_question = None
@@ -177,8 +179,20 @@ class DesktopService:
         # a backend returns an apparently complete high-scoring candidate.
         if mode == 'compare_no_execute':
             return response
-        if not proposal or proposal['intent'] in {'NO_ACTION', 'OOS'}:
+        if not isinstance(proposal, dict) or proposal.get('intent') in {'NO_ACTION', 'OOS'}:
             return response
+        decision = result.get('decision') or {}
+        try:
+            fingerprint = proposal_fingerprint(_adapt_proposal(proposal))
+        except (TypeError, ValueError, KeyError):
+            return {**response, 'clarification': 'invalid_proposal'}
+        reason = decision.get('reason_code')
+        if (any(identifier != asr.request_id for identifier in (
+                decision.get('request_id'), result.get('request_id'), proposal['request_id']))
+                or decision.get('proposal_fingerprint') != fingerprint
+                or (decision.get('route'), reason) != ('reject', 'hard_checks_required')
+                and decision.get('route') != 'clarify'):
+            return {**response, 'clarification': reason or 'unbound_policy_decision'}
         incomplete = proposal.get('resolution_status') in {'missing_fields', 'ambiguous'}
         destination_needed = (
             proposal.get('intent') == 'CREATE_FOLDER'
@@ -233,8 +247,41 @@ class DesktopService:
             return response
         self.executor = executor
         response['review'] = review.preview()
-        if proposal['intent'] == 'OPEN_APP':
-            self.automatic_open_token = response['review']['token']
+        intent = proposal['intent']
+        research = result.get('research_v33')
+        if ((decision.get('route'), reason) == ('reject', 'hard_checks_required')
+                and isinstance(research, dict)
+                and research.get('execution_authorized') is False
+                and research.get('policy_promoted') is False
+                and research.get('evidence_scope') == 'registry_only_not_os'):
+            route = research.get('route')
+            proof = research.get('resolver_proof')
+            eligible = False
+            if (intent == 'FIND_FILE' and route == 'search_query_verified'
+                    and research.get('reason_code') == 'grounded_read_only_query'
+                    and workspace.roots and snapshot['checks'].get('bounded_to_approved_roots') is True):
+                live_proof = search_query_proof(result, workspace.registry)
+                eligible = live_proof is not None and proof == live_proof
+            elif intent == 'OPEN_APP' and (
+                (route == 'review' and research.get('reason_code') == 'task_evidence_unavailable')
+                or (route in ('review', 'review_high_scoring')
+                    and research.get('reason_code') == 'v32_policy_not_promoted')
+            ):
+                parse = result.get('parse_result')
+                verifier = result.get('verifier_result')
+                live_proof = validate_registry_proof(
+                    proposal, result.get('resolver_evidence'),
+                    {'entities': workspace.registry.records, 'workspace_version': workspace.registry.workspace_version},
+                    expected_request_id=asr.request_id, expected_fingerprint=fingerprint,
+                    expected_workspace_version=workspace.registry.workspace_version)
+                eligible = (isinstance(parse, dict) and parse.get('status') == 'ok'
+                            and parse.get('intent') == intent and parse.get('request_id') == asr.request_id
+                            and isinstance(verifier, dict) and verifier.get('request_id') == asr.request_id
+                            and verifier.get('proposal_fingerprint') == fingerprint
+                            and live_proof['state'] == 'registry_verified' and proof == live_proof)
+            if eligible:
+                self.automatic_review = (review.token, intent, proposal['workspace_version'])
+                response['automatic_intent'] = intent
         trace['execution'] = {'status': 'awaiting_manual_confirmation',
                               'preview_available': True}
         return response
@@ -492,16 +539,24 @@ class DesktopService:
         executor = self.executor
         if executor is None:
             return {'status': 'blocked', 'reason': 'Prepare and review a command first'}
-        if automatic_open:
-            if self.config.get('automatic_open') is not True:
-                return {'status': 'blocked', 'reason': 'Automatic app opening is disabled'}
-            if not token or token != self.automatic_open_token:
+        if automatic_open or automatic_search:
+            intent = 'OPEN_APP' if automatic_open else 'FIND_FILE'
+            option = 'automatic_open' if automatic_open else 'automatic_search'
+            review = self.automatic_review
+            if (automatic_open and automatic_search or self.config.get(option) is not True
+                    or not review or review[:2] != (token, intent)
+                    or self.pending_question or self.pending_conflict):
                 return {'status': 'blocked', 'reason': 'This action requires explicit confirmation'}
-            result = executor.execute(token, None, automatic_open=True)
-        elif automatic_search:
-            if self.config.get('automatic_search') is not True:
-                return {'status': 'blocked', 'reason': 'Automatic search is disabled'}
-            result = executor.execute(token, None, automatic_search=True)
+            self.automatic_review = None
+            try:
+                workspace = Workspace(self.config['roots'], self.config['apps'])
+                if workspace.truncated or workspace.registry.workspace_version != review[2]:
+                    raise SafetyError('Workspace changed')
+            except (OSError, ValueError):
+                self.cancel()
+                return {'status': 'blocked', 'reason': 'Workspace changed. Review the command again.'}
+            result = executor.execute(token, None, automatic_open=automatic_open,
+                                      automatic_search=automatic_search)
         else:
             result = executor.execute(token, phrase)
         trace = self.last_trace

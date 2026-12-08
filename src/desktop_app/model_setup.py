@@ -19,7 +19,7 @@ import zipfile
 
 from .models import COMPONENTS, inspect_release, validate_spec
 
-BASE_MODEL = 'Qwen/Qwen3-4B-Instruct-2507'
+from src.nlu.model_backends import BASE_MODEL, BASE_REVISION
 MANIFEST = Path(__file__).resolve().parents[2]/'configs/desktop_app/model_sources.json'
 
 
@@ -195,7 +195,7 @@ def prepare_base(selected='', progress=print, snapshot=None):
     if snapshot is None:
         from huggingface_hub import snapshot_download
         snapshot=snapshot_download
-    kwargs={'repo_id':BASE_MODEL,'allow_patterns':['*.json','*.safetensors','*.jinja','*.txt'], 'max_workers':2}
+    kwargs={'repo_id':BASE_MODEL,'revision':BASE_REVISION,'allow_patterns':['*.json','*.safetensors','*.jinja','*.txt'], 'max_workers':2}
     try:
         cached=snapshot(**kwargs,local_files_only=True)
         if base_ready(cached):return str(cached)
@@ -227,6 +227,8 @@ def prepare_models(selections, *, model_root=None, search_roots=(), progress=pri
             # Valid manual folders are never overwritten, even if incomplete.
             managed=root/name
             if not spec.get('path') or not (Path(spec['path'])/entry['marker']).is_file():
+                if entry.get('manual_only'):
+                    raise SetupDownloadError('Select a compatible local release in Model Settings.')
                 managed.mkdir(parents=True,exist_ok=True)
                 if entry.get('archive'):
                     item=entry['archive'];archive=root/'downloads'/item['name']
@@ -241,7 +243,7 @@ def prepare_models(selections, *, model_root=None, search_roots=(), progress=pri
                         downloader(item,managed/item['name'],progress)
                     spec['path']=str(managed)
             if name=='verifier':
-                for field,item in entry['additional'].items():
+                for field,item in entry.get('additional', {}).items():
                     if not spec.get(field) or not Path(spec[field]).is_file():
                         spec[field]=str(downloader(item,managed/item['name'],progress))
             if name=='qwen':

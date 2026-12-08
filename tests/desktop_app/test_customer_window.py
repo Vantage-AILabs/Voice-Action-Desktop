@@ -42,7 +42,7 @@ def wait_job(qt, app):
 
 
 def test_navigation_and_independent_model_pages(window):
-    for index, title in enumerate(("Assistant", "Permissions", "Models", "Settings")):
+    for index, title in enumerate(("Assistant", "Permissions", "Models", "Settings", "About")):
         window.nav.button(index).click()
         assert window.title.text() == title
         assert window.stack.currentIndex() == index
@@ -57,11 +57,12 @@ def test_navigation_and_independent_model_pages(window):
 
 
 def test_record_button_uses_explicit_stop_and_same_review_path(window, qt, monkeypatch):
+    window.config["voice_confirmation"] = False
     events = []
 
     class Capture:
         error = None
-        started_at = monotonic() - 90
+        started_at = monotonic() - 2
         level = 0.7
 
         def __init__(self):
@@ -86,7 +87,7 @@ def test_record_button_uses_explicit_stop_and_same_review_path(window, qt, monke
     window.record_button.click()
     window.update_meter()
     assert window.record_button.text() == "Stop recording"
-    assert window.clock_label.text() == "01:30"
+    assert window.clock_label.text() == "00:02"
     assert events == ["started"]
     window.record_button.click()
     wait_job(qt, window)
@@ -102,8 +103,8 @@ def test_mutation_requires_exact_confirmation_even_when_auto_search_enabled(wind
                         sent.append((token, phrase, kw)) or {"status": "success", "target": r"C:\Approved\Moved.txt"})
     window.show_response({"review": {"intent": "MOVE_FILE", "token": "move-1",
                                      "phrase": "CONFIRM AB", "target": r"C:\Approved\Moved.txt"}})
-    run = next(x for x in window.action_panel.findChildren(QPushButton) if x.text() == "Run reviewed action")
-    exact = next(x for x in window.action_panel.findChildren(QLineEdit) if x.accessibleName() == "Confirmation code")
+    run = next(x for x in window.review_bar.findChildren(QPushButton) if x.text() == "Run reviewed action")
+    exact = next(x for x in window.review_bar.findChildren(QLineEdit) if x.accessibleName() == "Confirmation code")
     exact.setText("yes")
     assert not run.isEnabled()
     assert sent == []
@@ -178,9 +179,9 @@ def test_local_jobs_reuse_a_python_worker_and_report_progress(window, qt):
     for _ in range(2):
         window.run_job("Interpreting command", operation, results.append)
         assert window.working
-        assert window.progress_bar.isVisible()
+        assert window.progress_timer.isActive() and window.state.text() == "Working locally"
         wait_job(qt, window)
-        assert not window.progress_bar.isVisible()
+        assert not window.progress_timer.isActive() and window.state.text() == "On-device"
     assert results == ["ok", "ok"]
     assert type(workers[0]) is Thread
     assert workers[0] is workers[1] and workers[0] is not main_thread
@@ -201,6 +202,7 @@ def test_push_to_talk_binds_spoken_choice_then_separate_confirmation(window, qt,
     window.daily.loaded["whisper"] = object()
     window.capture_factory = Capture
     window.config["spoken_prompts"] = True
+    monkeypatch.setattr(window, "ask_voice_reply", lambda *_a, **_kw: None)
     monkeypatch.setattr(window.speech, "speak", lines.append)
     texts = iter(["Option two.", "Confirm action."])
     monkeypatch.setattr("src.desktop_app.customer_window.transcribe_capture",
@@ -310,3 +312,46 @@ def test_custom_microphone_shortcut_updates_hint_and_persists(window, qt, monkey
     again = CustomerWindow(window.settings_path, autoload=False)
     assert again.shortcut_text() == "Ctrl+F9"
     again.close()
+
+
+
+@pytest.mark.parametrize("purpose", ["confirm", "answer", "conflict"])
+def test_hands_free_reply_without_spoken_guidance(window, monkeypatch, purpose):
+    window.daily.loaded["whisper"] = object()
+    capture = object()
+    monkeypatch.setattr(window, "isActiveWindow", lambda: True)
+    monkeypatch.setattr(window.speech, "speak", lambda *_: pytest.fail("Unexpected spoken guidance"))
+    monkeypatch.setattr(window, "start_recording", lambda: setattr(window, "capture", capture))
+    window.set_voice_prompt(purpose)
+    try:
+        window.ask_voice_reply("Prompt", purpose)
+        assert window.capture is capture
+        assert window.voice_confirmation_started is not None
+    finally:
+        window.capture = None
+
+
+def test_stale_yes_and_current_no_cannot_execute(window, monkeypatch):
+    monkeypatch.setattr(window, "execute_review", lambda *_: pytest.fail("Action executed"))
+    window.review = {"token": "active", "phrase": "CONFIRM AA"}
+    window.confirm_from_voice("Yes", "stale")
+    assert window.review is not None
+    window.confirm_from_voice("No.", "active")
+    assert window.review is None
+
+
+@pytest.mark.parametrize("intent,setting", [("OPEN_APP", "automatic_open"), ("FIND_FILE", "automatic_search")])
+def test_ui_needs_service_automatic_permission(window, monkeypatch, intent, setting):
+    window.config[setting] = True
+    monkeypatch.setattr(window, "execute_review", lambda *_a, **_k: pytest.fail("Automatic execution"))
+    window.show_response({"review": {"intent": intent, "token": "r", "phrase": "CONFIRM AA"}})
+    assert window.review["token"] == "r"
+
+
+def test_qwen_failure_keeps_backend_selected_until_explicit_switch(window):
+    window.preferences.mode.setCurrentIndex(window.preferences.mode.findData("qwen_only"))
+    window.daily.loaded["distilbert"] = object()
+    window.show_response({"qwen_unavailable": True, "reason": "unavailable_hardware"})
+    assert window.qwen_switch.isVisible() and window.config["nlu_mode"] == "qwen_only"
+    window.qwen_switch.click()
+    assert window.config["nlu_mode"] == "distilbert_only"

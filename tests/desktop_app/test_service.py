@@ -1,3 +1,4 @@
+import pytest
 from dataclasses import asdict
 from pathlib import Path
 from src.desktop_app.service import DesktopService
@@ -184,7 +185,11 @@ def test_existing_destination_requires_new_review_and_keeps_existing_file(tmp_pa
     root, conf = config(tmp_path)
     original_target = root / 'dest' / 'a.txt'
     original_target.write_text('existing')
-    service = DesktopService(Models(), conf)
+    import os
+    from src.desktop_app.executor import ConfirmedExecutor
+    from test_safety import PortableTestFiles
+    service = DesktopService(Models(), conf, executor_factory=lambda workspace: ConfirmedExecutor(
+        workspace, files=None if os.name == 'nt' else PortableTestFiles()))
 
     response = service.prepare(text='copy a.txt to dest')
     source = next(row for row in response['candidates'] if row['detail'] == str(root / 'a.txt'))
@@ -280,3 +285,93 @@ def test_automatic_open_is_opt_in_and_rechecks_installed_app(tmp_path, monkeypat
     assert service.execute(review["token"], "", automatic_open=True)["status"] == "success"
     assert launches == [installed[0]["AppID"]]
     assert len(checks) == 2
+
+
+
+def _enabled_search(tmp_path):
+    class SearchParser:
+        def predict(self, _):
+            return {"intent": "FIND_FILE", "slots": {"QUERY": "a.txt"}}
+
+    root, conf = config(tmp_path)
+    conf["automatic_search"] = True
+    models = Models()
+    models.loaded["qwen"] = SearchParser()
+    return root, DesktopService(models, conf)
+
+
+def test_policy_rejection_prevents_preview(tmp_path, monkeypatch):
+    from src.desktop_app import service as module
+    _, service = _enabled_search(tmp_path)
+    original = module.observe
+
+    def rejected(*args, **kwargs):
+        result = original(*args, **kwargs)
+        result["decision"]["reason_code"] = "negative_intent"
+        return result
+
+    monkeypatch.setattr(module, "observe", rejected)
+    assert service.prepare(text="find a.txt")["review"] is None
+    assert service.executor is None
+
+
+def test_missing_resolver_evidence_requires_manual_search_review(tmp_path, monkeypatch):
+    from src.desktop_app import service as module
+    _, service = _enabled_search(tmp_path)
+    original = module.observe
+
+    def missing(*args, **kwargs):
+        result = original(*args, **kwargs)
+        result["resolver_evidence"] = None
+        return result
+
+    monkeypatch.setattr(module, "observe", missing)
+    review = service.prepare(text="find a.txt")["review"]
+    assert service.execute(review["token"], None, automatic_search=True)["status"] == "blocked"
+    assert service.execute(review["token"], review["phrase"])["status"] == "success"
+
+
+def test_changed_workspace_and_consumed_token_cannot_search(tmp_path):
+    root, service = _enabled_search(tmp_path)
+    response = service.prepare(text="find a.txt")
+    review = response["review"]
+    assert response["automatic_intent"] == "FIND_FILE"
+    (root / "a.txt").rename(root / "other.txt")
+    assert service.execute(review["token"], None, automatic_search=True)["status"] == "blocked"
+    assert service.execute(review["token"], review["phrase"])["status"] == "blocked"
+
+
+@pytest.mark.parametrize('case', ['missing', 'unknown', 'malformed', 'unsupported', 'rejected', 'stale',
+                                   'stale_fingerprint', 'forged_retrieval', 'malformed_span', 'score_only'])
+def test_invalid_research_evidence_never_grants_automatic_search(case, tmp_path, monkeypatch):
+    from src.desktop_app import service as module
+    _, service = _enabled_search(tmp_path)
+    original = module.observe
+
+    def altered(*args, **kwargs):
+        result = original(*args, **kwargs)
+        research = result['research_v33']
+        if case == 'missing':
+            result.pop('research_v33')
+        elif case == 'malformed':
+            result['research_v33'] = [research]
+        elif case == 'stale':
+            research['resolver_proof']['workspace_version'] = 'previous'
+        elif case == 'stale_fingerprint':
+            research['resolver_proof']['proposal_fingerprint'] = '0' * 64
+        elif case == 'forged_retrieval':
+            result['resolver_evidence']['retrieval'] = [{'entity_id': 'unknown'}]
+        elif case == 'malformed_span':
+            result['parse_result']['slot_spans'] = [False]
+        elif case == 'score_only':
+            research.update(route='review_high_scoring', q_sem=1., q_task=1.)
+        else:
+            research['route'] = case
+        return result
+
+    monkeypatch.setattr(module, 'observe', altered)
+    output = service.prepare(text='find a.txt')
+    assert 'automatic_intent' not in output
+    review = output['review']
+    assert service.execute(review['token'], None, automatic_search=True)['status'] == 'blocked'
+    assert service.execute(review['token'], review['phrase'])['status'] == 'success'

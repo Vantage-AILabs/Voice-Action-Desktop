@@ -62,15 +62,24 @@ try {
         if ($smi) { $TorchMode = 'CUDA128' } else { $TorchMode = 'Existing' }
     }
     Invoke-Checked $runtime @('-m','pip','install','--upgrade','pip')
-    if ($TorchMode -eq 'CUDA128') {
-        & $runtime $runtimeCheck --require-cuda
-        if ($LASTEXITCODE -ne 0) {
-        Invoke-Checked $runtime @('-m','pip','install','--upgrade','--force-reinstall','torch>=2.6,<3','--index-url','https://download.pytorch.org/whl/cu128')
-        }
-    } elseif ($TorchMode -eq 'CPU') {
-        Invoke-Checked $runtime @('-m','pip','install','--upgrade','--force-reinstall','torch>=2.6,<3','--index-url','https://download.pytorch.org/whl/cpu')
+    $installedTorch = & $runtime -c "from importlib.metadata import version; print(version('torch'))" 2>$null
+    if ($LASTEXITCODE -ne 0) { $installedTorch = '' }
+    $installedTorch = ([string]$installedTorch).Trim()
+    if ($TorchMode -eq 'CUDA128' -and $installedTorch -ne '2.10.0+cu128') {
+        Invoke-Checked $runtime @('-m','pip','install','torch==2.10.0+cu128','--index-url','https://download.pytorch.org/whl/cu128')
+        $installedTorch = '2.10.0+cu128'
+    } elseif ($TorchMode -eq 'CPU' -and $installedTorch -notmatch '\+cu\d+$' -and $installedTorch -ne '2.10.0+cpu') {
+        Invoke-Checked $runtime @('-m','pip','install','torch==2.10.0+cpu','--index-url','https://download.pytorch.org/whl/cpu')
+        $installedTorch = '2.10.0+cpu'
     }
-    Invoke-Checked $runtime @('-m','pip','install','-r', (Join-Path $root 'requirements-desktop-app.txt'))
+    $requirements = Join-Path $root 'requirements-desktop-app.txt'
+    if ($installedTorch) {
+        $lock = Join-Path $venv 'torch-constraint.txt'
+        "torch==$installedTorch" | Set-Content -LiteralPath $lock -Encoding ASCII
+        Invoke-Checked $runtime @('-m','pip','install','-c',$lock,'-r',$requirements)
+    } else {
+        Invoke-Checked $runtime @('-m','pip','install','-r',$requirements)
+    }
     Invoke-Checked $runtime @('-m','pip','check')
     # Preserve the exact resolved environment locally, never in the app archive.
     & $runtime -m pip freeze | Set-Content -LiteralPath (Join-Path $venv 'installed-requirements.txt') -Encoding UTF8

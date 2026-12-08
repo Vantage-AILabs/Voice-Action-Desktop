@@ -839,8 +839,12 @@ class App:
         import webbrowser
         from .model_setup import MANIFEST
         entry=json.loads(MANIFEST.read_text())['components'][name]
-        url = ('https://drive.google.com/file/d/'+entry['additional'][key]['drive_id']+'/view') if key else entry['source_url']
-        webbrowser.open(url)
+        item = entry.get('additional', {}).get(key) if key else None
+        url = ('https://drive.google.com/file/d/'+item['drive_id']+'/view') if item else entry['source_url']
+        if url:
+            webbrowser.open(url)
+        else:
+            self.status.set('Select a compatible local release in Model Settings.')
 
     def check_lab(self):
         name, text = self.component.get(), self.lab_input.get()

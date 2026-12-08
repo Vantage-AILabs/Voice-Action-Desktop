@@ -1,0 +1,18 @@
+cff-version: "1.2.0"
+message: "Provisional software citation; author order, affiliations, release version, date, public repository URL and DOI require approval. Cite the approved version once available."
+type: software
+title: "Voice Action Desktop"
+authors:
+  - family-names: "Beigi"
+    given-names: "Amirhossein"
+  - family-names: "Borhani"
+    given-names: "Barbod"
+  - family-names: "Fahimi"
+    given-names: "Mansoureh"
+abstract: "A Windows voice-to-action research prototype integrating local Whisper ASR, joint intent and slot inference, entity resolution, neural verifier diagnostics and constrained desktop execution."
+keywords:
+  - automatic speech recognition
+  - natural language understanding
+  - entity resolution
+  - semantic verification
+  - desktop automation

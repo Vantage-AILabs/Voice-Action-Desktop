@@ -13,6 +13,39 @@ from .v32_guard import validate_registry_proof, fingerprint
 from .dual_head import as_registry
 
 
+def search_query_proof(result, registry):
+    """Validate the grounded search query and recompute its lexical retrieval on the live registry."""
+    proposal = result.get('action_proposal')
+    evidence = result.get('resolver_evidence')
+    parse = result.get('parse_result')
+    if not all(isinstance(item, dict) for item in (proposal, evidence, parse)):
+        return None
+    if (proposal.get('intent') != 'FIND_FILE' or proposal.get('resolution_status') != 'complete'
+            or proposal.get('workspace_version') != registry.workspace_version
+            or not proposal.get('request_id') or proposal['request_id'] != result.get('request_id')
+            or parse.get('request_id') != proposal['request_id'] or parse.get('status') != 'ok'
+            or parse.get('intent') != 'FIND_FILE' or evidence.get('resolver_method') != 'lexical'):
+        return None
+    spans = parse.get('slot_spans')
+    args = proposal.get('arguments')
+    if not isinstance(args, dict) or not isinstance(spans, list) or len(spans) != 1:
+        return None
+    span = spans[0]
+    query = args.get('query')
+    text = parse.get('recognized_text')
+    if not isinstance(span, dict) or not isinstance(query, str) or not query.strip() or not isinstance(text, str):
+        return None
+    start, end = span.get('start'), span.get('end')
+    if (type(start) is not int or type(end) is not int or not 0 <= start < end <= len(text)
+            or span.get('slot_type') != 'QUERY' or span.get('value') != query or text[start:end] != query):
+        return None
+    from src.resolver.er_runtime import Resolver
+    if evidence.get('retrieval') != Resolver(registry).rank(query, 'file'):
+        return None
+    return {'state': 'search_query_verified', 'request_id': proposal['request_id'],
+            'workspace_version': registry.workspace_version, 'proposal_fingerprint': fingerprint(proposal)}
+
+
 @dataclass
 class ResearchPipelineV33:
     dry_run: Any
@@ -54,6 +87,9 @@ class ResearchPipelineV33:
                     expected_request_id=out['request_id'],
                     expected_fingerprint=fingerprint(p),
                     expected_workspace_version=registry['workspace_version'])
+        if p.get('intent') == 'FIND_FILE' and (search := search_query_proof(out, self.scorer.registry)):
+            out['research_v33'] = state('search_query_verified', 'grounded_read_only_query', resolver_proof=search)
+            return out
         if proof['state'] != 'registry_verified':
             upstream = out.get('decision') or {}
             if upstream.get('route') == 'clarify':

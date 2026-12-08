@@ -3,7 +3,7 @@ from __future__ import annotations
 
 from dataclasses import replace
 from tempfile import TemporaryFile
-from threading import Event, Thread
+from threading import Event, Lock, Thread
 from time import monotonic
 import uuid
 
@@ -14,6 +14,7 @@ from src.shared.contracts import ASRResult
 SAMPLE_RATE = 16000
 SAMPLE_BYTES = 2
 CHUNK_SECONDS = 25
+STOP_TIMEOUT_SECONDS = 3
 
 
 class VoiceCapture:
@@ -22,6 +23,7 @@ class VoiceCapture:
         self.sample_rate = SAMPLE_RATE
         self._audio = TemporaryFile(mode="w+b")
         self._stop = Event()
+        self._audio_lock = Lock()
         self.error = None
         self.started_at = None
         self.level = 0.0
@@ -49,7 +51,10 @@ class VoiceCapture:
                     data, overflowed = stream.read(block_size)
                     if overflowed:
                         raise RuntimeError("Microphone audio was dropped. Record the command again.")
-                    self._audio.write(data)
+                    with self._audio_lock:
+                        if self._audio is None:
+                            return
+                        self._audio.write(data)
                     samples = np.frombuffer(data, dtype="<i2").astype(np.float32)
                     self.level = min(1.0, float(np.sqrt(np.mean(samples ** 2))) / 6500)
         except Exception as exc:
@@ -63,10 +68,14 @@ class VoiceCapture:
     def finish(self):
         """Wait for the final read, and transfer ownership of the temporary audio."""
         self.request_stop()
-        self._thread.join()
-        audio, self._audio = self._audio, None
+        self._thread.join(timeout=STOP_TIMEOUT_SECONDS)
+        with self._audio_lock:
+            audio, self._audio = self._audio, None
         if audio is None:
             raise RuntimeError("This recording has already ended.")
+        if self._thread.is_alive():
+            audio.close()
+            raise RuntimeError("Microphone did not stop. Reconnect it before trying again.")
         if self.error:
             audio.close()
             raise RuntimeError(f"Microphone unavailable. {self.error}") from self.error
