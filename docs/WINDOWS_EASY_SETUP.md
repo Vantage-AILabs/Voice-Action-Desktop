@@ -16,7 +16,7 @@ Follow https://pytorch.org/get-started/locally/ for the appropriate CPU or CUDA 
 
 ## Models
 
-Select authorized local releases in Models. All four project checkpoint sources are manual-only. The setup may locate existing compatible folders; Qwen base preparation can access the Hugging Face Hub. The current general setup revision pin and T36 executable-helper integrity gates remain open. Never load a model bundle from an untrusted source.
+Select authorized local releases in Models. All four project checkpoint sources are manual-only. The setup may locate existing compatible folders; Qwen base preparation can access the Hugging Face Hub. The validation branch pins the Hub revision and uses a repository-controlled T36 helper; local asset identity and inference tests remain open. Never load a model bundle from an untrusted source.
 
 | Model | Current desktop device |
 | --- | --- |
