@@ -1,5 +1,5 @@
 cff-version: "1.2.0"
-message: "If you use this software, please cite it as described in this file. Cite a specific released version and DOI when available."
+message: "If you use this software, cite the repository and the exact commit or release used. A version-specific DOI may be added after archival."
 type: software
 title: "Voice Action Desktop"
 authors:
@@ -9,7 +9,6 @@ authors:
     given-names: "Barbod"
   - family-names: "Fahimi"
     given-names: "Mansoureh"
-version: "1.0.5"
 repository-code: "https://github.com/Vantage-AILabs/Voice-Action-Desktop"
 license: Apache-2.0
 abstract: "A Windows voice-to-action research prototype integrating local Whisper ASR, joint intent and slot inference, entity resolution, neural verifier diagnostics and constrained desktop execution."

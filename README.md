@@ -6,7 +6,7 @@ Voice Action Desktop is a research-driven Windows assistant that turns spoken or
 
 The project combines adapted Whisper ASR, joint intent and slot learning with DistilBERT, Qwen LoRA inference, entity resolution, and a neural verifier. It is designed to study how these components work together under acoustic errors, ambiguous requests and execution constraints.
 
-> **Status:** Private integrated development version, based on Desktop 1.0.5 with publication-review fixes. Final release validation and redistribution approvals are pending.
+> **Status:** Integrated research source based on Desktop 1.0.5 with publication-review fixes. The available [Windows release](https://github.com/Vantage-AILabs/Voice-Action-Desktop/releases/tag/windows-v2026.11.21.1) is the earlier online installer, preserved at its original source commit. It is not a binary build of the current main branch.
 
 ## Capabilities
 
@@ -127,8 +127,8 @@ The organization repository retains the original Git authorship. Roles overlap w
 
 ## Security, privacy and licensing
 
-The software is designed for local inference, but setup may need internet access. Use trusted model releases and approved paths only. Historical assets and Git history remain private pending review.
+The software is designed for local inference, but setup may need internet access. Use trusted model releases and approved paths only. Historical assets and Git history retain their original provenance and applicable permissions; repository publication does not grant separate model or dataset redistribution rights.
 
 [Security](SECURITY.md) · [Privacy](PRIVACY.md) · [Third-party notices](THIRD_PARTY_NOTICES.md) · [License status](LICENSE_STATUS.md)
 
-[Apache-2.0](LICENSE) covers authorized original team-owned source code. See [license scope](LICENSE_STATUS.md) for third-party materials, models, data and binaries, which retain separate terms. See [v1.0.5 release preparation](docs/RELEASE_NOTES_1.0.5.md) for distribution status.
+[Apache-2.0](LICENSE) covers authorized original team-owned source code. See [license scope](LICENSE_STATUS.md) for third-party materials, models, data and binaries, which retain separate terms. See [1.0.5 source and historical installer inventory](docs/RELEASE_NOTES_1.0.5.md) for distribution status.

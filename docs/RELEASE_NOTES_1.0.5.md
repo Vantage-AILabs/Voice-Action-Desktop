@@ -1,6 +1,6 @@
-# Voice Action Desktop v1.0.5
+# Voice Action Desktop — 1.0.5 source and historical installer inventory
 
-**Release preparation — not yet published.** Windows x64 research software by Vantage Labs.
+Windows x64 research software by Vantage Labs. A separate 1.0.5 binary release is not planned for this publication stage.
 
 ## Highlights
 
@@ -30,10 +30,10 @@ packaging/windows/release105/release-source-manifest.json records:
 
 These are manifest-reported historical hashes, not newly verified
 downloads. Both packages exceed the GitHub release per-file limit of
-2 GiB. Provide verified, authorized external download links or
-individually hashed split archives; do not substitute the old
-windows-v2026.11.21.1 installer from the original repository.
-No download URLs have been confirmed for these exact bytes.
+2 GiB. These packages are not being distributed in this publication stage.
+The existing windows-v2026.11.21.1 online installer is separately available
+at its original release commit. No download URLs have been confirmed for
+these historical 1.0.5 offline packages.
 
 ## Attribution and citation
 
@@ -47,5 +47,7 @@ LICENSE_STATUS.md for scope and separately licensed materials.
 
 The repository administrator reports phases 4, 6 and 7 complete.
 No new runtime or binary verification was performed for these notes.
-No tag, release date, DOI or published asset is asserted. Confirm
-the exact source snapshot and distribution approvals before publishing.
+The earlier Windows release has been migrated and its four asset digests
+match the original. No 1.0.5 tag, binary release or DOI is asserted.
+The team administrator chose to retain the existing installer release
+and proceed with repository publication rather than build another installer.
