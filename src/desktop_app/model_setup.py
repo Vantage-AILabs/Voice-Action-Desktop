@@ -19,7 +19,7 @@ import zipfile
 
 from .models import COMPONENTS, inspect_release, validate_spec
 
-BASE_MODEL = 'Qwen/Qwen3-4B-Instruct-2507'
+from src.nlu.model_backends import BASE_MODEL, BASE_REVISION
 MANIFEST = Path(__file__).resolve().parents[2]/'configs/desktop_app/model_sources.json'
 
 
@@ -195,7 +195,7 @@ def prepare_base(selected='', progress=print, snapshot=None):
     if snapshot is None:
         from huggingface_hub import snapshot_download
         snapshot=snapshot_download
-    kwargs={'repo_id':BASE_MODEL,'allow_patterns':['*.json','*.safetensors','*.jinja','*.txt'], 'max_workers':2}
+    kwargs={'repo_id':BASE_MODEL,'revision':BASE_REVISION,'allow_patterns':['*.json','*.safetensors','*.jinja','*.txt'], 'max_workers':2}
     try:
         cached=snapshot(**kwargs,local_files_only=True)
         if base_ready(cached):return str(cached)

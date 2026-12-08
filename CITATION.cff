@@ -1,5 +1,5 @@
 cff-version: "1.2.0"
-message: "If you use this software, please cite the approved software release. Author order and release metadata are pending team review."
+message: "Provisional software citation; author order, affiliations, release version, date, public repository URL and DOI require approval. Cite the approved version once available."
 type: software
 title: "Voice Action Desktop"
 authors:
@@ -9,3 +9,10 @@ authors:
     given-names: "Barbod"
   - family-names: "Fahimi"
     given-names: "Mansoureh"
+abstract: "A Windows voice-to-action research prototype integrating local Whisper ASR, joint intent and slot inference, entity resolution, neural verifier diagnostics and constrained desktop execution."
+keywords:
+  - automatic speech recognition
+  - natural language understanding
+  - entity resolution
+  - semantic verification
+  - desktop automation

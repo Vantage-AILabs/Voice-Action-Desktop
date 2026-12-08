@@ -253,3 +253,15 @@ Thumbs.db
 
 # Windows package build environment
 .venv-build/
+
+# Local user state and private release inputs (not public test fixtures)
+desktop-config.json
+model-setup.json
+installation-health.json
+launcher-error.log
+*.partial
+.env.local
+/release-builds/
+/local-models/
+/local-diagnostics/
+/local-acceptance/
