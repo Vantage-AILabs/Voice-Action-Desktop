@@ -5,7 +5,7 @@ Candidate source: Desktop 1.0.5-derived clean export. Documentation review is no
 | Gate | Status / required evidence |
 | --- | --- |
 | Source selection | Approved as starting baseline; final export inventory pending |
-| Security | T36 helper integrity, Qwen revision pin, negative tests, vulnerability scan, final secret scan pending |
+| Security | T36 trusted-helper and Qwen Hub pin source changes implemented; parity, local identity, negative tests, vulnerability scan and final secret scan pending |
 | Privacy | Temporary audio and local logs documented; native cleanup/network verification pending |
 | Source rights | Rights-holder and university/course IP review; final LICENSE pending |
 | Attribution | AUTHORS, CONTRIBUTORS and CITATION drafts; team confirmation pending |
