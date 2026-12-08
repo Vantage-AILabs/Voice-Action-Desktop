@@ -1,0 +1,11 @@
+cff-version: "1.2.0"
+message: "If you use this software, please cite the approved software release. Author order and release metadata are pending team review."
+type: software
+title: "Voice Action Desktop"
+authors:
+  - family-names: "Beigi"
+    given-names: "Amirhossein"
+  - family-names: "Borhani"
+    given-names: "Barbod"
+  - family-names: "Fahimi"
+    given-names: "Mansoureh"

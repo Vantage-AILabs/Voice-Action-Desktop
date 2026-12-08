@@ -1,0 +1,104 @@
+[
+  {
+    "id": "open_app_notepad",
+    "text": "Open Notepad",
+    "expected_intent": "OPEN_APP",
+    "expected_slots": [
+      {
+        "role": "APP",
+        "value": "Notepad"
+      }
+    ],
+    "expected_resolution_status": "complete"
+  },
+  {
+    "id": "copy_report_archive",
+    "text": "Copy report dot pdf to Archive",
+    "expected_intent": "COPY_FILE",
+    "expected_slots": [
+      {
+        "role": "SOURCE",
+        "value": "report dot pdf"
+      },
+      {
+        "role": "DESTINATION",
+        "value": "Archive"
+      }
+    ],
+    "expected_resolution_status": "complete"
+  },
+  {
+    "id": "move_report_work",
+    "text": "Move report dot pdf to Work",
+    "expected_intent": "MOVE_FILE",
+    "expected_slots": [
+      {
+        "role": "SOURCE",
+        "value": "report dot pdf"
+      },
+      {
+        "role": "DESTINATION",
+        "value": "Work"
+      }
+    ],
+    "expected_resolution_status": "complete"
+  },
+  {
+    "id": "create_folder_archive",
+    "text": "Create a folder named sprint in Archive",
+    "expected_intent": "CREATE_FOLDER",
+    "expected_slots": [
+      {
+        "role": "NEW_NAME",
+        "value": "sprint"
+      },
+      {
+        "role": "DESTINATION",
+        "value": "Archive"
+      }
+    ],
+    "expected_resolution_status": "complete"
+  },
+  {
+    "id": "rename_report",
+    "text": "Rename report dot pdf to revised dot pdf",
+    "expected_intent": "RENAME_FILE",
+    "expected_slots": [
+      {
+        "role": "SOURCE",
+        "value": "report dot pdf"
+      },
+      {
+        "role": "NEW_NAME",
+        "value": "revised dot pdf"
+      }
+    ],
+    "expected_resolution_status": "complete"
+  },
+  {
+    "id": "find_report",
+    "text": "Find report dot pdf",
+    "expected_intent": "FIND_FILE",
+    "expected_slots": [
+      {
+        "role": "QUERY",
+        "value": "report dot pdf"
+      }
+    ],
+    "expected_resolution_status": "complete"
+  },
+  {
+    "id": "cancel_move",
+    "text": "Do not move report dot pdf to Archive",
+    "expected_intent": "NO_ACTION",
+    "expected_slots": [],
+    "expected_resolution_status": "no_action"
+  },
+  {
+    "id": "out_of_scope",
+    "text": "What's the weather tomorrow?",
+    "expected_intent": "OOS",
+    "expected_slots": [],
+    "expected_resolution_status": "out_of_scope"
+  }
+]

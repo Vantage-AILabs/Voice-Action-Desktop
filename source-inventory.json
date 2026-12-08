@@ -1,0 +1,1157 @@
+[
+  {
+    "path": ".gitignore",
+    "source_sha256": "0d25a327f202f12c9dd180efa70d756b072930d118a633c1f27c9be711512771",
+    "unchanged": true,
+    "last_source_change": "c44b4028a2207bca63b711bab8a4b4a7fff54e71",
+    "last_source_change_git_author": "Amirhossein Beigi"
+  },
+  {
+    "path": "Build_Windows_App.cmd",
+    "source_sha256": "2a3256b6703e018fad898add9c8a3c48488a41032a1ecb5b632d10c3ea2b991f",
+    "unchanged": true,
+    "last_source_change": "c44b4028a2207bca63b711bab8a4b4a7fff54e71",
+    "last_source_change_git_author": "Amirhossein Beigi"
+  },
+  {
+    "path": "Check_Voice_Assistant.cmd",
+    "source_sha256": "9303f86c00e895ea7b8dd2d8209cd9c4e719e57224c93a0df9472663d38694c5",
+    "unchanged": true,
+    "last_source_change": "c44b4028a2207bca63b711bab8a4b4a7fff54e71",
+    "last_source_change_git_author": "Amirhossein Beigi"
+  },
+  {
+    "path": "README.md",
+    "source_sha256": "82750295d982a11ec9b4c3e4d878b9a16d0275f9bb3a5f9ccc162704562b6953",
+    "unchanged": false,
+    "last_source_change": "09f973aef45b8c1d76bfa6dc90a144828b311549",
+    "last_source_change_git_author": "Amirhossein Beigi"
+  },
+  {
+    "path": "Setup_Voice_Assistant.cmd",
+    "source_sha256": "71b852e86df5e6c3f5d6c23d2a00046322e56c3ea2347ccc0ba8d946dedd2747",
+    "unchanged": true,
+    "last_source_change": "c44b4028a2207bca63b711bab8a4b4a7fff54e71",
+    "last_source_change_git_author": "Amirhossein Beigi"
+  },
+  {
+    "path": "Setup_Voice_Assistant_GPU.cmd",
+    "source_sha256": "1ffcfedc52ddbf80126296c233fa9a6233cb758e277d8a0f3587797b9b7c017a",
+    "unchanged": true,
+    "last_source_change": "c44b4028a2207bca63b711bab8a4b4a7fff54e71",
+    "last_source_change_git_author": "Amirhossein Beigi"
+  },
+  {
+    "path": "Start_Control750.cmd",
+    "source_sha256": "2e1a526ef4c1b604fb879cb64576ebc29063a3c426f9fd132b8addc2f9ca193e",
+    "unchanged": true,
+    "last_source_change": "5e020b2761656ae36a6fced885f3e9d4a35cdde1",
+    "last_source_change_git_author": "BARBOD BORHANI"
+  },
+  {
+    "path": "Start_Voice_Assistant.cmd",
+    "source_sha256": "718107ec60413269448fb81c8b05561047cf24e443879e19987ebcd32ca86244",
+    "unchanged": true,
+    "last_source_change": "c44b4028a2207bca63b711bab8a4b4a7fff54e71",
+    "last_source_change_git_author": "Amirhossein Beigi"
+  },
+  {
+    "path": "acceptance/native_acceptance.py",
+    "source_sha256": "94dd9aa6f41c32ce18b79595739f3ff55a4bf507387a2ea9602c6b79c170ccce",
+    "unchanged": true,
+    "last_source_change": "fdb553146ad52f6076397752096d66ecdb21b777",
+    "last_source_change_git_author": "BARBOD BORHANI"
+  },
+  {
+    "path": "acceptance/release_inputs.py",
+    "source_sha256": "8760546110969ebfe76007a8903db615cef59e7238a52f4caff3defb56777c7c",
+    "unchanged": true,
+    "last_source_change": "fdb553146ad52f6076397752096d66ecdb21b777",
+    "last_source_change_git_author": "BARBOD BORHANI"
+  },
+  {
+    "path": "configs/desktop_app/future_training_manifest.json",
+    "source_sha256": "f6e57e445e8c0c037136aca3784e965e518d9e0d86ebb2681881ed5552e8885c",
+    "unchanged": true,
+    "last_source_change": "fdb553146ad52f6076397752096d66ecdb21b777",
+    "last_source_change_git_author": "BARBOD BORHANI"
+  },
+  {
+    "path": "configs/desktop_app/model_sources.json",
+    "source_sha256": "778eca6ac2424e3836293c42e34c2f0944d0d01cee880d741370223f4e4500fb",
+    "unchanged": false,
+    "last_source_change": "fdb553146ad52f6076397752096d66ecdb21b777",
+    "last_source_change_git_author": "BARBOD BORHANI"
+  },
+  {
+    "path": "configs/nlu/schema.json",
+    "source_sha256": "b3da0906b7c89c7111f9c18dabc4a00654f04b08b9589e1a641680e96bde96a9",
+    "unchanged": true,
+    "last_source_change": "fdb553146ad52f6076397752096d66ecdb21b777",
+    "last_source_change_git_author": "BARBOD BORHANI"
+  },
+  {
+    "path": "docs/WINDOWS_EASY_SETUP.md",
+    "source_sha256": "b27f448ed371c71f2ced904f2159b044e2c3b305644ed68b5c850b443a3a7573",
+    "unchanged": true,
+    "last_source_change": "913639d0b2cd5ea47c1c314de2306656cc4e3884",
+    "last_source_change_git_author": "Amirhossein Beigi"
+  },
+  {
+    "path": "docs/WINDOWS_INSTALL_FA.md",
+    "source_sha256": "5bbb9067a3ec8c2ed0422df5aa3d5ae779a7dcd6c91a7fd0ad0aa7134925a19f",
+    "unchanged": true,
+    "last_source_change": "913639d0b2cd5ea47c1c314de2306656cc4e3884",
+    "last_source_change_git_author": "Amirhossein Beigi"
+  },
+  {
+    "path": "docs/WINDOWS_MODEL_LAB.md",
+    "source_sha256": "bc001a7b001e277d4f82c285a64fd779ddce8c6a77e0b1dcb5eaf8f59cbb0f87",
+    "unchanged": true,
+    "last_source_change": "d84aba3636dd55599e20d999352191c9bdf563ca",
+    "last_source_change_git_author": "Amirhossein Beigi"
+  },
+  {
+    "path": "docs/WINDOWS_USER_GUIDE_FA.md",
+    "source_sha256": "ca78971148451d416ee6e309a961a9f5fc7e6ff772a15a6d72734c299bf97b92",
+    "unchanged": true,
+    "last_source_change": "09f973aef45b8c1d76bfa6dc90a144828b311549",
+    "last_source_change_git_author": "Amirhossein Beigi"
+  },
+  {
+    "path": "docs/WINDOWS_VOICE_ASSISTANT_APP.md",
+    "source_sha256": "6197357f1e71ea11c9341d5274c1aa4cb34a74aa1036419154c7683b23cf14e3",
+    "unchanged": false,
+    "last_source_change": "913639d0b2cd5ea47c1c314de2306656cc4e3884",
+    "last_source_change_git_author": "Amirhossein Beigi"
+  },
+  {
+    "path": "examples/verifier_v33/registry.json",
+    "source_sha256": "5bec6604076591cd1871389029263a96976dc8edcdf87b912296706bdac1ef49",
+    "unchanged": true,
+    "last_source_change": "c06f3b7a4a3ab770664bba0506f9c1637d53b8f2",
+    "last_source_change_git_author": "Amirhossein Beigi"
+  },
+  {
+    "path": "examples/verifier_v33/text_cases.json",
+    "source_sha256": "9ee95d2a5bd2aaa081f7214ce2abaabda2139ac0d77da3f71dbde3f34339d33e",
+    "unchanged": true,
+    "last_source_change": "dc1d1eca30d05de53daf9032e56587a6162d0eba",
+    "last_source_change_git_author": "Amirhossein Beigi"
+  },
+  {
+    "path": "examples/verifier_v33/virtual_inventory.json",
+    "source_sha256": "64cc8948cff1c1ccee18dc74f05f056b7ee79ab026872c2f8bd09bf9096352eb",
+    "unchanged": true,
+    "last_source_change": "c06f3b7a4a3ab770664bba0506f9c1637d53b8f2",
+    "last_source_change_git_author": "Amirhossein Beigi"
+  },
+  {
+    "path": "models/distilbert/portable_inference.py",
+    "source_sha256": "2b8d8b3c753356e6416165c4779ab9d2a3beb6290e5a32b23c4d05747a0b94fb",
+    "unchanged": true,
+    "last_source_change": "fdb553146ad52f6076397752096d66ecdb21b777",
+    "last_source_change_git_author": "BARBOD BORHANI"
+  },
+  {
+    "path": "packaging/windows/build_bundle.py",
+    "source_sha256": "dd2f9835aedca1e46220cf5d34299ef04675c85fba7a8dd9837639bd8453ed3f",
+    "unchanged": true,
+    "last_source_change": "09f973aef45b8c1d76bfa6dc90a144828b311549",
+    "last_source_change_git_author": "Amirhossein Beigi"
+  },
+  {
+    "path": "packaging/windows/diagnose.py",
+    "source_sha256": "ff1e2389a79a2c15486f1e11f390875be372091e8bd2500915069eeccf415049",
+    "unchanged": true,
+    "last_source_change": "fdb553146ad52f6076397752096d66ecdb21b777",
+    "last_source_change_git_author": "BARBOD BORHANI"
+  },
+  {
+    "path": "packaging/windows/launcher.py",
+    "source_sha256": "f38eed2edc314e1f0552dbe4cfb3ab4ebebfd98b0653e47bf95fc051e74b71e0",
+    "unchanged": true,
+    "last_source_change": "913639d0b2cd5ea47c1c314de2306656cc4e3884",
+    "last_source_change_git_author": "Amirhossein Beigi"
+  },
+  {
+    "path": "packaging/windows/offline/VoiceAction.iss",
+    "source_sha256": "adacb05d09e07931b3121437c04114299277838f40659ea4434d0a017ce8508a",
+    "unchanged": true,
+    "last_source_change": "fdb553146ad52f6076397752096d66ecdb21b777",
+    "last_source_change_git_author": "BARBOD BORHANI"
+  },
+  {
+    "path": "packaging/windows/offline/native_acceptance.py",
+    "source_sha256": "f9ba4d91d488328c3442fa76ecd108afb9d28cb8121a95f181648917a4892077",
+    "unchanged": true,
+    "last_source_change": "fdb553146ad52f6076397752096d66ecdb21b777",
+    "last_source_change_git_author": "BARBOD BORHANI"
+  },
+  {
+    "path": "packaging/windows/offline/qwen_launch.py",
+    "source_sha256": "55cd008822fa45166b34d9e9da36cc8e60069673940c6d0a1e9d2e7ac65f2a47",
+    "unchanged": true,
+    "last_source_change": "fdb553146ad52f6076397752096d66ecdb21b777",
+    "last_source_change_git_author": "BARBOD BORHANI"
+  },
+  {
+    "path": "packaging/windows/offline/release_inputs.py",
+    "source_sha256": "4de07b4ae2929e9d3113a08a4938b4ef4c39dcf0aebaf0d658ecd19a156320a6",
+    "unchanged": true,
+    "last_source_change": "fdb553146ad52f6076397752096d66ecdb21b777",
+    "last_source_change_git_author": "BARBOD BORHANI"
+  },
+  {
+    "path": "packaging/windows/offline/wheelhouse.py",
+    "source_sha256": "b57863d8986d84d84e43867fc8369310d9af98ed2425fe863904d6ed3efe395f",
+    "unchanged": true,
+    "last_source_change": "fdb553146ad52f6076397752096d66ecdb21b777",
+    "last_source_change_git_author": "BARBOD BORHANI"
+  },
+  {
+    "path": "packaging/windows/offline/windows-test.lock",
+    "source_sha256": "dacd1f4122ba968a1f1aa929e772acb34e08c3f5a80df4a8df026ada85b2308e",
+    "unchanged": true,
+    "last_source_change": "fdb553146ad52f6076397752096d66ecdb21b777",
+    "last_source_change_git_author": "BARBOD BORHANI"
+  },
+  {
+    "path": "packaging/windows/offline/windows-x64-cpu.lock",
+    "source_sha256": "d00ebb2d4cf88143ad411d975b5d9206cca159e63ebb764216ad913961d8980d",
+    "unchanged": true,
+    "last_source_change": "fdb553146ad52f6076397752096d66ecdb21b777",
+    "last_source_change_git_author": "BARBOD BORHANI"
+  },
+  {
+    "path": "packaging/windows/offline/windows-x64-cuda.lock",
+    "source_sha256": "a1896a5c6c5cb55e80351af0f5234d4ed3bd82198e8780840363938e17bfa679",
+    "unchanged": true,
+    "last_source_change": "fdb553146ad52f6076397752096d66ecdb21b777",
+    "last_source_change_git_author": "BARBOD BORHANI"
+  },
+  {
+    "path": "packaging/windows/release105/Build_Voice_Action_Lite_Full_Final_Fixed.py",
+    "source_sha256": "b6d399a8b19b0894f19505021e1b8222a0dd2eb74af652622bd10b559823baa5",
+    "unchanged": true,
+    "last_source_change": "fdb553146ad52f6076397752096d66ecdb21b777",
+    "last_source_change_git_author": "BARBOD BORHANI"
+  },
+  {
+    "path": "packaging/windows/release105/README.md",
+    "source_sha256": "fc22f91ae63afd76cee8321f72253220add5fcca6dca1b207141e3be663f6d34",
+    "unchanged": true,
+    "last_source_change": "fdb553146ad52f6076397752096d66ecdb21b777",
+    "last_source_change_git_author": "BARBOD BORHANI"
+  },
+  {
+    "path": "packaging/windows/release105/VoiceActionUnified.iss",
+    "source_sha256": "4d731c6b7944f22d52d42150d99cb02cd70695b0e86b51ab526ea53f02adb819",
+    "unchanged": true,
+    "last_source_change": "fdb553146ad52f6076397752096d66ecdb21b777",
+    "last_source_change_git_author": "BARBOD BORHANI"
+  },
+  {
+    "path": "packaging/windows/release105/release-source-manifest.json",
+    "source_sha256": "b12086ab6876480bdff1c517c72dee5bce01c5693907ed68e3143133661ec5b5",
+    "unchanged": true,
+    "last_source_change": "fdb553146ad52f6076397752096d66ecdb21b777",
+    "last_source_change_git_author": "BARBOD BORHANI"
+  },
+  {
+    "path": "packaging/windows/release105/wheels-cpu.lock",
+    "source_sha256": "327845596d4c5f012013ef66b4cd87ea4e1dd94f4f32d50f1518c854990a7fe9",
+    "unchanged": true,
+    "last_source_change": "fdb553146ad52f6076397752096d66ecdb21b777",
+    "last_source_change_git_author": "BARBOD BORHANI"
+  },
+  {
+    "path": "packaging/windows/release105/wheels-cuda.lock",
+    "source_sha256": "3826c47e511446e78bca560b602df432864c0fdb938dabfbc3a1ba80927eae55",
+    "unchanged": true,
+    "last_source_change": "fdb553146ad52f6076397752096d66ecdb21b777",
+    "last_source_change_git_author": "BARBOD BORHANI"
+  },
+  {
+    "path": "packaging/windows/release105/wheels-test.lock",
+    "source_sha256": "ba349be662a5f5ce46f9964621597863bf084aeab5acfa5b41ebde734cbf46c1",
+    "unchanged": true,
+    "last_source_change": "fdb553146ad52f6076397752096d66ecdb21b777",
+    "last_source_change_git_author": "BARBOD BORHANI"
+  },
+  {
+    "path": "packaging/windows/requirements-build.txt",
+    "source_sha256": "e4844211dcb381b52e184ae64c83008bf4e283eb580898333a22d41902e43ecd",
+    "unchanged": true,
+    "last_source_change": "c44b4028a2207bca63b711bab8a4b4a7fff54e71",
+    "last_source_change_git_author": "Amirhossein Beigi"
+  },
+  {
+    "path": "packaging/windows/runtime_check.py",
+    "source_sha256": "cc87256120bd0df6d793d96174b567a9ca4ee22ca8fdeb1ee128ddacf982412e",
+    "unchanged": true,
+    "last_source_change": "c3ac7741c5f08fbb2f2922da776552eb3bf08c9e",
+    "last_source_change_git_author": "Amirhossein Beigi"
+  },
+  {
+    "path": "packaging/windows/setup.ps1",
+    "source_sha256": "3f9a2d6fe6adf81eecc0b54f2c4c87ed795a4d6a0092774c12310a1a7ff51e8b",
+    "unchanged": true,
+    "last_source_change": "fdb553146ad52f6076397752096d66ecdb21b777",
+    "last_source_change_git_author": "BARBOD BORHANI"
+  },
+  {
+    "path": "release_health.py",
+    "source_sha256": "80ce9bb37add9e5858d2ac19f1aa9f0537c8c63913b82ab13c4c6672f2e99985",
+    "unchanged": true,
+    "last_source_change": "fdb553146ad52f6076397752096d66ecdb21b777",
+    "last_source_change_git_author": "BARBOD BORHANI"
+  },
+  {
+    "path": "release_launcher.py",
+    "source_sha256": "bf6d5d64867ef100e0eb24297e883c177e7a4c26779460716a221aebe5b440b2",
+    "unchanged": true,
+    "last_source_change": "fdb553146ad52f6076397752096d66ecdb21b777",
+    "last_source_change_git_author": "BARBOD BORHANI"
+  },
+  {
+    "path": "requirements-asr-pilot.txt",
+    "source_sha256": "a6571d9e52f6ee55aa531b5ae9bc5d6b501f1bf525069cae1486956f4aadd819",
+    "unchanged": true,
+    "last_source_change": "b1ee5a9b34934f2c68368eecd40c20cf3a4da5ff",
+    "last_source_change_git_author": "BARBOD BORHANI"
+  },
+  {
+    "path": "requirements-desktop-app.txt",
+    "source_sha256": "a5a4442c1596b50d9b98b59fb6386edee740fabe7fcaf2970c26711d5511b5a6",
+    "unchanged": true,
+    "last_source_change": "943222e4eedfecc542bdc69f8cb0bc7cde833454",
+    "last_source_change_git_author": "Amirhossein Beigi"
+  },
+  {
+    "path": "requirements-desktop-prep.txt",
+    "source_sha256": "48ee7d1db1cfddbb445bdff4adca44ee15724e2d52b531d9d5bb7c77e2f1455f",
+    "unchanged": true,
+    "last_source_change": "ae9987c2994faed87fbd34bd43e6783fa291c185",
+    "last_source_change_git_author": "BARBOD BORHANI"
+  },
+  {
+    "path": "requirements-train.txt",
+    "source_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "unchanged": true,
+    "last_source_change": "c7429a8e385f9fadc99e32dd7fa05997adba0c43",
+    "last_source_change_git_author": "Amirhossein Beigi"
+  },
+  {
+    "path": "requirements-verifier-pilot.txt",
+    "source_sha256": "bef1286c72112b21f7558ae171be909114775bd258dd8d8f23ff951949b0be6c",
+    "unchanged": true,
+    "last_source_change": "19744d8876e683e1692cdbf2748f19d4deabb73c",
+    "last_source_change_git_author": "BARBOD BORHANI"
+  },
+  {
+    "path": "research/verifier/v3_2/v32_policy_audit.py",
+    "source_sha256": "2b596e27aa5621b9fe897922a3b2f1d4546b35e17b072dea03dfab1ed73494c8",
+    "unchanged": true,
+    "last_source_change": "c06f3b7a4a3ab770664bba0506f9c1637d53b8f2",
+    "last_source_change_git_author": "Amirhossein Beigi"
+  },
+  {
+    "path": "schemas/action_proposal.schema.json",
+    "source_sha256": "27613065f2606eeb2260df524cd4c4afd86ef23448b12d4a87347d09cd6c3dbe",
+    "unchanged": true,
+    "last_source_change": "fdb553146ad52f6076397752096d66ecdb21b777",
+    "last_source_change_git_author": "BARBOD BORHANI"
+  },
+  {
+    "path": "schemas/feature_schema.json",
+    "source_sha256": "1945e0801e2fc29db2dc58e8156e4985c53e4f1525d7636cd041af2fce3bb66d",
+    "unchanged": true,
+    "last_source_change": "fdb553146ad52f6076397752096d66ecdb21b777",
+    "last_source_change_git_author": "BARBOD BORHANI"
+  },
+  {
+    "path": "scripts/asr/control750_gui.py",
+    "source_sha256": "fee55286b750ece7439c33884d12582bae19d99d12753e35c86e768f925e46bf",
+    "unchanged": true,
+    "last_source_change": "72202bc7a3a155b90956d1882ad02ff81e873d37",
+    "last_source_change_git_author": "BARBOD BORHANI"
+  },
+  {
+    "path": "scripts/asr/control750_runtime.py",
+    "source_sha256": "f049573b5470755a89ff45c7cb178e03dff2668666e6c2e6a7c81b7215b7928c",
+    "unchanged": true,
+    "last_source_change": "b0e5d401cd0e1ca9c938f8768e9254c16072e475",
+    "last_source_change_git_author": "BARBOD BORHANI"
+  },
+  {
+    "path": "scripts/model_smoke_v33.py",
+    "source_sha256": "89a46d9a59056a87f8ac103a77a333c32e30008253c2614f1d3c9d2b91adab07",
+    "unchanged": true,
+    "last_source_change": "c06f3b7a4a3ab770664bba0506f9c1637d53b8f2",
+    "last_source_change_git_author": "Amirhossein Beigi"
+  },
+  {
+    "path": "scripts/run_batch_v33.py",
+    "source_sha256": "4c24844d5eff22b37f5ba7e229b68bd8d84c3539f69e7daea13e15ee3ab54e56",
+    "unchanged": true,
+    "last_source_change": "dc1d1eca30d05de53daf9032e56587a6162d0eba",
+    "last_source_change_git_author": "Amirhossein Beigi"
+  },
+  {
+    "path": "scripts/v3_stage1_model_lock.py",
+    "source_sha256": "381dc91925f079d83f3d59c562f8f6346418cc8069fd69f0a2f620b16d77c3f8",
+    "unchanged": true,
+    "last_source_change": "40f96453a297958b3dd316fe10f280ced7a74b2b",
+    "last_source_change_git_author": "Amirhossein Beigi"
+  },
+  {
+    "path": "src/app/.gitkeep",
+    "source_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "unchanged": true,
+    "last_source_change": "c7429a8e385f9fadc99e32dd7fa05997adba0c43",
+    "last_source_change_git_author": "Amirhossein Beigi"
+  },
+  {
+    "path": "src/asr/.gitkeep",
+    "source_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "unchanged": true,
+    "last_source_change": "c7429a8e385f9fadc99e32dd7fa05997adba0c43",
+    "last_source_change_git_author": "Amirhossein Beigi"
+  },
+  {
+    "path": "src/asr/desktop_draft.py",
+    "source_sha256": "5b4c3e5f686c65099c8be3271d5407a274ca6e6088d9bb19f7867ba72d64c6ae",
+    "unchanged": true,
+    "last_source_change": "ae9987c2994faed87fbd34bd43e6783fa291c185",
+    "last_source_change_git_author": "BARBOD BORHANI"
+  },
+  {
+    "path": "src/asr/desktop_review.py",
+    "source_sha256": "33c8c8f2f3ada040eaa55cffe40bfc4df9d19a6709a61ce18554bb539dfea238",
+    "unchanged": true,
+    "last_source_change": "60d5bb135a350d08b3f4b547735d48209132c48a",
+    "last_source_change_git_author": "BARBOD BORHANI"
+  },
+  {
+    "path": "src/asr/desktop_tts_pilot.py",
+    "source_sha256": "4fa82ab98ea8d9c526daa18e6619ab947d8198bd063f665a8ac327eac351cfa6",
+    "unchanged": true,
+    "last_source_change": "60d5bb135a350d08b3f4b547735d48209132c48a",
+    "last_source_change_git_author": "BARBOD BORHANI"
+  },
+  {
+    "path": "src/asr/pilot.py",
+    "source_sha256": "66ea79e4888c90201c9f3bdbaf140f0c1590246483feb82dbf398954c0e5cc5a",
+    "unchanged": true,
+    "last_source_change": "b1ee5a9b34934f2c68368eecd40c20cf3a4da5ff",
+    "last_source_change_git_author": "BARBOD BORHANI"
+  },
+  {
+    "path": "src/asr/slurp_action_cues.py",
+    "source_sha256": "0375bf381e1bc4272e5b8cb2bc64c43a100eada7e1dcdcb756e8e7aaa7a4a650",
+    "unchanged": true,
+    "last_source_change": "ce2fe2f6bdc4dec815d3261dee11938b337149c3",
+    "last_source_change_git_author": "BARBOD BORHANI"
+  },
+  {
+    "path": "src/asr/slurp_control.py",
+    "source_sha256": "32baec082a5916aca61c5315e2650fd8576a7481583e25c826c19814623be442",
+    "unchanged": true,
+    "last_source_change": "fbe1e828303f319dc2d6341509955e092c26b2ff",
+    "last_source_change_git_author": "BARBOD BORHANI"
+  },
+  {
+    "path": "src/desktop_app/__init__.py",
+    "source_sha256": "1434e2dadc0b6f4b1fc4cc3ab4feb38d05905ba22af7635aafd339e28e2d54a7",
+    "unchanged": true,
+    "last_source_change": "fdb553146ad52f6076397752096d66ecdb21b777",
+    "last_source_change_git_author": "BARBOD BORHANI"
+  },
+  {
+    "path": "src/desktop_app/app_verification.py",
+    "source_sha256": "973cfac6eb9ed52dcb0797a6c9ec01373de17d0268463479bd306bcd01adcce4",
+    "unchanged": true,
+    "last_source_change": "fdb553146ad52f6076397752096d66ecdb21b777",
+    "last_source_change_git_author": "BARBOD BORHANI"
+  },
+  {
+    "path": "src/desktop_app/clarification.py",
+    "source_sha256": "5648a64493a1d09fe1ab1e46746a8b109b90971bbf9c11257757af93c7b6d28c",
+    "unchanged": true,
+    "last_source_change": "fdb553146ad52f6076397752096d66ecdb21b777",
+    "last_source_change_git_author": "BARBOD BORHANI"
+  },
+  {
+    "path": "src/desktop_app/clarification_reverification.py",
+    "source_sha256": "652120a0885f2ce61ee770130059d7f33e58fceb1355a87edb2544ababc0e18d",
+    "unchanged": true,
+    "last_source_change": "fdb553146ad52f6076397752096d66ecdb21b777",
+    "last_source_change_git_author": "BARBOD BORHANI"
+  },
+  {
+    "path": "src/desktop_app/contextual_candidates.py",
+    "source_sha256": "ece0c3cf3dcbad0ad7fc74622f623d76b9b3db431c88029552ab5d5c696704d1",
+    "unchanged": true,
+    "last_source_change": "fdb553146ad52f6076397752096d66ecdb21b777",
+    "last_source_change_git_author": "BARBOD BORHANI"
+  },
+  {
+    "path": "src/desktop_app/customer_audio.py",
+    "source_sha256": "a0c802cc8ef0dce70916a8aed6a86fc7f0c9e6b431b0a69907402c7bcd38eb15",
+    "unchanged": true,
+    "last_source_change": "fdb553146ad52f6076397752096d66ecdb21b777",
+    "last_source_change_git_author": "BARBOD BORHANI"
+  },
+  {
+    "path": "src/desktop_app/customer_pages.py",
+    "source_sha256": "eafd3e2e98650fc32e34242d79470bc48577255635a49a680445a3de616d7e0f",
+    "unchanged": false,
+    "last_source_change": "fdb553146ad52f6076397752096d66ecdb21b777",
+    "last_source_change_git_author": "BARBOD BORHANI"
+  },
+  {
+    "path": "src/desktop_app/customer_speech.py",
+    "source_sha256": "bea3dda79d508d6f00c303b0e5da5850906e5563217eebb704ea2c6b6d26ebb9",
+    "unchanged": true,
+    "last_source_change": "fdb553146ad52f6076397752096d66ecdb21b777",
+    "last_source_change_git_author": "BARBOD BORHANI"
+  },
+  {
+    "path": "src/desktop_app/customer_style.py",
+    "source_sha256": "e893df4e4cfac52c607062fd7c98810dd26db5e42de7908faeccb2c9a3632c62",
+    "unchanged": true,
+    "last_source_change": "fdb553146ad52f6076397752096d66ecdb21b777",
+    "last_source_change_git_author": "BARBOD BORHANI"
+  },
+  {
+    "path": "src/desktop_app/customer_window.py",
+    "source_sha256": "f9e76ed496fb8d3897ba9d078d751d701e2e0995fa83f783654350b6c6e1346c",
+    "unchanged": true,
+    "last_source_change": "fdb553146ad52f6076397752096d66ecdb21b777",
+    "last_source_change_git_author": "BARBOD BORHANI"
+  },
+  {
+    "path": "src/desktop_app/entrypoint.py",
+    "source_sha256": "1c2badcc939e1b9418ce3f6e8589bc4ef5accd69776f7c786404d6e6c1401ecd",
+    "unchanged": true,
+    "last_source_change": "fdb553146ad52f6076397752096d66ecdb21b777",
+    "last_source_change_git_author": "BARBOD BORHANI"
+  },
+  {
+    "path": "src/desktop_app/executor.py",
+    "source_sha256": "bce7ef7f89aeeb239adaf3a5241a2988acb8828cc4a3f42c4f6aa40947514317",
+    "unchanged": true,
+    "last_source_change": "fdb553146ad52f6076397752096d66ecdb21b777",
+    "last_source_change_git_author": "BARBOD BORHANI"
+  },
+  {
+    "path": "src/desktop_app/gpu_runtime.py",
+    "source_sha256": "f61380a4c056b0c312300a181efb316171ef9b01ee6c7cbb84f84e7ca9f4542e",
+    "unchanged": true,
+    "last_source_change": "fdb553146ad52f6076397752096d66ecdb21b777",
+    "last_source_change_git_author": "BARBOD BORHANI"
+  },
+  {
+    "path": "src/desktop_app/gui.py",
+    "source_sha256": "68d7622639cfa256b2933f0bf64795d5ff2694db823de9e0e7482ebf11460132",
+    "unchanged": false,
+    "last_source_change": "fdb553146ad52f6076397752096d66ecdb21b777",
+    "last_source_change_git_author": "BARBOD BORHANI"
+  },
+  {
+    "path": "src/desktop_app/model_setup.py",
+    "source_sha256": "a1e9b78ee728a5cc87298191c620e0b50c10c6bce9f41a57cdddda673990feda",
+    "unchanged": false,
+    "last_source_change": "fdb553146ad52f6076397752096d66ecdb21b777",
+    "last_source_change_git_author": "BARBOD BORHANI"
+  },
+  {
+    "path": "src/desktop_app/models.py",
+    "source_sha256": "06f026c6d3420f7fff530f7e9337ad6c31a8bfac3349f227ceae1f97c7846b8a",
+    "unchanged": true,
+    "last_source_change": "fdb553146ad52f6076397752096d66ecdb21b777",
+    "last_source_change_git_author": "BARBOD BORHANI"
+  },
+  {
+    "path": "src/desktop_app/service.py",
+    "source_sha256": "92fa7a2782042e007c5053da8813d6fd570c4d4bdb57c4082c629578acd480be",
+    "unchanged": true,
+    "last_source_change": "fdb553146ad52f6076397752096d66ecdb21b777",
+    "last_source_change_git_author": "BARBOD BORHANI"
+  },
+  {
+    "path": "src/desktop_app/setup_models.py",
+    "source_sha256": "c90c8d32ecfc1adc77a616b5545e4ab4c2a65ff067a992a3b111fea2d2b0dd8a",
+    "unchanged": true,
+    "last_source_change": "fdb553146ad52f6076397752096d66ecdb21b777",
+    "last_source_change_git_author": "BARBOD BORHANI"
+  },
+  {
+    "path": "src/desktop_app/verifier_diagnostics.py",
+    "source_sha256": "fc36313a1e5ae08b6211f6654f316e707e245417cf2e9ac92b8bd72c93db993c",
+    "unchanged": true,
+    "last_source_change": "fdb553146ad52f6076397752096d66ecdb21b777",
+    "last_source_change_git_author": "BARBOD BORHANI"
+  },
+  {
+    "path": "src/desktop_app/verifier_evidence.py",
+    "source_sha256": "f4811df811eae43fbecf5604d870ff2b33661020d7e443248fa963c380f07345",
+    "unchanged": true,
+    "last_source_change": "fdb553146ad52f6076397752096d66ecdb21b777",
+    "last_source_change_git_author": "BARBOD BORHANI"
+  },
+  {
+    "path": "src/desktop_app/windows_io.py",
+    "source_sha256": "fe1cab151c4efd1ff73c03a88f5f356379dcb4c145a0ba6fb3cafa21e1175fc3",
+    "unchanged": true,
+    "last_source_change": "fdb553146ad52f6076397752096d66ecdb21b777",
+    "last_source_change_git_author": "BARBOD BORHANI"
+  },
+  {
+    "path": "src/desktop_app/workspace.py",
+    "source_sha256": "dc0c3700a760d897ec1269d38960fb90c262efadebdb38ce5f106cabe5f8b678",
+    "unchanged": true,
+    "last_source_change": "fdb553146ad52f6076397752096d66ecdb21b777",
+    "last_source_change_git_author": "BARBOD BORHANI"
+  },
+  {
+    "path": "src/executor/.gitkeep",
+    "source_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "unchanged": true,
+    "last_source_change": "c7429a8e385f9fadc99e32dd7fa05997adba0c43",
+    "last_source_change_git_author": "Amirhossein Beigi"
+  },
+  {
+    "path": "src/executor/windows_open_app.py",
+    "source_sha256": "2669c43c593546bcf9672ec63bbc7226237518f52d8599ff12d739b70363e368",
+    "unchanged": true,
+    "last_source_change": "fdb553146ad52f6076397752096d66ecdb21b777",
+    "last_source_change_git_author": "BARBOD BORHANI"
+  },
+  {
+    "path": "src/integration/__init__.py",
+    "source_sha256": "1810977c73658acf1827340a7b337ecb2638b3f5512a4514597a6b753727de4d",
+    "unchanged": true,
+    "last_source_change": "fdb553146ad52f6076397752096d66ecdb21b777",
+    "last_source_change_git_author": "BARBOD BORHANI"
+  },
+  {
+    "path": "src/integration/decision_engine.py",
+    "source_sha256": "cd43cc3f9d01b54fbe1649d035f0d98baa51b5a9783419631d508d8dc6f21eb7",
+    "unchanged": true,
+    "last_source_change": "fdb553146ad52f6076397752096d66ecdb21b777",
+    "last_source_change_git_author": "BARBOD BORHANI"
+  },
+  {
+    "path": "src/integration/dialogue_manager.py",
+    "source_sha256": "f226600439782801fbd512bcb406f6b9a2bff1039076be0c12d721effdee81ab",
+    "unchanged": true,
+    "last_source_change": "fdb553146ad52f6076397752096d66ecdb21b777",
+    "last_source_change_git_author": "BARBOD BORHANI"
+  },
+  {
+    "path": "src/integration/dry_run.py",
+    "source_sha256": "8346cb646381e6a71d15cf22016ed95920b769c83f8b2e633b8b0a70c5cc595c",
+    "unchanged": true,
+    "last_source_change": "fdb553146ad52f6076397752096d66ecdb21b777",
+    "last_source_change_git_author": "BARBOD BORHANI"
+  },
+  {
+    "path": "src/integration/windows_apps.py",
+    "source_sha256": "15788cef71760f6394e2d1f3431643d6e4248db1e964c20071c2a83fdb43f509",
+    "unchanged": true,
+    "last_source_change": "fdb553146ad52f6076397752096d66ecdb21b777",
+    "last_source_change_git_author": "BARBOD BORHANI"
+  },
+  {
+    "path": "src/integration/windows_preflight.py",
+    "source_sha256": "fe951fcb4c3f488c6612280483439c7e8dcc55daefa0f39bf2e36665a5b8d96a",
+    "unchanged": true,
+    "last_source_change": "fdb553146ad52f6076397752096d66ecdb21b777",
+    "last_source_change_git_author": "BARBOD BORHANI"
+  },
+  {
+    "path": "src/nlu/.gitkeep",
+    "source_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "unchanged": true,
+    "last_source_change": "c7429a8e385f9fadc99e32dd7fa05997adba0c43",
+    "last_source_change_git_author": "Amirhossein Beigi"
+  },
+  {
+    "path": "src/nlu/model_backends.py",
+    "source_sha256": "53bc0cbacf6f5cf13172c42cb60b7592a62d2e1fce5bb8edff29e588855bbb4b",
+    "unchanged": true,
+    "last_source_change": "fdb553146ad52f6076397752096d66ecdb21b777",
+    "last_source_change_git_author": "BARBOD BORHANI"
+  },
+  {
+    "path": "src/nlu/unified_runtime.py",
+    "source_sha256": "1f7e094f181152788f2e39ffec54db923251ac3ff382d377e0b06bfa198e7404",
+    "unchanged": true,
+    "last_source_change": "fdb553146ad52f6076397752096d66ecdb21b777",
+    "last_source_change_git_author": "BARBOD BORHANI"
+  },
+  {
+    "path": "src/policy/.gitkeep",
+    "source_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "unchanged": true,
+    "last_source_change": "c7429a8e385f9fadc99e32dd7fa05997adba0c43",
+    "last_source_change_git_author": "Amirhossein Beigi"
+  },
+  {
+    "path": "src/policy/rules.py",
+    "source_sha256": "04a4a2703c6694dd9e2bf6f55d5f4a6054e845a744ce85dadb841ce9b2a2e55c",
+    "unchanged": true,
+    "last_source_change": "fdb553146ad52f6076397752096d66ecdb21b777",
+    "last_source_change_git_author": "BARBOD BORHANI"
+  },
+  {
+    "path": "src/resolver/.gitkeep",
+    "source_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "unchanged": true,
+    "last_source_change": "c7429a8e385f9fadc99e32dd7fa05997adba0c43",
+    "last_source_change_git_author": "Amirhossein Beigi"
+  },
+  {
+    "path": "src/resolver/er_runtime.py",
+    "source_sha256": "870374fb0b0586b99539ee4f76e0e361cf03bbf4e994f98bd88142222368cf37",
+    "unchanged": true,
+    "last_source_change": "fdb553146ad52f6076397752096d66ecdb21b777",
+    "last_source_change_git_author": "BARBOD BORHANI"
+  },
+  {
+    "path": "src/resolver/requirements.txt",
+    "source_sha256": "af98ff015155718934e2852a21db8726e8236f26580ef356b43e880287201706",
+    "unchanged": true,
+    "last_source_change": "d6c321dd5014ce0b74e22a84edbc59ae096d4a8b",
+    "last_source_change_git_author": "Amirhossein Beigi"
+  },
+  {
+    "path": "src/shared/.gitkeep",
+    "source_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "unchanged": true,
+    "last_source_change": "c7429a8e385f9fadc99e32dd7fa05997adba0c43",
+    "last_source_change_git_author": "Amirhossein Beigi"
+  },
+  {
+    "path": "src/shared/contracts.py",
+    "source_sha256": "42e3c000ccc17cda865fce214754385fc70d22e07c988f31bc12bc478954a8bc",
+    "unchanged": true,
+    "last_source_change": "fdb553146ad52f6076397752096d66ecdb21b777",
+    "last_source_change_git_author": "BARBOD BORHANI"
+  },
+  {
+    "path": "src/shared/rename_target.py",
+    "source_sha256": "2afccc76aea408cf1f087667180d069801a82c48235efcf83adca701e01aa28a",
+    "unchanged": true,
+    "last_source_change": "fdb553146ad52f6076397752096d66ecdb21b777",
+    "last_source_change_git_author": "BARBOD BORHANI"
+  },
+  {
+    "path": "src/verifier/.gitkeep",
+    "source_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "unchanged": true,
+    "last_source_change": "c7429a8e385f9fadc99e32dd7fa05997adba0c43",
+    "last_source_change_git_author": "Amirhossein Beigi"
+  },
+  {
+    "path": "src/verifier/challenge.py",
+    "source_sha256": "2e5850cc0c8018e539d6272c686b805da424ffe9b8e8b46fc00f4269484e80cf",
+    "unchanged": true,
+    "last_source_change": "fdb553146ad52f6076397752096d66ecdb21b777",
+    "last_source_change_git_author": "BARBOD BORHANI"
+  },
+  {
+    "path": "src/verifier/features.py",
+    "source_sha256": "0854d56eb82ed59e5d0449b581eb8c236fa98b90b3ee168175448dc7736ebae8",
+    "unchanged": true,
+    "last_source_change": "fdb553146ad52f6076397752096d66ecdb21b777",
+    "last_source_change_git_author": "BARBOD BORHANI"
+  },
+  {
+    "path": "src/verifier/full_research_runtime.py",
+    "source_sha256": "73c829cfe07846de49cc089c9bafc1ea0a8103e8b4723d144e1a667f9809e4c7",
+    "unchanged": true,
+    "last_source_change": "fdb553146ad52f6076397752096d66ecdb21b777",
+    "last_source_change_git_author": "BARBOD BORHANI"
+  },
+  {
+    "path": "src/verifier/model.py",
+    "source_sha256": "fd4889474a7aede67cb45f081e23379e70c1cc086bff4f6f17b15694a5b5e79b",
+    "unchanged": true,
+    "last_source_change": "fdb553146ad52f6076397752096d66ecdb21b777",
+    "last_source_change_git_author": "BARBOD BORHANI"
+  },
+  {
+    "path": "src/verifier/runtime.py",
+    "source_sha256": "702df07f9d52eba0d8504079c6b33e3e3059618d7061f147a5affb73f4103b42",
+    "unchanged": true,
+    "last_source_change": "fdb553146ad52f6076397752096d66ecdb21b777",
+    "last_source_change_git_author": "BARBOD BORHANI"
+  },
+  {
+    "path": "src/verifier/task_labels.py",
+    "source_sha256": "f588e293b6c836d3bfe77453c3bdba8c2100192f7ba2b336d5cd4263523d4e91",
+    "unchanged": true,
+    "last_source_change": "fdb553146ad52f6076397752096d66ecdb21b777",
+    "last_source_change_git_author": "BARBOD BORHANI"
+  },
+  {
+    "path": "src/verifier/task_support.py",
+    "source_sha256": "0b632f5157baf29704742483d861c11ef9383776247efcc150766ca2647e60a4",
+    "unchanged": true,
+    "last_source_change": "fdb553146ad52f6076397752096d66ecdb21b777",
+    "last_source_change_git_author": "BARBOD BORHANI"
+  },
+  {
+    "path": "src/verifier/task_training.py",
+    "source_sha256": "a347aa4046a9c5f8bbc6c8d5fc18eeff2275c17d2e5f3f5c02ad400a916351a2",
+    "unchanged": true,
+    "last_source_change": "fdb553146ad52f6076397752096d66ecdb21b777",
+    "last_source_change_git_author": "BARBOD BORHANI"
+  },
+  {
+    "path": "tests/asr/test_control750_runtime.py",
+    "source_sha256": "757c8a383f321eb286938d82632e3add4100a981207e2486e585e0919d904add",
+    "unchanged": true,
+    "last_source_change": "970729e7d94d3fa905c4035b7e0657492bdb9152",
+    "last_source_change_git_author": "BARBOD BORHANI"
+  },
+  {
+    "path": "tests/contracts/.gitkeep",
+    "source_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "unchanged": true,
+    "last_source_change": "c7429a8e385f9fadc99e32dd7fa05997adba0c43",
+    "last_source_change_git_author": "Amirhossein Beigi"
+  },
+  {
+    "path": "tests/contracts/test_fixtures.py",
+    "source_sha256": "e71368783d3576b7c47e10639bbf36cd68d81822990767c0ea35987c787546de",
+    "unchanged": true,
+    "last_source_change": "67c09afce4f72bd8d022b0ad8cffa7f695829dc0",
+    "last_source_change_git_author": "Amirhossein Beigi"
+  },
+  {
+    "path": "tests/data/entity_resolution/dev_demo_queries.jsonl",
+    "source_sha256": "ad83929cf2aebaeff551950149786639d8681472d262e3b5086dd369485bc263",
+    "unchanged": true,
+    "last_source_change": "d6c321dd5014ce0b74e22a84edbc59ae096d4a8b",
+    "last_source_change_git_author": "Amirhossein Beigi"
+  },
+  {
+    "path": "tests/data/entity_resolution/eval_demo_queries.jsonl",
+    "source_sha256": "3eca3520b3ccf1d5d3e8dc2611f0708b69128d9a5ecf6c47d9c9cfedee783fc5",
+    "unchanged": true,
+    "last_source_change": "d6c321dd5014ce0b74e22a84edbc59ae096d4a8b",
+    "last_source_change_git_author": "Amirhossein Beigi"
+  },
+  {
+    "path": "tests/desktop_app/test_app_verification.py",
+    "source_sha256": "0d5792133f982f36ef5f2c290b8cfe79ffbd363d42025443e417ea6f2f86e01c",
+    "unchanged": true,
+    "last_source_change": "227618916f348df32ec2d4f68af75eb243f2b562",
+    "last_source_change_git_author": "Amirhossein Beigi"
+  },
+  {
+    "path": "tests/desktop_app/test_customer_audio.py",
+    "source_sha256": "54bcef9741b22430048eb52bd4da8660f29ab2b7065c1e8ae96e1f96842ff5ea",
+    "unchanged": true,
+    "last_source_change": "fdb553146ad52f6076397752096d66ecdb21b777",
+    "last_source_change_git_author": "BARBOD BORHANI"
+  },
+  {
+    "path": "tests/desktop_app/test_customer_window.py",
+    "source_sha256": "d1efb878904850c0a8f5be1a97fa5d6ca8d5e1274f51f2ac65ef17a5e0bc3c76",
+    "unchanged": true,
+    "last_source_change": "fdb553146ad52f6076397752096d66ecdb21b777",
+    "last_source_change_git_author": "BARBOD BORHANI"
+  },
+  {
+    "path": "tests/desktop_app/test_model_lab_gui.py",
+    "source_sha256": "dc4b4c92d1f4d9f57fe28c03d3557ef8aa7f6ffc5b5ed15a3dd475634be81eef",
+    "unchanged": true,
+    "last_source_change": "5c4faf2453dffead54848934c2613ba8c9676b1d",
+    "last_source_change_git_author": "Amirhossein Beigi"
+  },
+  {
+    "path": "tests/desktop_app/test_model_setup.py",
+    "source_sha256": "646953c9d22a1ff72b30cd0a2e9553e8d46ab2bf47730bbdd361409a7b0398d0",
+    "unchanged": false,
+    "last_source_change": "007d5e087e7c311142e8be064afebc3105547483",
+    "last_source_change_git_author": "Amirhossein Beigi"
+  },
+  {
+    "path": "tests/desktop_app/test_release_runtime.py",
+    "source_sha256": "6d5ca286687b535e55628fa514004dab744343d1daafe5f0ac31e8b8cda6abad",
+    "unchanged": true,
+    "last_source_change": "fdb553146ad52f6076397752096d66ecdb21b777",
+    "last_source_change_git_author": "BARBOD BORHANI"
+  },
+  {
+    "path": "tests/desktop_app/test_safety.py",
+    "source_sha256": "f16eba244d6492d2839d99d790ac3d357557348a5493042ba54dbcfa18c81ce5",
+    "unchanged": true,
+    "last_source_change": "5c4faf2453dffead54848934c2613ba8c9676b1d",
+    "last_source_change_git_author": "Amirhossein Beigi"
+  },
+  {
+    "path": "tests/desktop_app/test_service.py",
+    "source_sha256": "85c6ed60fb3bf8b301b2f43169c3058b48c034123c9e57e4bd87f1c568b741c3",
+    "unchanged": true,
+    "last_source_change": "fdb553146ad52f6076397752096d66ecdb21b777",
+    "last_source_change_git_author": "BARBOD BORHANI"
+  },
+  {
+    "path": "tests/desktop_app/test_v2_clarification.py",
+    "source_sha256": "7ec6a196649900b1851a80b1af6df3ebf5a0e45d615ffb87a34167ef0506d5f9",
+    "unchanged": true,
+    "last_source_change": "5c4faf2453dffead54848934c2613ba8c9676b1d",
+    "last_source_change_git_author": "Amirhossein Beigi"
+  },
+  {
+    "path": "tests/desktop_app/test_v2_contextual_candidates.py",
+    "source_sha256": "3e3f5158e95ce5f096bf90266540bb71e50cd4d69c0c4a093aca9ee53ec5cf93",
+    "unchanged": true,
+    "last_source_change": "0ba7f0f3951aea43459c458fd14524fde46e6b9c",
+    "last_source_change_git_author": "Amirhossein Beigi"
+  },
+  {
+    "path": "tests/desktop_app/test_v2_verifier_evidence.py",
+    "source_sha256": "3903a8a476b279ebd211859f989c3a9a8747bbd3125a21bca4b700eef081ae93",
+    "unchanged": true,
+    "last_source_change": "4feb8c575e28ca9f029fd66e1c4b33fbfbf65832",
+    "last_source_change_git_author": "Amirhossein Beigi"
+  },
+  {
+    "path": "tests/desktop_app/test_v3_full_colab_verifier.py",
+    "source_sha256": "7b96bb4e28de79eb49b969b55ea3cb1011743af4e8e85129e203f14d1cfdcb98",
+    "unchanged": true,
+    "last_source_change": "8a4415a77741de136814217474bc11b7d048100e",
+    "last_source_change_git_author": "Amirhossein Beigi"
+  },
+  {
+    "path": "tests/desktop_app/test_v3_stage1_model_lock.py",
+    "source_sha256": "0c99efe234f8e37f1e664fa897aebea22c3848b8eeb9784ada9e3aab5f0b0f6e",
+    "unchanged": true,
+    "last_source_change": "52d97eb5e7fb7f97ec9ea18c11fc3daa7ff48729",
+    "last_source_change_git_author": "Amirhossein Beigi"
+  },
+  {
+    "path": "tests/desktop_app/test_v4_clarification_reverification.py",
+    "source_sha256": "a747151e13d0108334a78d59f1c005226f62a6c1786250279413a839177d1a88",
+    "unchanged": true,
+    "last_source_change": "26864e4d9330855fd20b2c2ed3c4b0919043dcc0",
+    "last_source_change_git_author": "Amirhossein Beigi"
+  },
+  {
+    "path": "tests/desktop_app/test_windows_native.py",
+    "source_sha256": "58eee33379776eb474eae6b822084efdbd089255ceaaae74afac827048f0654f",
+    "unchanged": true,
+    "last_source_change": "227618916f348df32ec2d4f68af75eb243f2b562",
+    "last_source_change_git_author": "Amirhossein Beigi"
+  },
+  {
+    "path": "tests/executor/.gitkeep",
+    "source_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "unchanged": true,
+    "last_source_change": "c7429a8e385f9fadc99e32dd7fa05997adba0c43",
+    "last_source_change_git_author": "Amirhossein Beigi"
+  },
+  {
+    "path": "tests/executor/test_manual_windows_open_app.py",
+    "source_sha256": "8067a3d0845d7e3eb5cd35ee8f5010c8039e5fd95420c28eb7f21cc9db07a9a7",
+    "unchanged": true,
+    "last_source_change": "9f7d6876acb1d0bd1dccf6058299bc1f297b7623",
+    "last_source_change_git_author": "Amirhossein Beigi"
+  },
+  {
+    "path": "tests/integration/.gitkeep",
+    "source_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "unchanged": true,
+    "last_source_change": "c7429a8e385f9fadc99e32dd7fa05997adba0c43",
+    "last_source_change_git_author": "Amirhossein Beigi"
+  },
+  {
+    "path": "tests/integration/test_batch_v33.py",
+    "source_sha256": "747dea82e30c94457bdf60cd7c36cf657d0fc05609e0d36c199d43f4c1208692",
+    "unchanged": true,
+    "last_source_change": "dc1d1eca30d05de53daf9032e56587a6162d0eba",
+    "last_source_change_git_author": "Amirhossein Beigi"
+  },
+  {
+    "path": "tests/integration/test_desktop_dry_run.py",
+    "source_sha256": "95c3330f8e19b0ab23d893c452b6b3aafe74f90eb902d03aa56eae093260d454",
+    "unchanged": true,
+    "last_source_change": "5f558f9e66a18221c199421a1a92f883819dcb56",
+    "last_source_change_git_author": "Amirhossein Beigi"
+  },
+  {
+    "path": "tests/integration/test_dialogue_routing.py",
+    "source_sha256": "43dcf56841a0ed928da49adf8b3b587447861f34a1fcea9510cf3f57810d7974",
+    "unchanged": true,
+    "last_source_change": "e671e89f4c6b62a4302611c6df5f2414f3572b23",
+    "last_source_change_git_author": "Amirhossein Beigi"
+  },
+  {
+    "path": "tests/integration/test_qwen_batch_encoding.py",
+    "source_sha256": "4647efe4c1abc92c377bb6c4cadf797ab3d13e8ecde4664d89a9ee02bebc4195",
+    "unchanged": true,
+    "last_source_change": "0fb99a56254e250e92b905539698f339346c2863",
+    "last_source_change_git_author": "Amirhossein Beigi"
+  },
+  {
+    "path": "tests/integration/test_unified_nlu_runtime.py",
+    "source_sha256": "c3c82dc3fba490af2e6f060073fe0b95ede3e73b1df62c9adcac81a31a8ebab8",
+    "unchanged": true,
+    "last_source_change": "f3edf83c65567993b8c0f01d49b6fa19393c9183",
+    "last_source_change_git_author": "Amirhossein Beigi"
+  },
+  {
+    "path": "tests/integration/test_v2_nlu_modes.py",
+    "source_sha256": "a67b817c887198969bf386f4da2e7a39861377bf77ea96d580acbcbf959f0321",
+    "unchanged": true,
+    "last_source_change": "8e5a69c3c871a412ae4fe80536372b9248af00fe",
+    "last_source_change_git_author": "Amirhossein Beigi"
+  },
+  {
+    "path": "tests/integration/test_v32_policy.py",
+    "source_sha256": "ec3abf209a5ddf5c84c4aba6676a275c96f6b7b4966d08c548f7ccc27c31ae47",
+    "unchanged": true,
+    "last_source_change": "c06f3b7a4a3ab770664bba0506f9c1637d53b8f2",
+    "last_source_change_git_author": "Amirhossein Beigi"
+  },
+  {
+    "path": "tests/integration/test_v33_entrypoint_imports.py",
+    "source_sha256": "d44d2a7c4668e838cf7fe8fcbaca9d6a96adf03fc8d77364e7e23a7c2022b467",
+    "unchanged": true,
+    "last_source_change": "c06f3b7a4a3ab770664bba0506f9c1637d53b8f2",
+    "last_source_change_git_author": "Amirhossein Beigi"
+  },
+  {
+    "path": "tests/integration/test_v33_integration.py",
+    "source_sha256": "ff22778cbfe9ab4d60c0365a89bdc56c9b539ee15698453eb13856c52d1fbc41",
+    "unchanged": true,
+    "last_source_change": "c06f3b7a4a3ab770664bba0506f9c1637d53b8f2",
+    "last_source_change_git_author": "Amirhossein Beigi"
+  },
+  {
+    "path": "tests/integration/test_v33_smoke_cases.py",
+    "source_sha256": "16f2b14faa8c0a8eb9217a5d0656514de2b8d1f859f13909066ca24996d483a5",
+    "unchanged": true,
+    "last_source_change": "c06f3b7a4a3ab770664bba0506f9c1637d53b8f2",
+    "last_source_change_git_author": "Amirhossein Beigi"
+  },
+  {
+    "path": "tests/integration/test_windows_app_registry.py",
+    "source_sha256": "d0c971a9c926d809419e5ec7354ac8010a13895cc6bf80314d99d34a30175169",
+    "unchanged": true,
+    "last_source_change": "493ac314b97983954baff836d9757a7de28a116f",
+    "last_source_change_git_author": "Amirhossein Beigi"
+  },
+  {
+    "path": "tests/integration/test_windows_preflight.py",
+    "source_sha256": "e71def4e705c4120a25a26b44bffb97823ba37472bbfc17a7d4dd288affd7916",
+    "unchanged": true,
+    "last_source_change": "b029eafb14649e24a9e4e154b4f11793009f8173",
+    "last_source_change_git_author": "Amirhossein Beigi"
+  },
+  {
+    "path": "tests/packaging/test_offline_release.py",
+    "source_sha256": "88b3663eded871277d4e54abf8094a5f2c7aefb16f17185d77b84e5cf863a73b",
+    "unchanged": true,
+    "last_source_change": "fdb553146ad52f6076397752096d66ecdb21b777",
+    "last_source_change_git_author": "BARBOD BORHANI"
+  },
+  {
+    "path": "tests/packaging/test_windows_bundle.py",
+    "source_sha256": "14429f3bd606417a89b3f9f389fc2d5d77ae001b55045c8533bee25e77568ad5",
+    "unchanged": true,
+    "last_source_change": "9151e2a3da3f7e9ea6b72220a0ec89ac62d3b308",
+    "last_source_change_git_author": "Amirhossein Beigi"
+  },
+  {
+    "path": "tests/packaging/test_windows_setup.py",
+    "source_sha256": "49d50fb4d4ce7693e2d55a6b7b9e75d0ca95052531743f22bb69135879d0d91b",
+    "unchanged": true,
+    "last_source_change": "c3ac7741c5f08fbb2f2922da776552eb3bf08c9e",
+    "last_source_change_git_author": "Amirhossein Beigi"
+  },
+  {
+    "path": "tests/verifier/__init__.py",
+    "source_sha256": "81379ad7b0d62a874cdbe16e3ced3ed7eee80028c4ea9259770919970277187d",
+    "unchanged": true,
+    "last_source_change": "fdb553146ad52f6076397752096d66ecdb21b777",
+    "last_source_change_git_author": "BARBOD BORHANI"
+  },
+  {
+    "path": "tests/verifier/test_pilot.py",
+    "source_sha256": "2656d09b414510445799e3937526643739756c603d4be87d851b083699f30a3d",
+    "unchanged": true,
+    "last_source_change": "19744d8876e683e1692cdbf2748f19d4deabb73c",
+    "last_source_change_git_author": "BARBOD BORHANI"
+  },
+  {
+    "path": "tests/verifier/test_runtime.py",
+    "source_sha256": "689f9383d7637fbd11b2d051e2718544c21bf508c3a7e64f4aee23d734e38e87",
+    "unchanged": true,
+    "last_source_change": "53ba6458f129ba7e4de6529c7e213936ef6550d5",
+    "last_source_change_git_author": "BARBOD BORHANI"
+  },
+  {
+    "path": "tests/verifier/test_task_labels.py",
+    "source_sha256": "97b6486b6b6c8caa400461260e2f77370c75bbf15dc21be1827c578b537bc43d",
+    "unchanged": true,
+    "last_source_change": "9ec052dd23070628af126da335063de01a1268bb",
+    "last_source_change_git_author": "BARBOD BORHANI"
+  },
+  {
+    "path": "tests/verifier/test_task_support.py",
+    "source_sha256": "3ccd6f9e9b33ed6bb813c41792868e570bc0c9876e9c033ef46bed2c5f6741c8",
+    "unchanged": true,
+    "last_source_change": "53ba6458f129ba7e4de6529c7e213936ef6550d5",
+    "last_source_change_git_author": "BARBOD BORHANI"
+  },
+  {
+    "path": "tests/verifier/test_task_training.py",
+    "source_sha256": "92c3645e80f9ee829077bb3801a9140c7abd6d8035f9ba131f0356675a073f1d",
+    "unchanged": true,
+    "last_source_change": "27924c950e460e523fb2cb6fca9d6f1be15ee9ac",
+    "last_source_change_git_author": "BARBOD BORHANI"
+  },
+  {
+    "path": "v33_integration/__init__.py",
+    "source_sha256": "b920dedc948bf8f00d5e6dea11d8f227a27499e8b22cc888d903a09915a1f526",
+    "unchanged": true,
+    "last_source_change": "fdb553146ad52f6076397752096d66ecdb21b777",
+    "last_source_change_git_author": "BARBOD BORHANI"
+  },
+  {
+    "path": "v33_integration/compat_model.py",
+    "source_sha256": "1b8aff9e12b720485ec7a4f2be6c37e2c6bac400f6cebbb0f460a43ad8c8819d",
+    "unchanged": true,
+    "last_source_change": "fdb553146ad52f6076397752096d66ecdb21b777",
+    "last_source_change_git_author": "BARBOD BORHANI"
+  },
+  {
+    "path": "v33_integration/dual_head.py",
+    "source_sha256": "8fdf99ad13450eac9cf69080dc9670eb2375cc69126add22f577270d1c706528",
+    "unchanged": true,
+    "last_source_change": "fdb553146ad52f6076397752096d66ecdb21b777",
+    "last_source_change_git_author": "BARBOD BORHANI"
+  },
+  {
+    "path": "v33_integration/pipeline.py",
+    "source_sha256": "b1009ff337304906d9c0eeff6c789a0f0c4fbbe59d73ff3e11fb0fca03d46a2b",
+    "unchanged": true,
+    "last_source_change": "fdb553146ad52f6076397752096d66ecdb21b777",
+    "last_source_change_git_author": "BARBOD BORHANI"
+  },
+  {
+    "path": "v33_integration/v32_guard.py",
+    "source_sha256": "261e6a8572ff7dabdc13a6363ab3ae942d906289456256e83c0510ab22e78fbc",
+    "unchanged": true,
+    "last_source_change": "fdb553146ad52f6076397752096d66ecdb21b777",
+    "last_source_change_git_author": "BARBOD BORHANI"
+  }
+]

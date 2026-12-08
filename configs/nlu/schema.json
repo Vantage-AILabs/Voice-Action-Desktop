@@ -1,0 +1,78 @@
+{
+  "labels": {
+    "schema_version": "0.1",
+    "task": "desktop_nlu",
+    "intents": [
+      "OPEN_APP",
+      "FIND_FILE",
+      "CREATE_FOLDER",
+      "COPY_FILE",
+      "MOVE_FILE",
+      "RENAME_FILE",
+      "NO_ACTION",
+      "OOS"
+    ],
+    "slot_tags": [
+      "O",
+      "B-APP",
+      "I-APP",
+      "B-SOURCE",
+      "I-SOURCE",
+      "B-DESTINATION",
+      "I-DESTINATION",
+      "B-NEW_NAME",
+      "I-NEW_NAME",
+      "B-QUERY",
+      "I-QUERY"
+    ]
+  },
+  "role_schema": {
+    "OPEN_APP": [
+      "APP"
+    ],
+    "FIND_FILE": [
+      "QUERY"
+    ],
+    "CREATE_FOLDER": [
+      "DESTINATION",
+      "NEW_NAME"
+    ],
+    "COPY_FILE": [
+      "DESTINATION",
+      "SOURCE"
+    ],
+    "MOVE_FILE": [
+      "DESTINATION",
+      "SOURCE"
+    ],
+    "RENAME_FILE": [
+      "NEW_NAME",
+      "SOURCE"
+    ],
+    "NO_ACTION": [],
+    "OOS": []
+  },
+  "required_roles": {
+    "OPEN_APP": [
+      "APP"
+    ],
+    "FIND_FILE": [
+      "QUERY"
+    ],
+    "CREATE_FOLDER": [
+      "NEW_NAME"
+    ],
+    "COPY_FILE": [
+      "DESTINATION",
+      "SOURCE"
+    ],
+    "MOVE_FILE": [
+      "DESTINATION",
+      "SOURCE"
+    ],
+    "RENAME_FILE": [
+      "NEW_NAME",
+      "SOURCE"
+    ]
+  }
+}

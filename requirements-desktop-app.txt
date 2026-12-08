@@ -1,0 +1,15 @@
+# Install an appropriate CUDA torch wheel separately for Qwen GPU inference.
+numpy>=1.26,<3
+jsonschema>=4.22,<5
+rapidfuzz>=3.9,<4
+torch>=2.6,<3
+transformers>=4.57,<5
+peft>=0.17,<1
+accelerate>=1.10,<2
+bitsandbytes>=0.46.1,<1
+safetensors>=0.6,<1
+faster-whisper>=1.2,<2
+sounddevice>=0.5,<1
+PySide6-Essentials>=6.8,<7
+requests>=2.32,<3
+huggingface-hub>=0.34,<1

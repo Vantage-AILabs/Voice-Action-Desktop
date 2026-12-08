@@ -1,0 +1,25 @@
+{
+  "schema_version": 1,
+  "components": {
+    "qwen": {
+      "marker": "adapter_config.json",
+      "source_url": "https://huggingface.co/Qwen/Qwen3-4B-Instruct-2507",
+      "manual_only": true
+    },
+    "distilbert": {
+      "marker": "portable_inference.py",
+      "source_url": "https://huggingface.co/distilbert/distilbert-base-uncased",
+      "manual_only": true
+    },
+    "whisper": {
+      "marker": "model.bin",
+      "source_url": "https://github.com/openai/whisper",
+      "manual_only": true
+    },
+    "verifier": {
+      "marker": "model.safetensors",
+      "source_url": "",
+      "manual_only": true
+    }
+  }
+}

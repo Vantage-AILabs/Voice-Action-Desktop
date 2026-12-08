@@ -1,0 +1,391 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:project13:action-proposal:0.1",
+  "title": "Project13ActionProposalDraft01",
+
+  "type": "object",
+  "additionalProperties": false,
+
+  "required": [
+    "schema_version",
+    "request_id",
+    "workspace_version",
+    "intent",
+    "arguments",
+    "resolution_status",
+    "missing_fields",
+    "ambiguities"
+  ],
+
+  "properties": {
+    "schema_version": {
+      "const": "0.1"
+    },
+
+    "request_id": {
+      "type": "string",
+      "minLength": 1
+    },
+
+    "workspace_version": {
+      "type": "string",
+      "minLength": 1
+    },
+
+    "intent": {
+      "enum": [
+        "OPEN_APP",
+        "FIND_FILE",
+        "CREATE_FOLDER",
+        "COPY_FILE",
+        "MOVE_FILE",
+        "RENAME_FILE",
+        "NO_ACTION",
+        "OOS"
+      ]
+    },
+
+    "arguments": {
+      "type": "object",
+      "additionalProperties": false,
+
+      "required": [
+        "app_id",
+        "source_id",
+        "destination_id",
+        "new_name",
+        "query"
+      ],
+
+      "properties": {
+        "app_id": {
+          "type": ["string", "null"],
+          "minLength": 1
+        },
+
+        "source_id": {
+          "type": ["string", "null"],
+          "minLength": 1
+        },
+
+        "destination_id": {
+          "type": ["string", "null"],
+          "minLength": 1
+        },
+
+        "new_name": {
+          "type": ["string", "null"],
+          "minLength": 1
+        },
+
+        "query": {
+          "type": ["string", "null"],
+          "minLength": 1
+        }
+      }
+    },
+
+    "resolution_status": {
+      "enum": [
+        "complete",
+        "missing_fields",
+        "ambiguous",
+        "invalid",
+        "no_action",
+        "out_of_scope"
+      ]
+    },
+
+    "missing_fields": {
+      "type": "array",
+      "uniqueItems": true,
+
+      "items": {
+        "enum": [
+          "app_id",
+          "source_id",
+          "destination_id",
+          "new_name",
+          "query"
+        ]
+      }
+    },
+
+    "ambiguities": {
+      "type": "array",
+
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+
+        "required": [
+          "field",
+          "candidate_ids"
+        ],
+
+        "properties": {
+          "field": {
+            "enum": [
+              "app_id",
+              "source_id",
+              "destination_id"
+            ]
+          },
+
+          "candidate_ids": {
+            "type": "array",
+            "minItems": 2,
+            "uniqueItems": true,
+
+            "items": {
+              "type": "string",
+              "minLength": 1
+            }
+          }
+        }
+      }
+    }
+  },
+
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "resolution_status": {
+            "const": "complete"
+          }
+        }
+      },
+
+      "then": {
+        "properties": {
+          "intent": {
+            "enum": [
+              "OPEN_APP",
+              "FIND_FILE",
+              "CREATE_FOLDER",
+              "COPY_FILE",
+              "MOVE_FILE",
+              "RENAME_FILE"
+            ]
+          },
+
+          "missing_fields": {
+            "maxItems": 0
+          },
+
+          "ambiguities": {
+            "maxItems": 0
+          }
+        },
+
+        "allOf": [
+          {
+            "if": {
+              "properties": {
+                "intent": {
+                  "const": "OPEN_APP"
+                }
+              }
+            },
+
+            "then": {
+              "properties": {
+                "arguments": {
+                  "properties": {
+                    "app_id": {
+                      "type": "string",
+                      "minLength": 1
+                    }
+                  }
+                }
+              }
+            }
+          },
+
+          {
+            "if": {
+              "properties": {
+                "intent": {
+                  "const": "FIND_FILE"
+                }
+              }
+            },
+
+            "then": {
+              "properties": {
+                "arguments": {
+                  "properties": {
+                    "query": {
+                      "type": "string",
+                      "minLength": 1
+                    }
+                  }
+                }
+              }
+            }
+          },
+
+          {
+            "if": {
+              "properties": {
+                "intent": {
+                  "const": "CREATE_FOLDER"
+                }
+              }
+            },
+
+            "then": {
+              "properties": {
+                "arguments": {
+                  "properties": {
+                    "destination_id": {
+                      "type": ["string", "null"],
+                      "minLength": 1
+                    },
+
+                    "new_name": {
+                      "type": "string",
+                      "minLength": 1
+                    }
+                  }
+                }
+              }
+            }
+          },
+
+          {
+            "if": {
+              "properties": {
+                "intent": {
+                  "enum": [
+                    "COPY_FILE",
+                    "MOVE_FILE"
+                  ]
+                }
+              }
+            },
+
+            "then": {
+              "properties": {
+                "arguments": {
+                  "properties": {
+                    "source_id": {
+                      "type": "string",
+                      "minLength": 1
+                    },
+
+                    "destination_id": {
+                      "type": "string",
+                      "minLength": 1
+                    }
+                  }
+                }
+              }
+            }
+          },
+
+          {
+            "if": {
+              "properties": {
+                "intent": {
+                  "const": "RENAME_FILE"
+                }
+              }
+            },
+
+            "then": {
+              "properties": {
+                "arguments": {
+                  "properties": {
+                    "source_id": {
+                      "type": "string",
+                      "minLength": 1
+                    },
+
+                    "new_name": {
+                      "type": "string",
+                      "minLength": 1
+                    }
+                  }
+                }
+              }
+            }
+          }
+        ]
+      }
+    },
+
+    {
+      "if": {
+        "properties": {
+          "intent": {
+            "const": "NO_ACTION"
+          }
+        }
+      },
+
+      "then": {
+        "properties": {
+          "resolution_status": {
+            "const": "no_action"
+          }
+        }
+      }
+    },
+
+    {
+      "if": {
+        "properties": {
+          "intent": {
+            "const": "OOS"
+          }
+        }
+      },
+
+      "then": {
+        "properties": {
+          "resolution_status": {
+            "const": "out_of_scope"
+          }
+        }
+      }
+    },
+
+    {
+      "if": {
+        "properties": {
+          "resolution_status": {
+            "const": "no_action"
+          }
+        }
+      },
+
+      "then": {
+        "properties": {
+          "intent": {
+            "const": "NO_ACTION"
+          }
+        }
+      }
+    },
+
+    {
+      "if": {
+        "properties": {
+          "resolution_status": {
+            "const": "out_of_scope"
+          }
+        }
+      },
+
+      "then": {
+        "properties": {
+          "intent": {
+            "const": "OOS"
+          }
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,9 @@
+{
+  "workspace_version": "v33-demo-001",
+  "entities": [
+    {"entity_id":"app:notepad","entity_type":"app","name":"Notepad","aliases":["note pad"],"active":true},
+    {"entity_id":"file:report","entity_type":"file","name":"report.pdf","aliases":["report dot pdf"],"active":true},
+    {"entity_id":"folder:archive","entity_type":"folder","name":"Archive","aliases":["archives"],"active":true},
+    {"entity_id":"folder:work","entity_type":"folder","name":"Work","aliases":[],"active":true}
+  ]
+}

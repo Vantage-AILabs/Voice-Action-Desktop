@@ -1,0 +1,3 @@
+# Optional real inference pilot only. Not the LoRA training environment.
+# Top-level candidate pin; resolved transitive dependencies must be recorded after installation.
+faster-whisper==1.2.1

@@ -1,0 +1,24 @@
+{"query": "Chrome", "entity_type": "app", "relevant_ids": ["app_chrome"]}
+{"query": "music player", "entity_type": "app", "relevant_ids": ["app_spotify"]}
+{"query": "messenger", "entity_type": "app", "relevant_ids": ["app_telegram"]}
+{"query": "Visual Studio Code", "entity_type": "app", "relevant_ids": ["app_vscode"]}
+{"query": "plain text editor", "entity_type": "app", "relevant_ids": ["app_notepad"]}
+{"query": "math calculator", "entity_type": "app", "relevant_ids": ["app_calc"]}
+{"query": "budget_2026.xlsx", "entity_type": "file", "relevant_ids": ["file_budget"]}
+{"query": "financial quarterly summary", "entity_type": "file", "relevant_ids": ["file_quarterly"]}
+{"query": "minutes from meeting", "entity_type": "file", "relevant_ids": ["file_notes"]}
+{"query": "project_draft.docx", "entity_type": "file", "relevant_ids": ["file_draft"]}
+{"query": "slides", "entity_type": "file", "relevant_ids": ["file_slides"]}
+{"query": "team_photo.png", "entity_type": "file", "relevant_ids": ["file_photo"]}
+{"query": "report", "entity_type": "file", "relevant_ids": ["file_report_a", "file_report_b"]}
+{"query": "schedule", "entity_type": "file", "relevant_ids": ["file_schedule"]}
+{"query": "Documents", "entity_type": "folder", "relevant_ids": ["folder_documents"]}
+{"query": "where downloaded files go", "entity_type": "folder", "relevant_ids": ["folder_downloads"]}
+{"query": "archived documents", "entity_type": "folder", "relevant_ids": ["folder_archive"]}
+{"query": "Reports", "entity_type": "folder", "relevant_ids": ["folder_reports"]}
+{"query": "Desktop", "entity_type": "folder", "relevant_ids": ["folder_desktop"]}
+{"query": "photo folder", "entity_type": "folder", "relevant_ids": ["folder_pictures"]}
+{"query": "Projects", "entity_type": "folder", "relevant_ids": ["folder_projects"]}
+{"query": "Firefox", "entity_type": "app", "relevant_ids": []}
+{"query": "secret_diary.txt", "entity_type": "file", "relevant_ids": []}
+{"query": "C drive", "entity_type": "folder", "relevant_ids": []}
