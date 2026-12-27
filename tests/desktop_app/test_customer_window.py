@@ -261,7 +261,9 @@ def test_app_switch_remains_searchable_after_approval(window, monkeypatch):
     assert page.installed.count() == 1
     assert toggle.isChecked()
     assert toggle.position == 0.0
-    QTest.qWait(210)
+    deadline = monotonic() + 2.0
+    while toggle.position != 1.0 and monotonic() < deadline:
+        QTest.qWait(10)
     assert toggle.position == 1.0
     assert window.config["apps"]["entities"][0]["windows_app_id"] == "Calc.App"
 

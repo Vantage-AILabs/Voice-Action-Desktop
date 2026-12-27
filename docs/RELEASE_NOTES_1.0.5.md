@@ -5,7 +5,7 @@ Windows x64 research software by Vantage Labs. A separate 1.0.5 binary release i
 ## Highlights
 
 - Local voice and typed English commands using Whisper ASR.
-- Qwen3-4B-Instruct-2507 LoRA and DistilBERT T36 fallback for intent and slot inference.
+- Explicit choice of Qwen3-4B-Instruct-2507 LoRA or DistilBERT T36 for intent and slot inference.
 - Entity resolution against approved apps and workspace objects.
 - Neural semantic/task verification, clarification and decision policy.
 - Reviewed file changes, controlled execution and postcondition checks.

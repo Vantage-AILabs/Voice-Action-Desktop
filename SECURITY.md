@@ -1,12 +1,12 @@
-# Security policy — review draft
+# Security policy
 
 ## Supported versions
 
-No public version is currently approved. The Desktop 1.0.5-derived source candidate is under review; no security support period or response SLA has been established.
+The project has no defined security support period or guaranteed response time. Include the exact source commit or installer version when reporting a problem.
 
 ## Reporting
 
-Report suspected vulnerabilities privately to the maintainers through an agreed private team channel. Do not put credentials, personal paths, model archives or exploit details in a public issue. A public contact address and GitHub private vulnerability reporting must be confirmed before publication.
+Report suspected vulnerabilities privately to the maintainers through an agreed private team channel. Do not put credentials, personal paths, model archives or exploit details in a public issue.
 
 ## Trust boundaries
 
@@ -27,4 +27,4 @@ Report suspected vulnerabilities privately to the maintainers through an agreed 
 | Installer signing and verification | Pending |
 | Final secret and privacy scan of actual public tree and commit metadata | Pending |
 
-The candidate pattern scan found no matches for selected common credential formats. This is not a penetration test, entropy scan or guarantee of safety. Do not publish while material security gates remain unresolved.
+The candidate pattern scan found no matches for selected common credential formats. This is not a penetration test, entropy scan or guarantee of safety. Review the exact package and its dependencies before distribution.

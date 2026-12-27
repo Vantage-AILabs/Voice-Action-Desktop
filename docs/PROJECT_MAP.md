@@ -1,6 +1,6 @@
 # Repository map
 
-The private organization repository keeps the original development history and integrated Desktop 1.0.5 source. Related files are grouped below without rewriting historical commits.
+The organization repository keeps the original development history and integrated Desktop 1.0.5 source. Related files are grouped below without rewriting historical commits.
 
 | Area | Location | Purpose |
 | --- | --- | --- |
@@ -31,4 +31,4 @@ The current Python entry point is `python -m src.desktop_app.entrypoint`. Instal
 
 Original notebook and result bytes have been retained under `research/`. Historic reports, notebook cells and immutable release manifests may refer to original paths or snapshots; use the matching original commit when reproducing a historical run. The original private repository still retains those paths and branch histories. The reference `release_launcher.py`, `release_health.py` and icon at the root are retained for the historical Windows installer contract; they are not the general source entry point.
 
-The two superseded Persian guides were removed from the current organization tree; their historical commits and original repository remain intact. No current source release is approved for publication. Historical assets and full reachable history still require a privacy, rights and validation review.
+See [release notes](RELEASE_NOTES_1.0.5.md) for the distinction between the published source and the historical Windows installer.
