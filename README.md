@@ -2,9 +2,9 @@
 
 Voice Action Desktop is a Windows application for English voice and text commands. You can launch an approved app, find a file or organize files inside a workspace you choose. Before changing a file, the app shows the proposed operation and asks for confirmation.
 
-[Run from source](#quick-start) · [See sample commands](#supported-intents) · [Explore the pipeline](#architecture) · [Review the results](#research-and-validation)
+[Windows packages](docs/RELEASE_NOTES_1.0.5.md) · [Run from source](#quick-start) · [See sample commands](#supported-intents) · [Explore the pipeline](#architecture) · [Review the results](#research-and-validation)
 
-> **Version guide** — This repository builds on Desktop 1.0.5. The [earlier Windows installer](https://github.com/Vantage-AILabs/Voice-Action-Desktop/releases/tag/windows-v2026.11.21.1) belongs to a different source revision. The 1.0.5 Lite and Full packages are documented in the [release inventory](docs/RELEASE_NOTES_1.0.5.md).
+> **Version guide** — This repository builds on Desktop 1.0.5. The [earlier Windows installer](https://github.com/Vantage-AILabs/Voice-Action-Desktop/releases/tag/windows-v2026.11.21.1) belongs to a different source revision. For offline installation, check [Releases](https://github.com/Vantage-AILabs/Voice-Action-Desktop/releases) for **windows-v1.0.5-offline**. Choose Lite for CPU inference or Full for Qwen on compatible NVIDIA hardware.
 
 ![Voice Action Desktop with a microphone input, command field and six quick commands](docs/images/voice-action-assistant.png)
 
