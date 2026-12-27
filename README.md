@@ -6,6 +6,10 @@ Voice Action Desktop is a Windows application for English voice and text command
 
 > **Version guide** — This repository builds on Desktop 1.0.5. The [earlier Windows installer](https://github.com/Vantage-AILabs/Voice-Action-Desktop/releases/tag/windows-v2026.11.21.1) belongs to a different source revision. The 1.0.5 Lite and Full packages are documented in the [release inventory](docs/RELEASE_NOTES_1.0.5.md).
 
+![Voice Action Desktop with a microphone input, command field and six quick commands](docs/images/voice-action-assistant.png)
+
+*Desktop 1.0.3 research interface. Controls may differ in later versions.*
+
 ## Capabilities
 
 - **Voice and text input:** local Whisper recognition, push-to-talk recording and typed commands.
