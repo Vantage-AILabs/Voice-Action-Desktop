@@ -4,7 +4,9 @@ Voice Action Desktop is a Windows application for English voice and text command
 
 [Windows packages](docs/RELEASE_NOTES_1.0.5.md) · [Run from source](#quick-start) · [See sample commands](#supported-intents) · [Explore the pipeline](#architecture) · [Review the results](#research-and-validation)
 
-> **Version guide** — This repository builds on Desktop 1.0.5. The [earlier Windows installer](https://github.com/Vantage-AILabs/Voice-Action-Desktop/releases/tag/windows-v2026.11.21.1) belongs to a different source revision. For offline installation, check [Releases](https://github.com/Vantage-AILabs/Voice-Action-Desktop/releases) for **windows-v1.0.5-offline**. Choose Lite for CPU inference or Full for Qwen on compatible NVIDIA hardware.
+[Watch the 25-second demo](https://github.com/Vantage-AILabs/Voice-Action-Desktop/blob/main/docs/DEMO.md) · [Download MP4](https://github.com/Vantage-AILabs/Voice-Action-Desktop/raw/main/docs/images/voice-action.mp4) · [Windows 1.0.5 release](https://github.com/Vantage-AILabs/Voice-Action-Desktop/releases/tag/windows-v1.0.5-offline)
+
+**Windows x64** — Save [download.py](https://github.com/Vantage-AILabs/Voice-Action-Desktop/releases/download/windows-v1.0.5-offline/download.py) in an empty folder. With Python 3.10 or newer, open a terminal there and run `py download.py Lite` (2.10 GiB, CPU) or `py download.py Full` (10.35 GiB, adds Qwen on compatible NVIDIA systems). The script assembles and verifies one ZIP. [Installation guide](https://github.com/Vantage-AILabs/Voice-Action-Desktop/blob/main/docs/RELEASE_NOTES_1.0.5.md)
 
 ![Voice Action Desktop with a microphone input, command field and six quick commands](docs/images/voice-action-assistant.png)
 
@@ -142,4 +144,4 @@ The software is designed for local inference, but setup may need internet access
 
 [Security](SECURITY.md) · [Privacy](PRIVACY.md) · [Third-party notices](THIRD_PARTY_NOTICES.md) · [License status](LICENSE_STATUS.md)
 
-[Apache-2.0](LICENSE) covers authorized original team-owned source code. See [license scope](LICENSE_STATUS.md) for third-party materials, models, data and binaries, which retain separate terms. See [1.0.5 source and historical installer inventory](docs/RELEASE_NOTES_1.0.5.md) for distribution status.
+[Apache-2.0](LICENSE) covers authorized original team-owned source code. See [license scope](LICENSE_STATUS.md) for third-party materials, models, data and binaries, which retain separate terms. See [1.0.5 downloads and checksums](docs/RELEASE_NOTES_1.0.5.md) for distribution status.

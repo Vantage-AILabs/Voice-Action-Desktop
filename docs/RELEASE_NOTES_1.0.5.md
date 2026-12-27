@@ -1,6 +1,8 @@
 # Voice Action Desktop 1.0.5 for Windows
 
-Look for **windows-v1.0.5-offline** on the [Releases page](https://github.com/Vantage-AILabs/Voice-Action-Desktop/releases). If only the earlier online installer appears, the offline assets are unavailable. The earlier release uses a different source revision.
+[Windows 1.0.5 offline packages](https://github.com/Vantage-AILabs/Voice-Action-Desktop/releases/tag/windows-v1.0.5-offline) · [Download helper](https://github.com/Vantage-AILabs/Voice-Action-Desktop/releases/download/windows-v1.0.5-offline/download.py) · [SHA-256 checksums](https://github.com/Vantage-AILabs/Voice-Action-Desktop/releases/download/windows-v1.0.5-offline/SHA256SUMS.txt)
+
+The [earlier online installer](https://github.com/Vantage-AILabs/Voice-Action-Desktop/releases/tag/windows-v2026.11.21.1) belongs to a different source revision.
 
 | Edition | ZIP size | Models | Recommended RAM |
 | --- | ---: | --- | ---: |
@@ -11,13 +13,27 @@ Use Windows 10 22H2 or Windows 11 x64. Whisper runs on CPU in both editions. Ful
 
 ## Download and verify
 
-The offline ZIPs exceed the size limit for individual GitHub release assets. Save the [Python downloader](../scripts/windows/download.py) in an empty folder or use the copy in the offline release. With Python 3.10 or newer, run one command in that folder.
+The offline ZIPs exceed the size limit for individual GitHub release assets. Save the [Python downloader](https://github.com/Vantage-AILabs/Voice-Action-Desktop/releases/download/windows-v1.0.5-offline/download.py) in an empty folder and keep its name as `download.py`. With Python 3.10 or newer, run one command in that folder.
 
 ```powershell
 py download.py Lite
 ```
 
-For Full, replace Lite with Full. The script downloads the numbered parts in order, verifies the complete ZIP against the SHA-256 below and stops before installation. It requires no GitHub login. For manually joined packages, verify the archive before extracting it.
+For Full, replace Lite with Full. The script downloads the numbered parts in order, verifies the complete ZIP against the SHA-256 below and stops before installation. It requires no GitHub login. The downloader may stay on the same line while it transfers a large part. Keep the terminal open until it prints `Verified`. If the connection fails, rerun the command in an empty folder. The helper starts from the first part on each attempt.
+
+### Manual download without Python
+
+Open [release assets](https://github.com/Vantage-AILabs/Voice-Action-Desktop/releases/tag/windows-v1.0.5-offline) and save all numbered parts for **one** edition together with their original names. In Command Prompt, change to the folder and run the matching command. Start with a folder that contains no assembled ZIP.
+
+```bat
+copy /b VoiceActionDesktop-1.0.5-Lite-x64.zip.part001+VoiceActionDesktop-1.0.5-Lite-x64.zip.part002 VoiceActionDesktop-1.0.5-Lite-x64.zip
+```
+
+```bat
+copy /b VoiceActionDesktop-1.0.5-Full-x64.zip.part001+VoiceActionDesktop-1.0.5-Full-x64.zip.part002+VoiceActionDesktop-1.0.5-Full-x64.zip.part003+VoiceActionDesktop-1.0.5-Full-x64.zip.part004+VoiceActionDesktop-1.0.5-Full-x64.zip.part005+VoiceActionDesktop-1.0.5-Full-x64.zip.part006 VoiceActionDesktop-1.0.5-Full-x64.zip
+```
+
+Allow enough space for both the parts and the ZIP. In PowerShell, run the command below, replacing Lite with Full if needed. Compare the output with the matching checksum below. If it differs, discard the ZIP and download the parts again.
 
 ```powershell
 Get-FileHash .\VoiceActionDesktop-1.0.5-Lite-x64.zip -Algorithm SHA256
