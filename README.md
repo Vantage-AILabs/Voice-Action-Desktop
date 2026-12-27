@@ -1,17 +1,19 @@
 # Voice Action Desktop
 
-**Vantage Labs | Local Voice-to-Action AI for Windows**
+Voice Action Desktop is a Windows application for English voice and text commands. You can launch an approved app, find a file or organize files inside a workspace you choose. Before changing a file, the app shows the proposed operation and asks for confirmation.
 
-Voice Action Desktop is a research-driven Windows assistant that turns spoken or typed English into grounded desktop actions. Rather than executing a transcript directly, it recognizes speech, understands intent and arguments, resolves the requested entities, evaluates semantic and task evidence, and independently authorizes the action.
+[Windows packages](docs/RELEASE_NOTES_1.0.5.md) · [Run from source](#quick-start) · [See sample commands](#supported-intents) · [Explore the pipeline](#architecture) · [Review the results](#research-and-validation)
 
-The project combines adapted Whisper ASR, joint intent and slot learning with DistilBERT, Qwen LoRA inference, entity resolution, and a neural verifier. It is designed to study how these components work together under acoustic errors, ambiguous requests and execution constraints.
+> **Version guide** — This repository builds on Desktop 1.0.5. The [earlier Windows installer](https://github.com/Vantage-AILabs/Voice-Action-Desktop/releases/tag/windows-v2026.11.21.1) belongs to a different source revision. For offline installation, check [Releases](https://github.com/Vantage-AILabs/Voice-Action-Desktop/releases) for **windows-v1.0.5-offline**. Choose Lite for CPU inference or Full for Qwen on compatible NVIDIA hardware.
 
-> **Status:** Integrated research source based on Desktop 1.0.5 with publication-review fixes. The available [Windows release](https://github.com/Vantage-AILabs/Voice-Action-Desktop/releases/tag/windows-v2026.11.21.1) is the earlier online installer, preserved at its original source commit. It is not a binary build of the current main branch.
+![Voice Action Desktop with a microphone input, command field and six quick commands](docs/images/voice-action-assistant.png)
+
+*Desktop 1.0.3 research interface. Controls may differ in later versions.*
 
 ## Capabilities
 
 - **Voice and text input:** local Whisper recognition, push-to-talk recording and typed commands.
-- **Structured command understanding:** eight intent labels, five slot roles, Qwen primary inference and DistilBERT T36 fallback.
+- **Structured command understanding:** eight intent labels, five slot roles, and explicit model selection. Qwen is the default. To use DistilBERT T36, select it in the app. An unavailable Qwen model does not trigger a silent switch.
 - **Grounded entity resolution:** match applications and files against approved inventory and workspace roots.
 - **Clarification and review:** request missing information or disambiguate competing candidates before execution.
 - **Neural verification:** semantic and task evidence with calibration and decision-policy diagnostics.
@@ -55,7 +57,7 @@ flowchart TD
 | Layer | Implementation |
 | --- | --- |
 | Acoustic | Whisper Large V3 Turbo, Control750 / LoRA research |
-| Semantic | Qwen3-4B-Instruct-2507 with QLoRA; DistilBERT T36 joint intent/BIO fallback |
+| Semantic | Qwen3-4B-Instruct-2507 with QLoRA or DistilBERT T36 for joint intent and BIO slot prediction |
 | Resolution | Exact, lexical and constrained entity matching |
 | Verification | Semantic/task scores, calibration and evidence-aware policy |
 | Desktop | PySide6/Qt interface, workspace approvals and Windows execution |
@@ -63,6 +65,8 @@ flowchart TD
 Model confidence is not execution permission. The verifier cannot independently authorize file mutations. Unverified outcomes, ambiguity and missing evidence must not be described as successful actions.
 
 ## Quick start
+
+The source distribution requires local model files. Check the [model register](docs/MODELS_AND_DATA.md) before installing dependencies. On a CPU-only machine, select DistilBERT T36 explicitly. To try a first command, approve Notepad and type `Open Notepad`. Leave automation off while you check the proposed target.
 
 **Requirements:** Windows x64, Python 3.11, and trusted compatible local model releases. The current desktop uses CPU for Whisper, DistilBERT and the verifier; Qwen NF4 requires a compatible NVIDIA CUDA GPU.
 
@@ -107,7 +111,14 @@ For the full layout, including datasets, models, schemas and retained historical
 
 ## Research and validation
 
-The research evaluates ASR WER/CER, intent and slot accuracy, joint exact match, grounded entity resolution, semantic/task calibration, risk–coverage, and native execution outcomes. Historical synthetic evaluations and smoke tests are separated from independent release-matched results.
+The team evaluated the speech recognizer in the Desktop 1.0.3 study. Adapting Whisper reduced word errors on English commands but increased them on conversational speech.
+
+| Evaluation set | Recordings | Frozen Whisper Turbo WER | Control750 WER |
+| --- | ---: | ---: | ---: |
+| SLURP test | 13,078 | 17.67% | 10.39% |
+| EdAcc, marker-filtered | 9,228 | 23.46% | 25.45% |
+
+These rates measure transcription under the project scoring rules. They do not measure successful Windows actions. In 180 synthetic speech trials, 149 actions succeeded on the first attempt. The other 31 required typed input, including every rename trial. Three targeted replays also produced incorrect automatic searches after rejection. Later source revisions added route checks. The historical results do not establish the behavior of a new installation.
 
 - [Research evidence and validation status](docs/VALIDATION_STATUS.md)
 - [Reproducibility plan](docs/REPRODUCIBILITY.md)

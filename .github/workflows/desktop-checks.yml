@@ -1,0 +1,28 @@
+name: Desktop checks
+on:
+  push:
+    branches: [main, review/desktop-docs-and-tests]
+  pull_request:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  desktop:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    env:
+      QT_QPA_PLATFORM: offscreen
+      HF_HUB_OFFLINE: "1"
+      OMP_NUM_THREADS: "1"
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          fetch-depth: 1
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: sudo apt-get update && sudo apt-get install -y libegl1 libgl1 libxkbcommon0
+      - run: python -m pip install pytest numpy PyYAML jsonschema PySide6-Essentials==6.8.3
+      - run: python -c "from PySide6.QtWidgets import QApplication"
+      - run: python -m pytest -q tests/desktop_app/test_service.py tests/desktop_app/test_customer_window.py

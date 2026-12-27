@@ -1,6 +1,6 @@
-# Release review — gates and deliverables
+# Historical release review
 
-Candidate source: Desktop 1.0.5-derived clean export. Documentation review is not permission to publish. Separate approvals apply to source, trained assets and binary packages.
+This checklist records the original clean export review. Its decisions apply to that snapshot. See the [release inventory](RELEASE_NOTES_1.0.5.md) for the published source and the existing Windows installer, and [license scope](../LICENSE_STATUS.md) for distribution terms.
 
 | Gate | Status / required evidence |
 | --- | --- |
