@@ -1,6 +1,8 @@
 # Phase 6 validation status — review draft
 
-No public release is approved. The following summarizes source changes and historical research reports; no new inference, Windows acceptance or independent benchmark was run during this review.
+This review was written before the Windows 1.0.5 packages were published on 27 December 2026. See the [1.0.5 release notes](RELEASE_NOTES_1.0.5.md) for the published packages. The gates listed at the end of this page were open when the review was written, and publishing the packages does not by itself close them.
+
+The following summarizes source changes and historical research reports. No new inference, Windows acceptance or independent benchmark was run during this review.
 
 ## Technical changes awaiting test execution
 
