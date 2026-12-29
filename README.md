@@ -122,6 +122,17 @@ The team evaluated the speech recognizer in the Desktop 1.0.3 study. Adapting Wh
 
 These rates measure transcription under the project scoring rules. They do not measure successful Windows actions. In 180 synthetic speech trials, 149 actions succeeded on the first attempt. The other 31 required typed input, including every rename trial. Three targeted replays also produced incorrect automatic searches after rejection. Later source revisions added route checks. The historical results do not establish the behavior of a new installation.
 
+For command understanding, DistilBERT T36 was scored on exact match, where the intent and every slot must be correct.
+
+| Synthetic test set | Exact matches | Rate |
+| --- | ---: | ---: |
+| T27 diagnostic | 666 / 800 | 83.25% |
+| T32 held-out commands | 519 / 640 | 81.09% |
+| T33 new destinations | 586 / 640 | 91.56% |
+| T34 new entity names | 528 / 640 | 82.50% |
+
+All four sets are synthetic, and the team inspected them during development. They are not independent blind tests and do not predict accuracy with real users. The [T36 status report](docs/nlu/PROJECT_STATUS_T36.md) has the full record.
+
 - [Research evidence and validation status](docs/VALIDATION_STATUS.md)
 - [Reproducibility plan](docs/REPRODUCIBILITY.md)
 - [Release readiness](docs/RELEASE_REVIEW.md)
