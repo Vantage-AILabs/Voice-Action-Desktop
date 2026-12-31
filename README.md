@@ -15,7 +15,7 @@ Voice Action Desktop is a Windows application for English voice and text command
 ## Capabilities
 
 - **Voice and text input:** local Whisper recognition, push-to-talk recording and typed commands.
-- **Structured command understanding:** eight intent labels, five slot roles, and explicit model selection. Qwen is the default. To use DistilBERT T36, select it in the app. An unavailable Qwen model does not trigger a silent switch.
+- **Structured command understanding:** eight intent labels, five slot roles, and explicit model selection. The packaged Desktop initially selects DistilBERT T36 when no preference is saved; Qwen can be selected on compatible systems. An unavailable selected model does not trigger a silent switch. See [model-selection behavior](docs/nlu/UNIFIED_RUNTIME.md).
 - **Grounded entity resolution:** match applications and files against approved inventory and workspace roots.
 - **Clarification and review:** request missing information or disambiguate competing candidates before execution.
 - **Neural verification:** semantic and task evidence with calibration and decision-policy diagnostics.
