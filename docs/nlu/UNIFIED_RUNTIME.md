@@ -2,6 +2,8 @@
 
 **Purpose:** one text-to-structured-draft interface, never a desktop executor.
 
+> **Scope:** This guide describes the historical research runtime and its `primary_fallback` mode, not the current Windows Desktop model-selection policy. The Desktop Assistant defaults to Qwen (`qwen_only`); DistilBERT T36 requires an explicit selection (`distilbert_only`). An unavailable Qwen model does not silently switch to T36. The `compare_no_execute` mode cannot authorize execution. See the [current Desktop quick start](../../README.md#quick-start) and [daily-mode implementation](../../src/nlu/unified_runtime.py).
+
 - Primary: `Qwen/Qwen3-4B-Instruct-2507` plus the released QLoRA adapter, 4-bit NF4 (CUDA GPU).
 - Fallback: portable selected T36-B DistilBERT + WordPiece Viterbi, default CPU.
 - Fallback only on parser absence, exception, invalid JSON/schema or rejected resolver input. Do **not** compare raw confidences between models. Valid `NO_ACTION` and `OOS` must be respected, not overridden.
