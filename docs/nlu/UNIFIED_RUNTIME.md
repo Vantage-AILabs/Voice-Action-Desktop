@@ -2,7 +2,11 @@
 
 **Purpose:** one text-to-structured-draft interface, never a desktop executor.
 
-> **Scope:** This guide describes the historical research runtime and its `primary_fallback` mode, not the current Windows Desktop model-selection policy. The Desktop Assistant defaults to Qwen (`qwen_only`); DistilBERT T36 requires an explicit selection (`distilbert_only`). An unavailable Qwen model does not silently switch to T36. The `compare_no_execute` mode cannot authorize execution. See the [current Desktop quick start](../../README.md#quick-start) and [daily-mode implementation](../../src/nlu/unified_runtime.py).
+> **Scope:** This guide describes the historical research runtime and its `primary_fallback` mode, not the current Windows Desktop model-selection policy. The Desktop Assistant uses a selected NLU mode without automatic cross-model fallback. Although `qwen_only` is the daily-mode normalization default, the current packaged Desktop initializes missing model preferences to `distilbert_only`.
+>
+> In either `qwen_only` or `distilbert_only`, if the selected backend is unavailable or cannot produce a valid parser/resolver result, the NLU runtime fails closed with `next_step: nlu_unavailable`, `action_proposal: null`, `execution_authorized: false`, and `fallback_used: false`. Valid `NO_ACTION` and `OOS` results are not backend failures.
+>
+> The `compare_no_execute` mode is observational only. It records available backend results without selecting a top-level action proposal and returns `next_step: comparison_only_no_execution`. It cannot authorize execution. See the [current Desktop quick start](../../README.md#quick-start) and [daily-mode implementation](../../src/nlu/unified_runtime.py).
 
 - Primary: `Qwen/Qwen3-4B-Instruct-2507` plus the released QLoRA adapter, 4-bit NF4 (CUDA GPU).
 - Fallback: portable selected T36-B DistilBERT + WordPiece Viterbi, default CPU.
